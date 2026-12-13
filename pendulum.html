@@ -61,12 +61,6 @@
   <h1>Hand Pendulum</h1>
   <hr>
 
-  <ul class="pd-notes pd-intro">
-    <li>Push, grab and balance a pendulum with your hands</li>
-    <li>Webcam hand tracking, all in your browser</li>
-    <li>No video leaves your device</li>
-  </ul>
-
   <div class="pd-stage" id="pd-stage">
     <canvas id="pd-canvas" aria-label="Camera view with hand skeletons and the pendulum"></canvas>
     <video id="pd-video" playsinline muted hidden></video>
@@ -94,15 +88,6 @@
     <button type="button" class="pd-btn pd-plain" id="pd-reset"><kbd>R</kbd> Reset</button>
     <button type="button" class="pd-btn pd-plain" id="pd-swap" aria-pressed="false"><kbd>S</kbd> Swap</button>
   </div>
-
-  <h2 class="sec">How it works</h2>
-  <ul class="pd-notes">
-    <li><b>Push:</b> index fingertip as a solid object, shoves rod, ball and cart, never passes through</li>
-    <li><b>Grab:</b> OK sign (thumb + index touching, other fingers up) near the cart, then drag along the rail</li>
-    <li><b>Auto-balance:</b> energy-based swing-up, then LQR hold at the top, even while dragging the cart</li>
-    <li><b>Physics:</b> exact nonlinear cart-pole equations, cart + hinge friction, RK4 at 1&nbsp;kHz</li>
-    <li><b>Tracking:</b> MediaPipe Hand Landmarker</li>
-  </ul>
 
 </main>
 

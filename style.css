@@ -445,8 +445,6 @@ h2.sec {
 
 /* ---------------- hand pendulum demo ---------------- */
 
-.pd-notes.pd-intro { margin: 0 0 2.6rem; }
-
 /* The camera, buttons and notes share one narrower column so the
    demo sits on the page instead of filling it. */
 .pd-stage, .pd-controls { max-width: 40rem; }
@@ -586,11 +584,6 @@ h2.sec {
 .pd-btn[aria-pressed="true"] kbd { background: transparent; border-color: var(--graphite); color: var(--paper); }
 .pd-btn[aria-pressed="true"]::after { background: #4CE07A; box-shadow: 0 0 6px #4CE07A; }
 .pd-mode { opacity: .6; letter-spacing: .08em; margin-left: -.2rem; }
-
-.pd-notes { margin: 1.1rem 0 0; padding-left: 1.1rem; max-width: 40rem; }
-.pd-notes li { margin-bottom: .5rem; color: var(--body); }
-.pd-notes li::marker { color: var(--accent); }
-.pd-notes b { color: var(--ink); font-weight: 600; }
 
 @media (max-width: 560px) {
   .pd-info { left: 10px; bottom: 10px; gap: .45rem; padding: .2rem .55rem .2rem .2rem; border-radius: 9px; }
