@@ -442,3 +442,116 @@ h2.sec {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important; }
 }
+
+/* ---------------- hand pendulum demo ---------------- */
+
+.pd-intro { max-width: 40em; margin-bottom: 1.4rem; }
+
+.pd-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: #0b0f14;
+  box-shadow: 0 2px 14px var(--shadow);
+}
+.pd-stage canvas { display: block; width: 100%; height: 100%; }
+
+.pd-overlay {
+  position: absolute;
+  inset: auto 0 12%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .7rem;
+  pointer-events: none;
+}
+.pd-overlay > * { pointer-events: auto; }
+
+.pd-start {
+  font: inherit;
+  font-size: .85rem;
+  font-weight: 600;
+  letter-spacing: .13em;
+  text-transform: uppercase;
+  padding: .7rem 1.4rem;
+  border: none;
+  border-radius: 999px;
+  background: #fff;
+  color: #18212B;
+  cursor: pointer;
+  box-shadow: 0 2px 12px rgba(0,0,0,.4);
+}
+.pd-start:hover { background: #EDF3FC; }
+.pd-start:disabled { opacity: .6; cursor: progress; }
+.pd-start[hidden] { display: none; }
+
+.pd-status {
+  margin: 0;
+  max-width: 34em;
+  padding: .45rem .9rem;
+  border-radius: 6px;
+  background: rgba(0,0,0,.72);
+  color: #fff;
+  font-size: .92rem;
+  text-align: center;
+}
+.pd-status[hidden] { display: none; }
+
+.pd-info {
+  position: absolute;
+  left: .7rem;
+  bottom: .6rem;
+  padding: .15rem .55rem;
+  border-radius: 4px;
+  background: rgba(0,0,0,.55);
+  color: #fff;
+  font: 600 .7rem/1.4 system-ui, sans-serif;
+  letter-spacing: .04em;
+}
+
+.pd-controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem;
+  margin-top: 1rem;
+}
+.pd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: .45rem .9rem .45rem .5rem;
+  border: 1px solid var(--rule);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.pd-btn:hover { color: var(--ink); border-color: var(--graphite); }
+.pd-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--paper);
+}
+.pd-btn kbd {
+  font: 600 .72rem/1 system-ui, sans-serif;
+  min-width: 1.45rem;
+  padding: .25rem .35rem;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  text-align: center;
+}
+.pd-btn[aria-pressed="true"] kbd { background: var(--paper); color: var(--accent); }
+.pd-mode { text-transform: none; letter-spacing: .02em; font-weight: 400; }
+
+.pd-notes { margin: 1.1rem 0 0; padding-left: 1.1rem; max-width: 46em; }
+.pd-notes li { margin-bottom: .5rem; color: var(--body); }
+.pd-notes li::marker { color: var(--accent); }
+.pd-notes b { color: var(--ink); font-weight: 600; }
