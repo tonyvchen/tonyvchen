@@ -528,7 +528,28 @@
   var video = document.getElementById("pd-video");
   var startBtn = document.getElementById("pd-start");
   var statusEl = document.getElementById("pd-status");
-  var infoEl = document.getElementById("pd-info");
+  var fpsEl = document.getElementById("pd-fps");
+  var handsEl = document.getElementById("pd-hands");
+  var camEl = document.getElementById("pd-cam");
+  var needle = document.getElementById("pd-needle");
+  var DIAL_MAX = 60, DIAL_SWEEP = 120;   // the needle sweeps -120..+120 degrees for 0..60 fps
+  (function drawTicks() {
+    var g = document.getElementById("pd-ticks"), NS = "http://www.w3.org/2000/svg";
+    for (var v = 0; v <= DIAL_MAX; v += 5) {
+      var a = (-DIAL_SWEEP + 2 * DIAL_SWEEP * v / DIAL_MAX) * Math.PI / 180;
+      var major = v % 15 === 0, r0 = major ? 12.5 : 14.5, r1 = 17;
+      var l = document.createElementNS(NS, "line");
+      l.setAttribute("x1", (Math.sin(a) * r0).toFixed(2)); l.setAttribute("y1", (-Math.cos(a) * r0).toFixed(2));
+      l.setAttribute("x2", (Math.sin(a) * r1).toFixed(2)); l.setAttribute("y2", (-Math.cos(a) * r1).toFixed(2));
+      l.setAttribute("class", major ? "pd-tick pd-tick-major" : "pd-tick");
+      g.appendChild(l);
+    }
+  })();
+  function setDial(v) {
+    var a = -DIAL_SWEEP + 2 * DIAL_SWEEP * clamp(v, 0, DIAL_MAX) / DIAL_MAX;
+    needle.setAttribute("transform", "rotate(" + a.toFixed(1) + ")");
+  }
+  setDial(0);
   var buttons = {
     1: document.getElementById("pd-b1"),
     2: document.getElementById("pd-b2"),
@@ -551,7 +572,7 @@
     buttons[2].setAttribute("aria-pressed", demo.interact);
     buttons[3].setAttribute("aria-pressed", demo.sim.balance);
     buttons.s.setAttribute("aria-pressed", swapLabels);
-    var mode = demo.sim.balance ? " (" + demo.sim.balancer.mode + ")" : "";
+    var mode = demo.sim.balance ? "· " + (demo.sim.balancer.mode === "lqr" ? "lqr" : "swing") : "";
     buttons[3].querySelector(".pd-mode").textContent = mode;
   }
 
@@ -664,9 +685,10 @@
 
     if (now - tFps > 500) {
       fps = frames / ((now - tFps) / 1000); frames = 0; tFps = now;
-      infoEl.textContent = camOn
-        ? Math.round(fps) + " fps · " + hands.length + " hand" + (hands.length === 1 ? "" : "s")
-        : "camera off";
+      fpsEl.textContent = camOn ? String(Math.round(fps)).padStart(2, "0") : "--";
+      handsEl.textContent = camOn ? hands.length : 0;
+      camEl.hidden = camOn;
+      setDial(camOn ? fps : 0);
       refreshButtons();
     }
     requestAnimationFrame(frame);

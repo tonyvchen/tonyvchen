@@ -445,22 +445,33 @@ h2.sec {
 
 /* ---------------- hand pendulum demo ---------------- */
 
-.pd-intro { max-width: 40em; margin-bottom: 1.4rem; }
+.pd-intro { margin-bottom: 1.4rem; }
+
+/* The camera, buttons and notes share one narrower column so the
+   demo sits on the page instead of filling it. */
+.pd-stage, .pd-controls { max-width: 40rem; }
 
 .pd-stage {
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
-  border-radius: var(--radius);
-  overflow: hidden;
-  background: #0b0f14;
-  box-shadow: 0 2px 14px var(--shadow);
+  border: 2px solid var(--ink);
+  border-radius: 18px;
+  padding: 5px;
+  background: var(--paper);
+  box-shadow: 0 4px 22px var(--shadow);
 }
-.pd-stage canvas { display: block; width: 100%; height: 100%; }
+.pd-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 12px;
+  background: #0b0f14;
+}
 
 .pd-overlay {
   position: absolute;
-  inset: auto 0 12%;
+  inset: auto 0 14%;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -471,11 +482,11 @@ h2.sec {
 
 .pd-start {
   font: inherit;
-  font-size: .85rem;
+  font-size: .8rem;
   font-weight: 600;
-  letter-spacing: .13em;
+  letter-spacing: .18em;
   text-transform: uppercase;
-  padding: .7rem 1.4rem;
+  padding: .65rem 1.4rem;
   border: none;
   border-radius: 999px;
   background: #fff;
@@ -488,70 +499,102 @@ h2.sec {
 .pd-start[hidden] { display: none; }
 
 .pd-status {
-  margin: 0;
-  max-width: 34em;
-  padding: .45rem .9rem;
-  border-radius: 6px;
-  background: rgba(0,0,0,.72);
+  margin: 0 1rem;
+  max-width: 30em;
+  padding: .4rem .9rem;
+  border-radius: 8px;
+  background: rgba(0,0,0,.75);
   color: #fff;
-  font-size: .92rem;
+  font-size: .88rem;
   text-align: center;
 }
 .pd-status[hidden] { display: none; }
 
+/* Instrument readout: small analog FPS dial plus caps counters. */
 .pd-info {
   position: absolute;
-  left: .7rem;
-  bottom: .6rem;
-  padding: .15rem .55rem;
-  border-radius: 4px;
-  background: rgba(0,0,0,.55);
-  color: #fff;
-  font: 600 .7rem/1.4 system-ui, sans-serif;
-  letter-spacing: .04em;
+  left: 14px;
+  bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  padding: .3rem .8rem .3rem .3rem;
+  border-radius: 12px;
+  background: #000;
+  color: #F4F1E8;
+  font: 600 .66rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  box-shadow: 0 2px 10px rgba(0,0,0,.45);
 }
+.pd-dial { width: 2.4rem; height: 2.4rem; display: block; }
+.pd-dial-face { fill: #111; stroke: #F4F1E8; stroke-width: 1.2; }
+.pd-tick { stroke: #8a8a8a; stroke-width: .9; stroke-linecap: round; }
+.pd-tick-major { stroke: #F4F1E8; stroke-width: 1.4; }
+#pd-needle { stroke: #FF7A1A; stroke-width: 1.6; stroke-linecap: round; transition: transform .35s ease-out; }
+.pd-dial-hub { fill: #F4F1E8; }
+.pd-read { display: inline-flex; align-items: baseline; gap: .35rem; }
+.pd-read b { font-size: 1.05rem; font-weight: 600; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.pd-read small { font-size: .6rem; color: #a9a59a; }
+.pd-read + .pd-read { padding-left: .65rem; border-left: 1px solid #333; }
+.pd-cam { color: #FF7A1A; }
+.pd-cam[hidden] { display: none; }
 
+/* Mode buttons: boxed keycap + caps label, a status light when on. */
 .pd-controls {
   display: flex;
   flex-wrap: wrap;
-  gap: .55rem;
+  gap: .4rem;
   margin-top: 1rem;
 }
 .pd-btn {
   display: inline-flex;
   align-items: center;
-  gap: .5rem;
-  font: inherit;
-  font-size: .8rem;
-  font-weight: 600;
-  letter-spacing: .1em;
+  gap: .45rem;
+  font: 600 .64rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: .12em;
   text-transform: uppercase;
-  padding: .45rem .9rem .45rem .5rem;
-  border: 1px solid var(--rule);
-  border-radius: 999px;
-  background: transparent;
-  color: var(--graphite);
-  cursor: pointer;
-}
-.pd-btn:hover { color: var(--ink); border-color: var(--graphite); }
-.pd-btn[aria-pressed="true"] {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--paper);
-}
-.pd-btn kbd {
-  font: 600 .72rem/1 system-ui, sans-serif;
-  min-width: 1.45rem;
-  padding: .25rem .35rem;
-  border-radius: 999px;
-  background: var(--surface);
+  padding: .45rem .7rem .45rem .4rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 10px;
+  background: var(--paper);
   color: var(--ink);
-  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 2px 0 var(--ink);
+  transition: transform .08s, box-shadow .08s, background .15s, color .15s;
 }
-.pd-btn[aria-pressed="true"] kbd { background: var(--paper); color: var(--accent); }
-.pd-mode { text-transform: none; letter-spacing: .02em; font-weight: 400; }
+.pd-btn:hover { background: var(--surface); }
+.pd-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
+.pd-btn kbd {
+  font: inherit;
+  min-width: 1.5rem;
+  padding: .3rem .35rem;
+  border-radius: 6px;
+  border: 1px solid var(--rule);
+  background: var(--surface);
+  text-align: center;
+  letter-spacing: 0;
+}
+.pd-btn[aria-pressed]::after {
+  content: "";
+  width: .45rem;
+  height: .45rem;
+  border-radius: 50%;
+  background: var(--rule);
+}
+.pd-btn[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+.pd-btn[aria-pressed="true"] kbd { background: transparent; border-color: var(--graphite); color: var(--paper); }
+.pd-btn[aria-pressed="true"]::after { background: #4CE07A; box-shadow: 0 0 6px #4CE07A; }
+.pd-mode { opacity: .6; letter-spacing: .08em; margin-left: -.2rem; }
 
-.pd-notes { margin: 1.1rem 0 0; padding-left: 1.1rem; max-width: 46em; }
+.pd-notes { margin: 1.1rem 0 0; padding-left: 1.1rem; max-width: 40rem; }
 .pd-notes li { margin-bottom: .5rem; color: var(--body); }
 .pd-notes li::marker { color: var(--accent); }
 .pd-notes b { color: var(--ink); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .pd-info { left: 10px; bottom: 10px; gap: .45rem; padding: .2rem .55rem .2rem .2rem; border-radius: 9px; }
+  .pd-dial { width: 1.7rem; height: 1.7rem; }
+  .pd-read b { font-size: .8rem; }
+  .pd-read + .pd-read { padding-left: .45rem; }
+}

@@ -61,7 +61,7 @@
   <h1>Hand pendulum</h1>
   <hr>
 
-  <p class="bio pd-intro">A cart-pole pendulum lives inside your webcam view. Push the pole with your index fingertip, pinch to grab the cart and drag it along the rail, or let the controller swing it up and balance it. Hand tracking runs entirely in your browser; the video never leaves your device.</p>
+  <p class="bio pd-intro">Push, grab and balance a pendulum with your hands. Runs entirely in your browser.</p>
 
   <div class="pd-stage" id="pd-stage">
     <canvas id="pd-canvas" aria-label="Camera view with hand skeletons and the pendulum"></canvas>
@@ -70,15 +70,25 @@
       <button class="pd-start" id="pd-start" type="button">Start camera</button>
       <p class="pd-status" id="pd-status" role="status" hidden></p>
     </div>
-    <span class="pd-info" id="pd-info">camera off</span>
+    <div class="pd-info" aria-live="off">
+      <svg class="pd-dial" viewBox="-20 -20 40 40" aria-hidden="true">
+        <circle r="18.5" class="pd-dial-face"/>
+        <g id="pd-ticks"></g>
+        <line id="pd-needle" x1="0" y1="3" x2="0" y2="-14"/>
+        <circle r="2.2" class="pd-dial-hub"/>
+      </svg>
+      <span class="pd-read"><b id="pd-fps">--</b><small>FPS</small></span>
+      <span class="pd-read"><b id="pd-hands">0</b><small>HANDS</small></span>
+      <span class="pd-read pd-cam" id="pd-cam">CAM OFF</span>
+    </div>
   </div>
 
   <div class="pd-controls" role="toolbar" aria-label="Pendulum controls">
     <button type="button" class="pd-btn" id="pd-b1" aria-pressed="true"><kbd>1</kbd> Pendulum</button>
     <button type="button" class="pd-btn" id="pd-b2" aria-pressed="true"><kbd>2</kbd> Hands</button>
-    <button type="button" class="pd-btn" id="pd-b3" aria-pressed="false"><kbd>3</kbd> Auto-balance<span class="pd-mode"></span></button>
+    <button type="button" class="pd-btn" id="pd-b3" aria-pressed="false"><kbd>3</kbd> Balance<span class="pd-mode"></span></button>
     <button type="button" class="pd-btn pd-plain" id="pd-reset"><kbd>R</kbd> Reset</button>
-    <button type="button" class="pd-btn pd-plain" id="pd-swap" aria-pressed="false"><kbd>S</kbd> Swap L/R</button>
+    <button type="button" class="pd-btn pd-plain" id="pd-swap" aria-pressed="false"><kbd>S</kbd> Swap</button>
   </div>
 
   <h2 class="sec">How it works</h2>
