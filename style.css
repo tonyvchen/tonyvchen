@@ -630,3 +630,107 @@ h2.sec {
 .cookie-accept { background: var(--ink); color: var(--paper); }
 .cookie-decline { background: transparent; color: var(--ink); }
 .cookie-bar button:hover { opacity: .85; }
+
+/* ---------------- fun page (pendulum + playlist) ---------------- */
+
+/* A little wider than other pages to make room for the side rail. */
+.fun-shell { max-width: 64rem; }
+
+.fun-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 10.5rem;
+  gap: clamp(1.8rem, 4vw, 3.2rem);
+  align-items: start;
+}
+
+/* Land section tops below the sticky nav bar. */
+.fun-sec { scroll-margin-top: 5.5rem; }
+
+.fun-title {
+  font-size: clamp(1.8rem, 4.5vw, 2.5rem);
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  margin: .45rem 0 1.4rem;
+}
+
+.fun-divider { margin: 3.2rem 0 2.6rem; }
+
+.fun-sec .embed iframe { height: clamp(420px, 68vh, 680px); }
+
+/* Quick-access rail: sticks beside the content while scrolling. */
+.fun-rail {
+  position: sticky;
+  top: 5.5rem;
+  border-left: 1px solid var(--rule);
+  padding-left: 1.1rem;
+}
+.fun-rail ol { list-style: none; margin: .8rem 0 0; padding: 0; }
+.fun-rail li { margin-bottom: .55rem; }
+.fun-rail ol a {
+  display: block;
+  position: relative;
+  font-size: 1.02rem;
+  line-height: 1.25;
+  text-decoration: none;
+  color: var(--graphite);
+}
+.fun-rail ol a:hover { color: var(--ink); }
+.fun-rail ol a[aria-current] { color: var(--ink); font-weight: 600; }
+.fun-rail ol a[aria-current]::before {
+  content: "";
+  position: absolute;
+  left: calc(-1.1rem - 1px);
+  top: .1em;
+  bottom: .1em;
+  width: 2px;
+  background: var(--accent);
+}
+.fun-top {
+  display: inline-block;
+  margin-top: 1rem;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--graphite);
+}
+.fun-top:hover { color: var(--ink); }
+
+/* Narrow screens: the rail becomes a row of chips pinned at the top. */
+@media (max-width: 860px) {
+  .fun-layout { grid-template-columns: 1fr; }
+  .fun-rail {
+    order: -1;
+    top: 0;
+    z-index: 5;
+    margin: -.4rem calc(-1 * clamp(1.1rem, 5vw, 2rem)) 0;
+    padding: .6rem clamp(1.1rem, 5vw, 2rem);
+    border-left: none;
+    border-bottom: 1px solid var(--rule);
+    background: var(--paper);
+    display: flex;
+    align-items: center;
+    gap: .5rem 1rem;
+    flex-wrap: wrap;
+  }
+  .fun-rail ol { display: flex; gap: .5rem; margin: 0; }
+  .fun-rail li { margin: 0; }
+  .fun-rail ol a {
+    font-size: .9rem;
+    padding: .25rem .8rem;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+  .fun-rail ol a[aria-current] { border-color: var(--ink); }
+  .fun-rail ol a[aria-current]::before { display: none; }
+  .fun-top { display: none; }
+  .fun-sec { scroll-margin-top: 4.5rem; }
+}
+/* Desktop sticky nav is ~4rem tall; on tablets it is still sticky. */
+@media (max-width: 860px) and (min-width: 761px) { .fun-rail { top: 3.9rem; } }
+@media (max-width: 560px) {
+  /* Keep the chip row to one line on phones. */
+  .fun-rail > .label { display: none; }
+}
