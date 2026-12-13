@@ -2,101 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hand Pendulum — Tony Chen</title>
-<meta name="description" content="Push and balance a simulated cart-pole pendulum with your own hands through your webcam.">
-<link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css">
-<script>
-(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
-</script>
-<style>
-  .embed iframe { height: clamp(420px, 68vh, 680px); }
-</style>
+<meta http-equiv="refresh" content="0; url=fun.html#pendulum">
+<link rel="canonical" href="fun.html#pendulum">
+<script>location.replace("fun.html#pendulum");</script>
 </head>
 <body>
-
-<header class="nav">
-  <div class="nav-inner">
-    <a class="brand" href="index.html">
-      <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true">
-        <circle cx="50" cy="50" r="49" fill="var(--ink, #18212B)"/>
-        <g stroke="var(--paper, #F8FAFC)" fill="none" stroke-linecap="round">
-          <path stroke-width="17" d="M24 29.68 A33 33 0 0 1 51.15 17.02"/>
-          <path stroke-width="8"  d="M25.55 44.8 L14.79 42.52"/>
-          <path stroke-width="17" d="M76 70.32 A33 33 0 0 1 48.85 82.98"/>
-          <path stroke-width="8"  d="M74.45 55.2 L85.21 57.48"/>
-        </g>
-        <circle cx="50" cy="50" r="18" fill="var(--paper, #F8FAFC)"/>
-        <circle cx="50" cy="50" r="7" fill="var(--ink, #18212B)"/>
-      </svg>
-      <span>Tony Chen</span>
-    </a>
-    <nav class="nav-links">
-      <a href="index.html">Home</a>
-      <a href="projects.html">Projects</a>
-      <a href="resume.html">Resume</a>
-      <a href="playlist.html">Playing</a>
-      <a href="pendulum.html" aria-current="page">Pendulum</a>
-      <a href="mailto:tonychen1@ucla.edu">Email</a>
-    </nav>
-    <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
-      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2"/>
-        <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>
-      </svg>
-      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
-      </svg>
-    </button>
-  </div>
-</header>
-
-<main class="shell">
-
-  <p class="label">Interactive / hand tracking</p>
-  <h1>Hand Pendulum</h1>
-  <hr>
-
-  <div class="pd-stage" id="pd-stage">
-    <canvas id="pd-canvas" aria-label="Camera view with hand skeletons and the pendulum"></canvas>
-    <video id="pd-video" playsinline muted hidden></video>
-    <div class="pd-overlay">
-      <button class="pd-start" id="pd-start" type="button">Start camera</button>
-      <p class="pd-status" id="pd-status" role="status" hidden></p>
-    </div>
-    <div class="pd-info" aria-live="off">
-      <svg class="pd-dial" viewBox="-20 -20 40 40" aria-hidden="true">
-        <circle r="18.5" class="pd-dial-face"/>
-        <g id="pd-ticks"></g>
-        <line id="pd-needle" x1="0" y1="3" x2="0" y2="-14"/>
-        <circle r="2.2" class="pd-dial-hub"/>
-      </svg>
-      <span class="pd-read"><b id="pd-fps">--</b><small>FPS</small></span>
-      <span class="pd-read"><b id="pd-hands">0</b><small>HANDS</small></span>
-      <span class="pd-read pd-cam" id="pd-cam">CAM OFF</span>
-    </div>
-  </div>
-
-  <div class="pd-controls" role="toolbar" aria-label="Pendulum controls">
-    <button type="button" class="pd-btn" id="pd-b1" aria-pressed="true"><kbd>1</kbd> Pendulum</button>
-    <button type="button" class="pd-btn" id="pd-b2" aria-pressed="true"><kbd>2</kbd> Hands</button>
-    <button type="button" class="pd-btn" id="pd-b3" aria-pressed="false"><kbd>3</kbd> Balance<span class="pd-mode"></span></button>
-    <button type="button" class="pd-btn pd-plain" id="pd-reset"><kbd>R</kbd> Reset</button>
-    <button type="button" class="pd-btn pd-plain" id="pd-swap" aria-pressed="false"><kbd>S</kbd> Swap</button>
-  </div>
-
-</main>
-
-<footer class="contact">
-  <a href="tel:+14129448402">412-944-8402</a>
-  <a href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a>
-</footer>
-
-<script src="site.js"></script>
-<script src="pendulum.js"></script>
+<p>This page moved to <a href="fun.html#pendulum">Fun</a>.</p>
 </body>
 </html>
