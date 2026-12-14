@@ -22,6 +22,19 @@ main.shell    { view-transition-name: page; }
 ::view-transition-new(site-nav),
 ::view-transition-new(lanterns) { animation: none; opacity: 1; }
 
+/* Snapshots keep their own size. By default each is stretched to the new
+   page's content width, so going to or from the wider Fun page zoomed the
+   content in or out. Instead, centre each at its natural size (the content
+   column is centred on every page). */
+::view-transition-old(page),
+::view-transition-new(page) {
+  width: auto;
+  height: auto;
+  left: 50%;
+  right: auto;
+  translate: -50% 0;
+}
+
 /* Page content: out goes up and away, in comes up from below. */
 ::view-transition-old(page) { animation: pt-out .22s ease-in both; }
 ::view-transition-new(page) { animation: pt-in .5s cubic-bezier(.2, .7, .2, 1) .12s both; }
