@@ -1,7 +1,8 @@
-/* ---------------- floating Chinese lanterns (desktop side margins) ----------------
+/* ---------------- string-light Chinese lanterns (desktop side margins) ----------------
    Loaded by lanterns.js only on desktop widths with a decent connection.
-   Pure CSS shapes, no images; animated with transform/opacity only so the
-   browser runs them on the compositor. Held still for reduced motion. */
+   A drooping string (one small inline SVG path) with round paper lanterns
+   hanging off it. No images; the only animation is a small transform
+   rotation per lantern, so it runs on the compositor. Still for reduced motion. */
 
 .lantern-side {
   position: fixed;
@@ -14,87 +15,71 @@
 .lantern-side.left  { left: 0; }
 .lantern-side.right { right: 0; }
 
-/* Each lantern hangs from the top of its side strip on a string and
-   swings slowly around that top point. */
+.lt-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lt-wire path { fill: none; stroke: rgba(214, 184, 140, .55); stroke-width: 1.4; }
+:root[data-theme="light"] .lt-wire path { stroke: rgba(110, 86, 52, .55); }
+
+/* Each lantern hangs from a point on the wire (its top centre) and swings there. */
 .lantern {
   position: absolute;
   top: 0;
-  left: var(--x);
+  left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: calc(56px * var(--s));
+  width: calc(50px * var(--s));
+  margin-left: calc(-25px * var(--s));
   transform-origin: 50% 0;
   will-change: transform;
   animation: lantern-swing var(--sw) ease-in-out var(--delay) infinite alternate;
-  opacity: var(--o);
 }
-.lt-string {
+.lt-hook {
   display: block;
-  width: 1px;
-  height: var(--len);
-  background: linear-gradient(180deg, rgba(184, 134, 43, .35), #B8862B);
+  width: 1.4px;
+  height: calc(9px * var(--s));
+  background: rgba(214, 184, 140, .7);
 }
+:root[data-theme="light"] .lt-hook { background: rgba(110, 86, 52, .6); }
 
-/* Gold caps top and bottom. */
-.lt-cap {
-  display: block;
-  width: 46%;
-  height: calc(6px * var(--s));
-  border-radius: 2px;
-  background: linear-gradient(180deg, #F6D36A, #B8862B);
-}
-.lt-cap.top { margin-bottom: calc(-2px * var(--s)); position: relative; z-index: 1; }
-.lt-cap.bottom { margin-top: calc(-2px * var(--s)); position: relative; z-index: 1; }
-
-/* Round red paper body with curved ribs. */
+/* Round paper lantern with horizontal ribs and a warm glow inside. */
 .lantern-body {
   position: relative;
   display: block;
   width: 100%;
-  height: calc(44px * var(--s));
-  border-radius: 50%;
-  background: radial-gradient(ellipse at 50% 55%, #FF9A5A 0%, #F2452C 38%, #C81E1A 72%, #8C1210 100%);
+  height: calc(46px * var(--s));
+  border-radius: 48% 48% 46% 46% / 50% 50% 50% 50%;
+  background:
+    repeating-linear-gradient(180deg, rgba(90, 14, 6, 0) 0 calc(4px * var(--s)), rgba(90, 14, 6, .5) calc(4px * var(--s)) calc(5px * var(--s))),
+    radial-gradient(ellipse at 45% 50%, #FFC07A 0%, #FF6A2C 32%, #D8331A 68%, #8E1A0C 100%);
   box-shadow:
-    0 0 calc(16px * var(--s)) rgba(255, 96, 48, .55),
-    0 0 calc(40px * var(--s)) rgba(255, 120, 50, .28);
+    0 0 calc(18px * var(--s)) rgba(255, 110, 40, .55),
+    0 0 calc(44px * var(--s)) rgba(255, 120, 40, .25);
 }
-.lantern-body::before,
+/* Pale rim at the bottom opening. */
 .lantern-body::after {
   content: "";
   position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 50%;
+  left: 30%;
+  right: 30%;
+  bottom: calc(1px * var(--s));
+  height: calc(5px * var(--s));
   border-radius: 50%;
-  border-left: 1px solid rgba(110, 10, 8, .45);
-  border-right: 1px solid rgba(110, 10, 8, .45);
-}
-.lantern-body::before { width: 34%; margin-left: -17%; }
-.lantern-body::after  { width: 68%; margin-left: -34%; }
-
-/* Tassel. */
-.lt-tassel {
-  display: block;
-  width: calc(3px * var(--s));
-  height: calc(16px * var(--s));
-  border-radius: 0 0 2px 2px;
-  background: linear-gradient(180deg, #B8862B 0 25%, #D92A20 25%);
+  background: #F4D9A8;
+  opacity: .85;
 }
 
-/* Softer glow on the light background. */
 :root[data-theme="light"] .lantern-body {
   box-shadow:
-    0 0 calc(10px * var(--s)) rgba(230, 60, 40, .35),
-    0 0 calc(26px * var(--s)) rgba(255, 110, 60, .18);
+    0 0 calc(10px * var(--s)) rgba(230, 70, 30, .35),
+    0 0 calc(26px * var(--s)) rgba(255, 110, 50, .18);
 }
 
 @keyframes lantern-swing {
-  from { transform: rotate(calc(-1 * var(--deg))); }
-  to   { transform: rotate(var(--deg)); }
+  from { transform: translate(var(--px), var(--py)) rotate(calc(-1 * var(--deg))); }
+  to   { transform: translate(var(--px), var(--py)) rotate(var(--deg)); }
 }
 
 /* Reduced motion: lanterns hang still. */
-.lanterns-still .lantern { animation: none; }
+.lanterns-still .lantern { animation: none; transform: translate(var(--px), var(--py)); }
 
 @media print { .lantern-side { display: none; } }
