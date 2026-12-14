@@ -13,7 +13,7 @@
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
   var DIP = 80;             // px a lantern may hang into the top of the page text (may cover much of a title)
-  var FORMATION = 1;        // which fixed formation to hang (see PR)
+  var FORMATION = 9;        // which fixed formation to hang (see PR)
   var MIN_S = .8;           // smallest a lantern ever is (all lanterns 0.8 to 1.35)
 
   var band = document.querySelector('.lantern-band');
@@ -80,6 +80,8 @@
     var root = getComputedStyle(document.documentElement);
     var col = (parseFloat(root.getPropertyValue('--shell')) || 54) * (parseFloat(root.fontSize) || 16);
     var colL = (w - Math.min(w, col)) / 2, colR = w - colL;
+    var rem = parseFloat(root.fontSize) || 16;
+    var textL = colL + Math.min(2 * rem, Math.max(1.1 * rem, .05 * w));   // where page titles start
     function inMargin(q) { var mid = (q[0] + q[4]) / 2; return mid < colL || mid > colR; }
 
     // Clustered: lanterns gather in twos and threes, more of the loops go
@@ -105,6 +107,14 @@
       for (var k = 0; k < n; k++) {
         // Clusters bunch toward the middle of their loop.
         var t = n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), u = 1 - t;
+        // A lantern that would hang over the start of the page title moves
+        // left along its wire, so it only just grazes the first letter.
+        var bx = function (t) { var u = 1 - t; return u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]; };
+        var graze = false;
+        if (bx(t) > textL - 8 && bx(t) < textL + 170 && q[0] < textL - 6) {
+          while (t > .06 && bx(t) > textL - 6) t -= .005;
+          u = 1 - t; graze = true;
+        }
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
         var type = pickType(prev); prev = type.name;
@@ -131,6 +141,7 @@
         l.dataset.q = q.map(function (v) { return v.toFixed(1); }).join(',');
         l.dataset.t = t.toFixed(3);
         l.dataset.n = n;
+        if (graze) l.dataset.graze = '1';   // meant to overlap the title's first letter: left as placed
         l.innerHTML = '<i class="lt-hook"></i>' + type.html();
         band.appendChild(l);
       }
@@ -214,7 +225,7 @@
       l.style.setProperty('--s', s); l.style.setProperty('--hook', l.dataset.h0);
       l.style.setProperty('--px', p0[0]); l.style.setProperty('--py', p0[1]);
       l.style.display = '';
-      if (hits(box(), rects)) {
+      if (!l.dataset.graze && hits(box(), rects)) {
         // 1) shorter hook, 2) slide along the wire (nearer hook first, where
         // the wire is highest, then the other way), 3) smallest size and slide
         // again, 4) take it down, unless it is the only lantern on its loop:
