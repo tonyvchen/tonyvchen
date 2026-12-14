@@ -6,9 +6,7 @@
 <title>Fun — Tony Chen</title>
 <meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, and the playlist he has on repeat.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <script>
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -98,12 +96,14 @@
         <p class="label">Currently on repeat</p>
         <h2 class="fun-title" id="playlist-title">I Miss Winter</h2>
         <div class="embed">
+          <!-- fun.js sets src only when the player scrolls near the screen:
+               Spotify's player is several MB, too much to fetch up front. -->
           <iframe
-            src="https://open.spotify.com/embed/playlist/2M1GiEs6NqFZ9Oj4sjM3Sh?utm_source=generator"
+            data-src="https://open.spotify.com/embed/playlist/2M1GiEs6NqFZ9Oj4sjM3Sh?utm_source=generator"
             title="Spotify playlist"
             allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
-            allowfullscreen
-            loading="lazy"></iframe>
+            allowfullscreen></iframe>
+          <noscript><iframe src="https://open.spotify.com/embed/playlist/2M1GiEs6NqFZ9Oj4sjM3Sh?utm_source=generator" title="Spotify playlist" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen loading="lazy"></iframe></noscript>
         </div>
       </section>
 
