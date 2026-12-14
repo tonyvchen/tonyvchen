@@ -1,0 +1,157 @@
+/* ---------------- Projects: card grid + detail dialog ----------------
+   Own file so a browser holding an older cached style.css still gets it. */
+
+.pgrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(1.1rem, 3vw, 1.8rem);
+}
+
+.pcard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  text-decoration: none;
+  color: inherit;
+  background: var(--surface);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  overflow: hidden;
+  transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+}
+.pcard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 8px 24px var(--shadow);
+  border-color: var(--accent);
+}
+.pcard:focus-visible { outline-offset: 4px; border-radius: var(--radius); }
+
+.pcard img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  background: var(--rule);
+}
+/* Tall photo: keep the whole scope and its mount in the crop. */
+.pcard img[src*="telescope"] { object-position: 50% 78%; }
+
+.pcard-text {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  padding: 1rem 1.15rem 1.1rem;
+}
+.pcard-title {
+  display: block;
+  font-size: 1.35rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.15;
+  color: var(--ink);
+  margin: .3rem 0 .45rem;
+}
+.pcard-summary {
+  display: block;
+  color: var(--body);
+  font-size: .98rem;
+  line-height: 1.45;
+  flex: 1;
+}
+.pcard-more {
+  display: inline-block;
+  align-self: flex-start;
+  margin-top: .85rem;
+  font-size: .78rem;
+  font-weight: 600;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--ink);
+  border-bottom: 1.5px solid var(--accent);
+  padding-bottom: .12rem;
+}
+.pcard:hover .pcard-more { color: var(--accent); }
+
+/* ---- detail dialog ---- */
+
+.pmodal {
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px var(--shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pmodal:focus, .pmodal:focus-visible { outline: none; }
+.pmodal::backdrop {
+  background: rgba(10, 16, 24, .55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.pmodal[open] { animation: pmodal-in .22s ease-out; }
+.pmodal[open]::backdrop { animation: pmodal-fade .22s ease-out; }
+@keyframes pmodal-in   { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes pmodal-fade { from { opacity: 0; } }
+
+.pmodal .entry {
+  border-top: none;
+  padding: clamp(1.3rem, 4vw, 2.2rem);
+}
+.pmodal .entry img { position: sticky; top: 0; }
+.pmodal h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.12;
+  margin: .4rem 2rem .75rem 0;
+}
+
+.pmodal-close {
+  position: sticky;
+  top: .6rem;
+  float: right;
+  margin: .6rem .6rem -3rem 0;
+  z-index: 1;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pmodal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+body.pmodal-lock { overflow: hidden; }
+
+/* Without JavaScript the cards link to #id: show that project inline. */
+html:not(.js) .pmodal:target {
+  display: block;
+  position: static;
+  width: auto;
+  max-height: none;
+  margin-top: 2rem;
+}
+html:not(.js) .pmodal-close { display: none; }
+
+@media (max-width: 640px) {
+  .pgrid { grid-template-columns: 1fr; }
+  .pmodal { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: none; }
+  .pmodal .entry img { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard, .pmodal[open], .pmodal[open]::backdrop { transition: none; animation: none; }
+  .pcard:hover { transform: none; }
+}

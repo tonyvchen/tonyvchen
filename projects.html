@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="lanterns-v5.css">
 <link rel="stylesheet" href="transitions-v2.css">
+<link rel="stylesheet" href="projects-grid.css">
 <script src="transitions.js"></script>
 <script>
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -59,11 +60,60 @@
   <h1>Projects</h1>
   <hr>
 
-  <article class="entry">
-    <img src="img/robot-720.webp" srcset="img/robot-480.webp 480w, img/robot-720.webp 720w, img/robot-960.webp 960w" sizes="(max-width: 760px) 92vw, 21rem" alt="FIRST Tech Challenge competition robot with a lift assembly and goBILDA structural framing." decoding="async">
-    <div>
-      <span class="label">Robotics / 2023&ndash;2026</span>
-      <h3>FTC robotics team lead</h3>
+  <ul class="pgrid">
+    <li>
+      <a class="pcard" href="#ftc" data-project="ftc">
+        <img src="img/robot-480.webp" srcset="img/robot-480.webp 480w, img/robot-720.webp 720w" sizes="(max-width: 640px) 92vw, 25rem" alt="FIRST Tech Challenge competition robot with a lift assembly and goBILDA structural framing." decoding="async">
+        <span class="pcard-text">
+          <span class="label">Robotics / 2023&ndash;2026</span>
+          <span class="pcard-title">FTC robotics team lead</span>
+          <span class="pcard-summary">Led a three-year FIRST Tech Challenge team, from recruiting and fundraising to CAD and Java.</span>
+          <span class="pcard-more">Details <span aria-hidden="true">&rarr;</span></span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="pcard" href="#telescope" data-project="telescope">
+        <img src="img/telescope-480.webp" srcset="img/telescope-480.webp 480w, img/telescope-720.webp 720w" sizes="(max-width: 640px) 92vw, 25rem" alt="Assembled telescope on a 3D-printed mount, set up outdoors at night." decoding="async">
+        <span class="pcard-text">
+          <span class="label">Optics / 2025&ndash;2026</span>
+          <span class="pcard-title">Automated tracking telescope</span>
+          <span class="pcard-summary">Motorized two-axis telescope that finds and tracks deep-sky objects for astrophotography.</span>
+          <span class="pcard-more">Details <span aria-hidden="true">&rarr;</span></span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="pcard" href="#electric-vehicle" data-project="electric-vehicle">
+        <img src="img/electric-vehicle-480.webp" srcset="img/electric-vehicle-480.webp 480w, img/electric-vehicle-720.webp 720w" sizes="(max-width: 640px) 92vw, 25rem" alt="Science Olympiad electric vehicle with an Arduino, ultrasonic sensors, and a breadboard trigger." decoding="async" loading="lazy">
+        <span class="pcard-text">
+          <span class="label">Vehicles / 2024&ndash;2025</span>
+          <span class="pcard-title">Competition electric vehicle</span>
+          <span class="pcard-summary">Arduino-driven Science Olympiad car that has to stop on a target announced the day of the event.</span>
+          <span class="pcard-more">Details <span aria-hidden="true">&rarr;</span></span>
+        </span>
+      </a>
+    </li>
+    <li>
+      <a class="pcard" href="#rc-car" data-project="rc-car">
+        <img src="img/rc-car-480.webp" srcset="img/rc-car-480.webp 480w, img/rc-car-720.webp 720w" sizes="(max-width: 640px) 92vw, 25rem" alt="3D-printed remote-controlled race car with exposed drivetrain, battery, and transmitter alongside." decoding="async" loading="lazy">
+        <span class="pcard-text">
+          <span class="label">Vehicles / 2024&ndash;2025</span>
+          <span class="pcard-title">Custom RC race car</span>
+          <span class="pcard-summary">3D-printed dual-motor race car with Ackermann steering and a 15&deg; caster.</span>
+          <span class="pcard-more">Details <span aria-hidden="true">&rarr;</span></span>
+        </span>
+      </a>
+    </li>
+  </ul>
+
+  <dialog class="pmodal" id="ftc" aria-labelledby="ftc-title">
+    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <article class="entry">
+      <img src="img/robot-720.webp" srcset="img/robot-480.webp 480w, img/robot-720.webp 720w, img/robot-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="FIRST Tech Challenge competition robot with a lift assembly and goBILDA structural framing." loading="lazy" decoding="async">
+      <div>
+        <span class="label">Robotics / 2023&ndash;2026</span>
+      <h2 id="ftc-title">FTC robotics team lead</h2>
       <ul>
         <li>Sole club leader: recruiting, team organization, fundraising, and direction of design, build, programming, and competition.</li>
         <li>Modeled the complete robot chassis from scratch in Fusion 360 using goBILDA components, adding a formal CAD phase the team had never had before.</li>
@@ -75,14 +125,17 @@
         <span>Raised <b>~$600</b></span>
         <span>Years leading <b>3</b></span>
       </div>
-    </div>
-  </article>
+      </div>
+    </article>
+  </dialog>
 
-  <article class="entry">
-    <img src="img/telescope-720.webp" srcset="img/telescope-480.webp 480w, img/telescope-720.webp 720w, img/telescope-960.webp 960w" sizes="(max-width: 760px) 92vw, 21rem" alt="Assembled telescope on a 3D-printed mount, set up outdoors at night." loading="lazy" decoding="async">
-    <div>
-      <span class="label">Optics / 2025&ndash;2026</span>
-      <h3>Automated tracking telescope</h3>
+  <dialog class="pmodal" id="telescope" aria-labelledby="telescope-title">
+    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <article class="entry">
+      <img src="img/telescope-720.webp" srcset="img/telescope-480.webp 480w, img/telescope-720.webp 720w, img/telescope-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="Assembled telescope on a 3D-printed mount, set up outdoors at night." loading="lazy" decoding="async">
+      <div>
+        <span class="label">Optics / 2025&ndash;2026</span>
+      <h2 id="telescope-title">Automated tracking telescope</h2>
       <ul>
         <li>Locates and tracks deep-sky objects using two stepper motors on independent axes.</li>
         <li>Camera attachment for long-exposure astrophotography, plus swappable eyepieces for variable magnification.</li>
@@ -95,14 +148,17 @@
       <div class="links">
         <a href="https://youtu.be/xhbwFlvtT5A" target="_blank" rel="noopener">Demo video &rarr;</a>
       </div>
-    </div>
-  </article>
+      </div>
+    </article>
+  </dialog>
 
-  <article class="entry">
-    <img src="img/electric-vehicle-720.webp" srcset="img/electric-vehicle-480.webp 480w, img/electric-vehicle-720.webp 720w, img/electric-vehicle-960.webp 960w" sizes="(max-width: 760px) 92vw, 21rem" alt="Science Olympiad electric vehicle with an Arduino, ultrasonic sensors, and a breadboard trigger." loading="lazy" decoding="async">
-    <div>
-      <span class="label">Vehicles / 2024&ndash;2025</span>
-      <h3>Competition electric vehicle</h3>
+  <dialog class="pmodal" id="electric-vehicle" aria-labelledby="electric-vehicle-title">
+    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <article class="entry">
+      <img src="img/electric-vehicle-720.webp" srcset="img/electric-vehicle-480.webp 480w, img/electric-vehicle-720.webp 720w, img/electric-vehicle-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="Science Olympiad electric vehicle with an Arduino, ultrasonic sensors, and a breadboard trigger." loading="lazy" decoding="async">
+      <div>
+        <span class="label">Vehicles / 2024&ndash;2025</span>
+      <h2 id="electric-vehicle-title">Competition electric vehicle</h2>
       <ul>
         <li>Science Olympiad event: build a vehicle propelled solely by electrical energy that runs down a track as fast as possible and stops as close as it can to a target point.</li>
         <li>Scoring adds a time penalty to a distance penalty and the lowest score wins, so speed and stopping accuracy trade directly against each other.</li>
@@ -116,14 +172,17 @@
       <div class="links">
         <a href="https://drive.google.com/file/d/1RtUrmI0YmZCQCtqMsQpOHI7k_l0MRiXb/view?usp=sharing" target="_blank" rel="noopener">Demo video &rarr;</a>
       </div>
-    </div>
-  </article>
+      </div>
+    </article>
+  </dialog>
 
-  <article class="entry">
-    <img src="img/rc-car-720.webp" srcset="img/rc-car-480.webp 480w, img/rc-car-720.webp 720w, img/rc-car-960.webp 960w" sizes="(max-width: 760px) 92vw, 21rem" alt="3D-printed remote-controlled race car with exposed drivetrain, battery, and transmitter alongside." loading="lazy" decoding="async">
-    <div>
-      <span class="label">Vehicles / 2024&ndash;2025</span>
-      <h3>Custom RC race car</h3>
+  <dialog class="pmodal" id="rc-car" aria-labelledby="rc-car-title">
+    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <article class="entry">
+      <img src="img/rc-car-720.webp" srcset="img/rc-car-480.webp 480w, img/rc-car-720.webp 720w, img/rc-car-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="3D-printed remote-controlled race car with exposed drivetrain, battery, and transmitter alongside." loading="lazy" decoding="async">
+      <div>
+        <span class="label">Vehicles / 2024&ndash;2025</span>
+      <h2 id="rc-car-title">Custom RC race car</h2>
       <ul>
         <li>3D-printed chassis with a dual-motor drivetrain and independent electronic speed controllers.</li>
         <li>Ackermann steering geometry so the inner and outer wheels track at different optimal angles, which tightens the turning radius and keeps the tires from scrubbing in corners.</li>
@@ -137,9 +196,9 @@
       <div class="links">
         <a href="https://youtube.com/shorts/yLrg4YMiRGs" target="_blank" rel="noopener">Demo video &rarr;</a>
       </div>
-    </div>
-  </article>
-
+      </div>
+    </article>
+  </dialog>
 
 </main>
 
@@ -148,5 +207,6 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="projects-grid.js"></script>
 </body>
 </html>
