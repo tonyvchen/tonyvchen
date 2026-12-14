@@ -76,12 +76,26 @@
 
     // About one lantern per 140px of width, shared out over the loops:
     // wider loops tend to get two, some loops get none, none get more than 3.
+    // The page's content column (same on every page): loops in the side
+    // margins can carry big clusters; loops over the column stay light.
+    var root = getComputedStyle(document.documentElement);
+    var col = (parseFloat(root.getPropertyValue('--shell')) || 54) * (parseFloat(root.fontSize) || 16);
+    var colL = (w - Math.min(w, col)) / 2, colR = w - colL;
+    function inMargin(q) { var mid = (q[0] + q[4]) / 2; return mid < colL || mid > colR; }
+
+    // Clustered: lanterns gather in twos and threes, more of the loops go
+    // bare, and the side-margin loops get the biggest groups.
     var total = Math.round(w / 140), counts = loops.map(function () { return 0; });
+    var bare = loops.map(function (q) { return !inMargin(q) && random() < .35; });
+    // ...but never so many bare loops that the lanterns have nowhere to go.
+    function room() { return loops.reduce(function (a, q, li) { return a + (bare[li] ? 0 : inMargin(q) ? 4 : 2); }, 0); }
+    for (var b = 0; b < bare.length && room() < total; b++) bare[b] = false;
     for (var c = 0; c < total; c++) {
       var best = -1, bestScore = -1;
       loops.forEach(function (q, li) {
-        if (counts[li] >= 3) return;
-        var score = (q[4] - q[0]) / (counts[li] + 1) * rand(.6, 1.4);
+        var cap = inMargin(q) ? 4 : 2;
+        if (counts[li] >= cap || bare[li]) return;
+        var score = (q[4] - q[0]) / Math.sqrt(counts[li] + 1) * (inMargin(q) ? 1.7 : 1) * rand(.6, 1.4);
         if (score > bestScore) { bestScore = score; best = li; }
       });
       if (best < 0) break;
@@ -92,15 +106,18 @@
     loops.forEach(function (q, li) {
       var n = counts[li];
       for (var k = 0; k < n; k++) {
-        var t = n === 1 ? rand(.36, .64) : .2 + (.6 * k / (n - 1)) + rand(-.06, .06), u = 1 - t;
+        // Clusters bunch toward the middle of their loop.
+        var t = n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), u = 1 - t;
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
         var type = pickType(prev); prev = type.name;
         // Same size range as before; shrink a lantern (and its hook) if it
         // would hang past the bottom of the band.
-        var s = n > 1 ? rand(.6, 1) : rand(.65, 1.25);
-        var hook = rand(4, 22);
-        if (type.h * s > BAND - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (BAND - py - hook) / type.h)); }
+        var big = inMargin(q);
+        var s = big ? rand(.8, 1.35) : n > 1 ? rand(.6, 1) : rand(.7, 1.2);
+        var hook = n > 1 ? rand(4, 34) : rand(4, 22);   // staggered drops within a cluster
+        var reach = big ? BAND + 40 : BAND;
+        if (type.h * s > reach - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (reach - py - hook) / type.h)); }
         var sw = rand(3.4, 6);   // one swing; a full there-and-back is 2 * sw
         var l = document.createElement('span');
         l.className = 'lantern ' + type.cls;
