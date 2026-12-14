@@ -12,6 +12,8 @@
   var SWAG = 230;           // average px between hooks
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
+  var DIP = 34;             // px a lantern may hang into the top line of text (covers part of a title, never all of it)
+  var MIN_S = .55;          // smallest a lantern is ever shrunk to
 
   var band = document.querySelector('.lantern-band');
   if (!band) return;
@@ -96,9 +98,9 @@
         var type = pickType(prev); prev = type.name;
         // Same size range as before; shrink a lantern (and its hook) if it
         // would hang past the bottom of the band.
-        var s = n > 1 ? rand(.45, 1) : rand(.55, 1.25);
+        var s = n > 1 ? rand(.6, 1) : rand(.65, 1.25);
         var hook = rand(4, 22);
-        if (type.h * s > BAND - py - hook) { hook = 4; s = Math.max(.4, Math.min(s, (BAND - py - hook) / type.h)); }
+        if (type.h * s > BAND - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (BAND - py - hook) / type.h)); }
         var sw = rand(3.4, 6);   // one swing; a full there-and-back is 2 * sw
         var l = document.createElement('span');
         l.className = 'lantern ' + type.cls;
@@ -177,13 +179,22 @@
     });
     // Keep clear of the page's text with one zone that is the same on every
     // page, so the string looks identical wherever you go: the content
-    // column, from where its first line of text can start. Lanterns over the
+    // column, from a little below where its first line of text can start
+    // (lanterns may overlap part of a title, never cover it). Lanterns over the
     // column must end above that; lanterns in the side margins hang freely.
     // (Every page uses the same .shell column, so this zone never changes.)
     if (main) {
       var mr = main.getBoundingClientRect(), cs = getComputedStyle(main);
       rects.push({
         left: mr.left + parseFloat(cs.paddingLeft),
+        right: mr.right - parseFloat(cs.paddingRight),
+        top: mr.top - lift + parseFloat(cs.paddingTop) + DIP,
+        bottom: 1e6
+      });
+      // The far right of the column holds links on some pages (Resume's
+      // "Download PDF"): no dipping there, on every page alike.
+      rects.push({
+        left: mr.right - parseFloat(cs.paddingRight) - 190,
         right: mr.right - parseFloat(cs.paddingRight),
         top: mr.top - lift + parseFloat(cs.paddingTop) - 4,
         bottom: 1e6
@@ -216,7 +227,7 @@
           l.style.setProperty('--px', (u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]).toFixed(1) + 'px');
           l.style.setProperty('--py', (u * u * q[1] + 2 * u * t * q[3] + t * t * q[5] - 1).toFixed(1) + 'px');
         }
-        while (s > .3 && hits(box(), rects)) { s = Math.max(.3, s - .05); l.style.setProperty('--s', s.toFixed(2)); }
+        while (s > MIN_S && hits(box(), rects)) { s = Math.max(MIN_S, s - .05); l.style.setProperty('--s', s.toFixed(2)); }
         if (hits(box(), rects)) l.style.display = 'none';
       }
       l.style.animation = '';
