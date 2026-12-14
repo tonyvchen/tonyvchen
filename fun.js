@@ -33,3 +33,23 @@
   window.addEventListener('resize', update);
   update();
 })();
+
+/* Spotify player: load it only once it's close to being on screen.
+   Browsers' own lazy loading starts iframes far off screen, and earlier
+   still on slow connections, so the player used to load with the page. */
+(function () {
+  var frames = Array.prototype.slice.call(document.querySelectorAll('iframe[data-src]'));
+  if (!frames.length) return;
+  function load(f) {
+    if (!f.getAttribute('data-src')) return;
+    f.src = f.getAttribute('data-src');
+    f.removeAttribute('data-src');
+  }
+  if (!('IntersectionObserver' in window)) { frames.forEach(load); return; }
+  var io = new IntersectionObserver(function (entries) {
+    entries.forEach(function (e) {
+      if (e.isIntersecting) { load(e.target); io.unobserve(e.target); }
+    });
+  }, { rootMargin: '100px 0px' });
+  frames.forEach(function (f) { io.observe(f); });
+})();

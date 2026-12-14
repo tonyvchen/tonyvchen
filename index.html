@@ -6,12 +6,11 @@
 <title>Tony Chen</title>
 <meta name="description" content="Tony Chen — electrical and computer engineering student at UCLA.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="deck.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="perf.css">
 <script>
 /* Set the theme before first paint so the page never flashes the wrong one. */
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -68,13 +67,16 @@
     </div>
 
     <div class="home-photo">
+      <!-- Only the front photo loads with the page. deck.js fetches each of the
+           others just before it is dealt, so slow connections are not
+           spent on photos nobody has seen yet. -->
       <div class="deck" id="deck" role="region" aria-roledescription="slideshow" aria-label="Photos of Tony">
-        <img class="card" src="img/portrait.jpg" alt="Tony Chen holding a lobster on a boat off the coast.">
-        <img class="card" src="img/party.jpg" alt="Tony in a Snoopy sweatshirt throwing shakas." loading="lazy">
-        <img class="card" src="img/camera.jpg" alt="A blurry close-up selfie of Tony on a camera's screen." loading="lazy">
-        <img class="card" src="img/jellyfish.jpg" alt="Tony looking up at jellyfish in a blue-lit aquarium tank." loading="lazy">
-        <img class="card" src="img/coast.jpg" alt="Tony and a friend standing on coastal rocks above the ocean." loading="lazy">
-        <img class="card" src="img/waterfall.jpg" alt="Tony on a forest trail in front of a waterfall." loading="lazy">
+        <img class="card" src="img/portrait-720.webp" srcset="img/portrait-480.webp 480w, img/portrait-720.webp 720w, img/portrait-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="960" alt="Tony Chen holding a lobster on a boat off the coast." fetchpriority="high">
+        <img class="card" data-src="img/party-720.webp" data-srcset="img/party-480.webp 480w, img/party-720.webp 720w, img/party-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony in a Snoopy sweatshirt throwing shakas.">
+        <img class="card" data-src="img/camera-720.webp" data-srcset="img/camera-480.webp 480w, img/camera-720.webp 720w, img/camera-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="A blurry close-up selfie of Tony on a camera's screen.">
+        <img class="card" data-src="img/jellyfish-720.webp" data-srcset="img/jellyfish-480.webp 480w, img/jellyfish-720.webp 720w, img/jellyfish-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony looking up at jellyfish in a blue-lit aquarium tank.">
+        <img class="card" data-src="img/coast-720.webp" data-srcset="img/coast-480.webp 480w, img/coast-720.webp 720w, img/coast-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony and a friend standing on coastal rocks above the ocean.">
+        <img class="card" data-src="img/waterfall-720.webp" data-srcset="img/waterfall-480.webp 480w, img/waterfall-720.webp 720w, img/waterfall-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony on a forest trail in front of a waterfall.">
       </div>
 
       <figure class="quote-box">

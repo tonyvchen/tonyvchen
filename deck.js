@@ -28,6 +28,7 @@
     front.setAttribute('data-pos', 'out');
     // Everyone else moves up one place while the front card flies off.
     order.push(order.shift());
+    fetchAhead();
     order.forEach(function (cardIndex, pos) {
       if (pos === order.length - 1) return;
       var c = cards[cardIndex];
@@ -62,12 +63,27 @@
     if (document.hidden) clearTimeout(timer); else schedule();
   });
 
-  // Start loading the rest once the page is up so deals never show a blank card.
-  window.addEventListener('load', function () {
-    cards.forEach(function (c) { c.loading = 'eager'; });
-  });
+  // Photos after the first wait in data-src until they are about to be seen:
+  // the two fanned out behind the front card, plus the next one to come up.
+  // On slow wifi this keeps the first load to what's on screen.
+  var AHEAD = 4;
+  function fetchCard(c) {
+    var src = c.getAttribute('data-src');
+    if (!src) return;
+    var set = c.getAttribute('data-srcset');
+    if (set) c.srcset = set;
+    c.src = src;
+    c.removeAttribute('data-src');
+    c.removeAttribute('data-srcset');
+  }
+  function fetchAhead() {
+    for (var i = 0; i < AHEAD && i < order.length; i++) fetchCard(cards[order[i]]);
+  }
 
   layout();
+  // Let the front photo and the page finish first, then fetch the next few.
+  if (document.readyState === 'complete') fetchAhead();
+  else window.addEventListener('load', fetchAhead);
   deck.classList.add('is-ready');
   schedule();
 })();

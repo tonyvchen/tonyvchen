@@ -600,12 +600,37 @@
     e.preventDefault();
   });
 
+  // MediaPipe's code and hand model are about 12 MB, so they are fetched only
+  // after a click on Start. They download while the browser asks for camera
+  // permission, instead of after it, which saves a lot of waiting on slow wifi.
+  var mpPromise = null;
+  function loadLandmarker() {
+    if (!mpPromise) {
+      mpPromise = (async function () {
+        var mod = await import(MP_BASE + "/vision_bundle.mjs");
+        var fileset = await mod.FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
+        var opts = function (delegate) {
+          return {
+            baseOptions: { modelAssetPath: MODEL_URL, delegate: delegate },
+            runningMode: "VIDEO", numHands: 2,
+            minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
+          };
+        };
+        try { return await mod.HandLandmarker.createFromOptions(fileset, opts("GPU")); }
+        catch (e) { return await mod.HandLandmarker.createFromOptions(fileset, opts("CPU")); }
+      })();
+      mpPromise.catch(function () { mpPromise = null; });   // a failed download can be retried
+    }
+    return mpPromise;
+  }
+
   async function startCamera() {
     startBtn.disabled = true;
     try {
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
         throw new Error("This browser can't open the camera here (it needs HTTPS and a modern browser).");
       }
+      var model = loadLandmarker();
       setStatus("Asking for the camera…");
       var stream = await navigator.mediaDevices.getUserMedia({
         video: { width: { ideal: 1280 }, height: { ideal: 720 }, facingMode: "user" },
@@ -618,18 +643,8 @@
       canvas.height = video.videoHeight || 720;
       stage.style.aspectRatio = canvas.width + " / " + canvas.height;
 
-      setStatus("Loading the hand model…");
-      var mod = await import(MP_BASE + "/vision_bundle.mjs");
-      var fileset = await mod.FilesetResolver.forVisionTasks(MP_BASE + "/wasm");
-      var opts = function (delegate) {
-        return {
-          baseOptions: { modelAssetPath: MODEL_URL, delegate: delegate },
-          runningMode: "VIDEO", numHands: 2,
-          minHandDetectionConfidence: 0.5, minHandPresenceConfidence: 0.5, minTrackingConfidence: 0.5
-        };
-      };
-      try { landmarker = await mod.HandLandmarker.createFromOptions(fileset, opts("GPU")); }
-      catch (e) { landmarker = await mod.HandLandmarker.createFromOptions(fileset, opts("CPU")); }
+      setStatus("Loading the hand model (about 12 MB)…");
+      landmarker = await model;
       camOn = true;
       startBtn.hidden = true;
       setStatus("");
@@ -691,9 +706,26 @@
       setDial(camOn ? fps : 0);
       refreshButtons();
     }
+    if (onScreen) requestAnimationFrame(frame);
+    else running = false;
+  }
+
+  // Only animate while the stage is on screen: scrolled away (say, to the
+  // playlist), the loop stops and uses no CPU until it comes back.
+  var onScreen = true, running = false;
+  function run() {
+    if (running) return;
+    running = true;
+    lastT = performance.now();   // don't step the physics across the pause
     requestAnimationFrame(frame);
+  }
+  if ("IntersectionObserver" in window) {
+    new IntersectionObserver(function (entries) {
+      onScreen = entries[entries.length - 1].isIntersecting;
+      if (onScreen) run();
+    }).observe(stage);
   }
 
   refreshButtons();
-  requestAnimationFrame(frame);
+  run();
 })();
