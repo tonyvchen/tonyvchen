@@ -8,6 +8,9 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="fonts.css">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="lanterns.css">
+<link rel="stylesheet" href="transitions.css">
+<script src="transitions.js"></script>
 <link rel="stylesheet" href="perf.css">
 <script>
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -49,6 +52,8 @@
     </button>
   </div>
 </header>
+<div class="lantern-band" aria-hidden="true"></div>
+<script src="lanterns.js"></script>
 
 <main class="shell">
 
@@ -81,6 +86,5 @@
 })();
 </script>
 <script src="site.js"></script>
-<script src="lanterns.js" defer></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
-/* ---------------- string of Chinese lanterns (across the top, desktop) ----------------
-   Loaded by lanterns.js only on desktop widths with a decent connection.
+/* ---------------- string of Chinese lanterns (across the top of every page) ----------------
+   Linked from every page; lanterns.js hangs the lanterns on .lantern-band.
    A string (one small inline SVG path) swagging across the top, with a mix
    of lantern styles hanging off it. No images: every piece is a CSS shape
    (the characters are plain text). The only animation is a small transform
@@ -266,5 +266,10 @@
 
 /* Reduced motion: lanterns hang still at their resting tilt. */
 .lanterns-still .lantern { animation: none; transform: translate(var(--px), var(--py)) rotate(var(--tilt)); }
+
+/* Phones: a shorter band so the page doesn't start too far down. */
+@media (max-width: 760px) {
+  .lantern-band { height: 104px; margin-bottom: -40px; }
+}
 
 @media print { .lantern-band { display: none; } }
