@@ -1,0 +1,30 @@
+/* contact page: quiet list of ways to reach Tony */
+.reach { list-style: none; margin: 0; padding: 0; max-width: 32rem; }
+.reach li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: .3rem 1rem;
+  padding: .75rem 0;
+  border-top: 1px solid var(--rule);
+  font-size: 1rem;
+}
+.reach li:last-child { border-bottom: 1px solid var(--rule); }
+.reach .label { width: 6.5rem; margin: 0; }
+.reach a { color: var(--ink); word-break: break-all; }
+.reach-copy {
+  margin-left: auto;
+  font-family: inherit;
+  font-size: .64rem;
+  font-weight: 600;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  padding: .3rem .7rem;
+  border-radius: 999px;
+  border: 1px solid var(--rule);
+  background: transparent;
+  color: var(--graphite);
+  cursor: pointer;
+}
+.reach-copy:hover { border-color: var(--ink); color: var(--ink); }
+.reach-copy[hidden] { display: none; }
