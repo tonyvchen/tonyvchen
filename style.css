@@ -445,10 +445,7 @@ h2.sec {
 
 /* ---------------- hand pendulum demo ---------------- */
 
-/* The camera, buttons and notes share one narrower column so the
-   demo sits on the page instead of filling it. */
-.pd-stage, .pd-controls { max-width: 40rem; }
-
+/* The camera spans the same column as the Spotify embed below it. */
 .pd-stage {
   position: relative;
   width: 100%;
