@@ -1,0 +1,43 @@
+/* ---------------- page transitions ----------------
+   Moving between pages, the nav bar and the lantern string stay exactly
+   where they are while the page content drifts up and fades out, and the
+   next page rises up into place. Browsers with cross-document view
+   transitions (Chrome, Edge, Safari 18.2+) do this natively; elsewhere
+   transitions.js plays the same rise on load and a quick fade-up on leave.
+   Opacity and transform only. Nothing moves with reduced motion. */
+
+@view-transition { navigation: auto; }
+
+.nav          { view-transition-name: site-nav; }
+.lantern-band { view-transition-name: lanterns; }
+main.shell    { view-transition-name: page; }
+
+/* Nav and lanterns: no cross-fade, no slide. Show the new page's copy
+   (which is identical, and the lanterns keep swinging) straight away. */
+::view-transition-group(site-nav),
+::view-transition-group(lanterns),
+::view-transition-group(page) { animation: none; }
+::view-transition-old(site-nav),
+::view-transition-old(lanterns) { animation: none; opacity: 0; }
+::view-transition-new(site-nav),
+::view-transition-new(lanterns) { animation: none; opacity: 1; }
+
+/* Page content: out goes up and away, in comes up from below. */
+::view-transition-old(page) { animation: pt-out .22s ease-in both; }
+::view-transition-new(page) { animation: pt-in .5s cubic-bezier(.2, .7, .2, 1) .12s both; }
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: .3s; }
+
+@keyframes pt-out { to   { opacity: 0; transform: translateY(-14px); } }
+@keyframes pt-in  { from { opacity: 0; transform: translateY(22px); } }
+
+/* First load (and browsers without view transitions): the same rise.
+   transitions.js adds .pt-vt when a view transition already handles it. */
+main.shell { animation: pt-in .55s cubic-bezier(.2, .7, .2, 1) .05s backwards; }   /* backwards: no transform left on <main> once done */
+.pt-vt main.shell { animation: none; }
+.pt-leaving main.shell { animation: pt-out .2s ease-in both; }
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  main.shell, .pt-leaving main.shell { animation: none; }
+}
