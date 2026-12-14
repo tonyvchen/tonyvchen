@@ -249,6 +249,7 @@
     var key = (colR - colL) + '/' + cs.paddingTop + '/' + narrow + '/' + k;
     if (key === lastKey) return;
     lastKey = key;
+    edges(narrow);
     stage.style.transform = k < 1 ? 'scale(' + k + ')' : '';
     stage.style.transformOrigin = '50% 0';
     var dip = narrow ? 26 : DIP;   // narrow: over the little line above a title, not the title
@@ -259,7 +260,7 @@
       // "Download PDF" link sits (kept strict on every page alike).
       { left: colR - 190, right: colR, top: textTop - 4, bottom: 1e6 }
     ];
-    var lanterns = band.querySelectorAll('.lantern');
+    var lanterns = stage.querySelectorAll('.lantern');
     // Where each lantern hangs, so a moved lantern never lands on another.
     var xs = [].map.call(lanterns, function (l) { return parseFloat(l.dataset.p0 ? l.dataset.p0 : l.style.getPropertyValue('--px')); });
     var crowded = function (i, x) {
@@ -321,6 +322,27 @@
       l.style.transform = '';
       xs[i] = l.style.display === 'none' ? -1e4 : parseFloat(l.style.getPropertyValue('--px'));
     }
+  }
+
+  // On narrow windows (phones) the string itself gets small, so two big
+  // lanterns hang at the very edges of the screen, partly off it, where
+  // they only just reach the first letter of a line.
+  var edgeL, edgeR;
+  function edges(narrow) {
+    if (!edgeL) {
+      var make = function (type, x, tilt, delay) {
+        var l = document.createElement('span');
+        l.className = 'lantern lt-edge ' + type.cls;
+        l.style.cssText = '--s:1.15;--hook:10px;--py:-1px;--tilt:' + tilt + 'deg;--hl:45%;--sw:4.6s;--delay:' + delay + 's;--deg:3deg;--px:' + x;
+        l.innerHTML = '<i class="lt-hook"></i>' + type.html();
+        band.appendChild(l);
+        return l;
+      };
+      edgeL = make(TYPES[1], '-5px', 3, -1.3);
+      edgeR = make(TYPES[0], '0px', -3, -3.1);
+    }
+    edgeR.style.setProperty('--px', (band.clientWidth + 5) + 'px');
+    edgeL.style.display = edgeR.style.display = narrow ? '' : 'none';
   }
 
   // Lay the string out once; on resize only re-check what may cover text
