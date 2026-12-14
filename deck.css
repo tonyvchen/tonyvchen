@@ -1,0 +1,41 @@
+/* ---------------- home photo deck ---------------- */
+
+/* The cards share the portrait's 4:5 shape. The deck is inset a little
+   so the fanned cards behind the front one stay inside the column. */
+.deck {
+  position: relative;
+  width: 86%;
+  margin: 0 auto 0 2%;
+  aspect-ratio: 4 / 5;
+  cursor: pointer;
+  outline-offset: 6px;
+}
+.deck .card {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  border-radius: var(--radius);
+  border: 5px solid var(--paper);
+  box-shadow: 0 6px 22px var(--shadow);
+  background: var(--surface);
+  transform-origin: 50% 115%;
+  transition: transform .65s cubic-bezier(.2,.7,.2,1), opacity .65s ease;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+/* Before the script runs, show only the first photo. */
+.deck:not(.is-ready) .card + .card { display: none; }
+
+.deck .card[data-pos="0"]    { z-index: 4; transform: none; }
+.deck .card[data-pos="1"]    { z-index: 3; transform: rotate(6deg) translateX(3%); }
+.deck .card[data-pos="2"]    { z-index: 2; transform: rotate(12deg) translateX(6%); }
+.deck .card[data-pos="back"] { z-index: 1; transform: rotate(12deg) translateX(6%); opacity: 0; }
+.deck .card[data-pos="out"]  { z-index: 5; transform: translate(-45%, -4%) rotate(-14deg); opacity: 0; transition: transform .65s cubic-bezier(.2,.7,.2,1), opacity .45s ease; }
+.deck .card.no-anim { transition: none; }
+
+@media (max-width: 760px) {
+  .deck { width: min(64%, 19rem); margin: 0 auto 1.4rem; left: -5%; }
+}

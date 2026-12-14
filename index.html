@@ -10,6 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="deck.css">
 <script>
 /* Set the theme before first paint so the page never flashes the wrong one. */
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -75,7 +76,14 @@
     </div>
 
     <div class="home-photo">
-      <img class="portrait" src="img/portrait.jpg" alt="Tony Chen holding a lobster on a boat off the coast.">
+      <div class="deck" id="deck" role="region" aria-roledescription="slideshow" aria-label="Photos of Tony">
+        <img class="card" src="img/portrait.jpg" alt="Tony Chen holding a lobster on a boat off the coast.">
+        <img class="card" src="img/party.jpg" alt="Tony in a Snoopy sweatshirt throwing shakas." loading="lazy">
+        <img class="card" src="img/camera.jpg" alt="A blurry close-up selfie of Tony on a camera's screen." loading="lazy">
+        <img class="card" src="img/jellyfish.jpg" alt="Tony looking up at jellyfish in a blue-lit aquarium tank." loading="lazy">
+        <img class="card" src="img/coast.jpg" alt="Tony and a friend standing on coastal rocks above the ocean." loading="lazy">
+        <img class="card" src="img/waterfall.jpg" alt="Tony on a forest trail in front of a waterfall." loading="lazy">
+      </div>
     </div>
   </div>
 </main>
@@ -86,5 +94,6 @@
 </footer>
 
 <script src="site.js"></script>
+<script src="deck.js"></script>
 </body>
 </html>
