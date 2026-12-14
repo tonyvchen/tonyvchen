@@ -11,8 +11,9 @@
    and lanterns-v2.js shrinks or drops any lantern that would sit over a link.
    z-index 9 keeps it under the sticky nav (10) when scrolling. */
 .lantern-band {
-  position: relative;            /* zero height in the page flow, right under the nav */
-  height: 0;
+  position: relative;            /* right under the nav, taking no room: */
+  height: 200px;                 /* a real box (so page transitions can carry it over) */
+  margin-bottom: -200px;         /* that the page then overlaps, so nothing moves down */
   flex: none;
   z-index: 9;
   overflow: hidden;              /* fallback for older browsers */
