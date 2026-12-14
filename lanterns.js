@@ -8,7 +8,6 @@
   var SWAG = 230;           // average px between hooks
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
-  var LANTERN_H = 97;       // px tall at --s:1, rims to tassel tip
 
   try {
     var c = navigator.connection;
@@ -64,35 +63,78 @@
     band.textContent = '';
     band.appendChild(svg);
 
-    loops.forEach(function (q) {
-      // 1 to 3 lanterns per loop (wider loops can hold more), spread out
-      // along it with some jitter so they never line up evenly.
-      var room = (q[4] - q[0]) / SWAG;
-      var n = Math.max(1, Math.min(3, Math.round(rand(.8, 2.4) * room)));
+    // About one lantern per 140px of width, shared out over the loops:
+    // wider loops tend to get two, some loops get none, none get more than 3.
+    var total = Math.round(w / 140), counts = loops.map(function () { return 0; });
+    for (var c = 0; c < total; c++) {
+      var best = -1, bestScore = -1;
+      loops.forEach(function (q, li) {
+        if (counts[li] >= 3) return;
+        var score = (q[4] - q[0]) / (counts[li] + 1) * rand(.6, 1.4);
+        if (score > bestScore) { bestScore = score; best = li; }
+      });
+      if (best < 0) break;
+      counts[best]++;
+    }
+
+    var prev = '';
+    loops.forEach(function (q, li) {
+      var n = counts[li];
       for (var k = 0; k < n; k++) {
         var t = n === 1 ? rand(.36, .64) : .2 + (.6 * k / (n - 1)) + rand(-.06, .06), u = 1 - t;
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
-        // Wide spread of sizes; shrink a lantern (and its hook) if it would
-        // hang past the bottom of the band.
+        var type = pickType(prev); prev = type.name;
+        // Same size range as before; shrink a lantern (and its hook) if it
+        // would hang past the bottom of the band.
         var s = n > 1 ? rand(.45, 1) : rand(.55, 1.25);
         var hook = rand(4, 22);
-        var room2 = BAND - py - hook;
-        if (LANTERN_H * s > room2) { hook = 4; s = Math.max(.4, Math.min(s, (BAND - py - hook) / LANTERN_H)); }
+        if (type.h * s > BAND - py - hook) { hook = 4; s = Math.max(.4, Math.min(s, (BAND - py - hook) / type.h)); }
         var l = document.createElement('span');
-        l.className = 'lantern';
+        l.className = 'lantern ' + type.cls;
         l.style.cssText =
           '--s:' + s.toFixed(2) + ';' +
           '--hook:' + hook.toFixed(0) + 'px;' +
           '--px:' + px.toFixed(1) + 'px;' +
           '--py:' + (py - 1).toFixed(1) + 'px;' +
+          '--tilt:' + rand(-7, 7).toFixed(1) + 'deg;' +      // resting angle
+          '--hl:' + rand(32, 68).toFixed(0) + '%;' +         // which way it's turned
           '--sw:' + rand(3.4, 6).toFixed(1) + 's;' +
           '--delay:' + (-rand(0, 5)).toFixed(1) + 's;' +
-          '--deg:' + rand(2, 5.5).toFixed(1) + 'deg;';
-        l.innerHTML = '<i class="lt-hook"></i><i class="lt-cap top"></i><span class="lantern-body"></span><i class="lt-cap bottom"></i><i class="lt-fringe"></i><i class="lt-bead"></i><i class="lt-tassel"></i>';
+          '--deg:' + rand(2, 5).toFixed(1) + 'deg;';
+        l.innerHTML = '<i class="lt-hook"></i>' + type.html();
         band.appendChild(l);
       }
     });
+  }
+
+  // Lantern styles, sampled from Tony's references. h = px tall at size 1.
+  var CHARS = ['福', '平', '安', '吉', '祥', '喜', '余', '春'];
+  function ch() { return CHARS[Math.floor(Math.random() * CHARS.length)]; }
+  var TYPES = [
+    { name: 'silk', weight: 3, h: 97, cls: 't-silk', html: function () {
+      return '<i class="lt-cap top"></i><i class="lt-body"></i><i class="lt-cap bottom"></i><i class="lt-fringe"></i><i class="lt-cord" style="--len:2px"></i><i class="lt-bead"></i><i class="lt-tassel"></i>'; } },
+    { name: 'round', weight: 3, h: 102, cls: 't-round', html: function () {
+      return '<i class="lt-cap wide top"></i><i class="lt-body"><b class="lt-band top"></b><b class="lt-band bottom"></b></i><i class="lt-cap wide bottom"></i><i class="lt-fringe"></i><i class="lt-cord red" style="--len:3px"></i><i class="lt-knot"></i><i class="lt-tassel full orange"></i>'; } },
+    { name: 'honey', weight: 2, h: 96, cls: 't-honey', html: function () {
+      return '<i class="lt-frill"></i><i class="lt-body"></i><i class="lt-cord red" style="--len:4px"></i><i class="lt-tag">福</i><i class="lt-cord" style="--len:5px"></i><i class="lt-bead"></i><i class="lt-tassel full"></i>'; } },
+    { name: 'paper', weight: 3, h: 92, cls: 't-paper', html: function () {
+      var tall = Math.random() < .4, red = Math.random() < .4;
+      this.cls = 't-paper' + (tall ? ' tall' : '') + (red ? ' red' : '');
+      this.h = tall ? 104 : 92;
+      var text = tall ? ch() + '<br>' + ch() : ch();
+      return '<i class="lt-handle"></i><i class="lt-cap top"></i><i class="lt-body"><b class="lt-char">' + text + '</b></i><i class="lt-cap bottom"></i><i class="lt-cord red" style="--len:6px"></i><i class="lt-tassel full"></i>'; } },
+    { name: 'coin', weight: 1, h: 92, cls: 't-coin', html: function () {
+      return '<i class="lt-flower"></i><i class="lt-body"></i><i class="lt-cord red" style="--len:3px"></i><i class="lt-knot"></i><i class="lt-tassel full"></i>'; } }
+  ];
+  function pickType(prev) {
+    var pool = TYPES.filter(function (t) { return t.name !== prev; });
+    var sum = pool.reduce(function (a, t) { return a + t.weight; }, 0), r = Math.random() * sum;
+    for (var i = 0; i < pool.length; i++) { r -= pool[i].weight; if (r <= 0) break; }
+    var t = pool[Math.min(i, pool.length - 1)];
+    // html() may pick a variant and update cls/h, so call it first.
+    var html = t.html();
+    return { name: t.name, cls: t.cls, h: t.h, html: function () { return html; } };
   }
 
   function layout() {

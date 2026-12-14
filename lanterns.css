@@ -1,7 +1,8 @@
-/* ---------------- string-light Chinese lanterns (across the top, desktop) ----------------
+/* ---------------- string of Chinese lanterns (across the top, desktop) ----------------
    Loaded by lanterns.js only on desktop widths with a decent connection.
-   A string (one small inline SVG path) swagging across the top, with tall
-   silk lanterns hanging off it. No images; the only animation is a small transform
+   A string (one small inline SVG path) swagging across the top, with a mix
+   of lantern styles hanging off it. No images: every piece is a CSS shape
+   (the characters are plain text). The only animation is a small transform
    rotation per lantern, so it runs on the compositor. Still for reduced motion. */
 
 /* A band right under the nav bar, in the page flow (it scrolls away with
@@ -20,92 +21,250 @@
 .lt-wire path { fill: none; stroke: rgba(214, 184, 140, .55); stroke-width: 1.4; }
 :root[data-theme="light"] .lt-wire path { stroke: rgba(110, 86, 52, .55); }
 
-/* Each lantern hangs from a point on the wire (its top centre) and swings there. */
+/* Each lantern hangs from a point on the wire (its top centre) and swings
+   there around its own resting tilt. --w is the style's width at size 1. */
 .lantern {
+  --w: 36px;
   position: absolute;
   top: 0;
   left: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: calc(36px * var(--s));
-  margin-left: calc(-18px * var(--s));
+  width: calc(var(--w) * var(--s));
+  margin-left: calc(var(--w) * var(--s) / -2);
   transform-origin: 50% 0;
   will-change: transform;
   animation: lantern-swing var(--sw) ease-in-out var(--delay) infinite alternate;
 }
-.lt-hook {
-  display: block;
-  width: 1.4px;
-  height: var(--hook, 9px);
-  background: rgba(214, 184, 140, .7);
-}
+.lantern i, .lantern b { display: block; font-style: normal; flex: none; }
+
+.lt-hook { width: 1.4px; height: var(--hook, 9px); background: rgba(214, 184, 140, .7); }
 :root[data-theme="light"] .lt-hook { background: rgba(110, 86, 52, .6); }
 
-/* Gold rims top and bottom. */
+/* Shared parts ------------------------------------------------------- */
+
 .lt-cap {
-  display: block;
   width: 46%;
   height: calc(4px * var(--s));
   min-height: 2px;
   border-radius: 1px;
-  background: linear-gradient(180deg, #F7E6A6, #C9962E 60%, #8E6A1C);
+  background: linear-gradient(90deg, #9A6B12, #F6D77A 45%, #C9962E 70%, #8E6A1C);
   position: relative;
   z-index: 1;
 }
 .lt-cap.top    { margin-bottom: -1px; }
 .lt-cap.bottom { margin-top: -1px; }
+.lt-cap.wide   { width: 44%; height: calc(6px * var(--s)); border-radius: 50% / 30%; }
 
-/* Tall capsule of red silk with fine horizontal ribs, shaded round. */
-.lantern-body {
-  display: block;
-  width: 100%;
-  height: calc(50px * var(--s));
-  border-radius: 34% / 20%;
-  background:
-    repeating-linear-gradient(180deg, rgba(120, 0, 0, 0) 0 calc(3px * var(--s)), rgba(120, 0, 0, .28) calc(3px * var(--s)) calc(3.6px * var(--s))),
-    linear-gradient(90deg, #A50D0B 0%, #E5150F 22%, #FF3A26 50%, #E5150F 78%, #A50D0B 100%);
-  box-shadow:
-    0 0 calc(16px * var(--s)) rgba(255, 50, 30, .45),
-    0 0 calc(38px * var(--s)) rgba(255, 70, 40, .2);
-}
-:root[data-theme="light"] .lantern-body {
-  box-shadow: 0 2px calc(10px * var(--s)) rgba(180, 20, 10, .25);
+/* Gold wire handle above a paper lantern's top rim. */
+.lt-handle {
+  width: 30%;
+  height: calc(7px * var(--s));
+  border: calc(1.4px * var(--s)) solid #D6A73A;
+  border-bottom: 0;
+  border-radius: 50% 50% 0 0 / 100% 100% 0 0;
 }
 
-/* Gold fringe, a green bead, and a long yellow tassel. */
+.lt-body { position: relative; width: 100%; overflow: hidden; }
+
 .lt-fringe {
-  display: block;
   width: 52%;
   height: calc(9px * var(--s));
   background: repeating-linear-gradient(90deg, #F2C81E 0 1px, #D9A80F 1px 2px);
   border-radius: 0 0 2px 2px;
 }
-.lt-bead {
-  display: block;
-  width: calc(4px * var(--s));
-  height: calc(4px * var(--s));
-  min-width: 2px;
-  min-height: 2px;
-  margin-top: calc(2px * var(--s));
-  border-radius: 50%;
-  background: #2FA65A;
-}
+.lt-cord  { width: calc(1.4px * var(--s)); min-width: 1px; height: calc(var(--len, 5px) * var(--s)); background: #E0B414; }
+.lt-cord.red { background: #D4231A; }
+.lt-bead  { width: calc(4px * var(--s)); height: calc(4px * var(--s)); min-width: 2px; min-height: 2px; border-radius: 50%; background: #2FA65A; }
 .lt-tassel {
-  display: block;
   width: calc(2.4px * var(--s));
   min-width: 1px;
   height: calc(26px * var(--s));
   background: linear-gradient(180deg, #F2C81E, #E0B414);
   border-radius: 0 0 1px 1px;
 }
+/* A fuller tassel: narrow at the knot, flaring a little at the ends. */
+.lt-tassel.full {
+  width: calc(7px * var(--s));
+  height: calc(22px * var(--s));
+  clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+  background: repeating-linear-gradient(90deg, #C3170F 0 1px, #E0301F 1px 2px);
+}
+.lt-tassel.full.orange { background: repeating-linear-gradient(90deg, #C9661A 0 1px, #E88A2C 1px 2px); }
 
-@keyframes lantern-swing {
-  from { transform: translate(var(--px), var(--py)) rotate(calc(-1 * var(--deg))); }
-  to   { transform: translate(var(--px), var(--py)) rotate(var(--deg)); }
+/* Endless knot: a small rotated square of red cord with a gold centre. */
+.lt-knot {
+  width: calc(9px * var(--s));
+  height: calc(9px * var(--s));
+  margin: calc(2px * var(--s)) 0;
+  transform: rotate(45deg);
+  border: calc(1.6px * var(--s)) solid #D4231A;
+  border-radius: 30%;
+  background: radial-gradient(circle, #F6D77A 0 22%, transparent 26%);
+  box-shadow: 0 0 0 calc(1px * var(--s)) rgba(140, 10, 6, .6);
 }
 
-/* Reduced motion: lanterns hang still. */
-.lanterns-still .lantern { animation: none; transform: translate(var(--px), var(--py)); }
+/* Glow behind any lit body. */
+.lt-body { box-shadow: 0 0 calc(16px * var(--s)) rgba(255, 60, 30, .42), 0 0 calc(38px * var(--s)) rgba(255, 80, 40, .18); }
+:root[data-theme="light"] .lt-body { box-shadow: 0 2px calc(10px * var(--s)) rgba(180, 20, 10, .22); }
+
+/* --hl moves the highlight and the ribs sideways so each lantern looks
+   turned at its own angle. */
+
+/* 1. Tall red silk lantern -------------------------------------------- */
+.t-silk .lt-body {
+  height: calc(50px * var(--s));
+  border-radius: 34% / 20%;
+  background:
+    repeating-linear-gradient(180deg, rgba(120, 0, 0, 0) 0 calc(3px * var(--s)), rgba(120, 0, 0, .28) calc(3px * var(--s)) calc(3.6px * var(--s))),
+    radial-gradient(ellipse 70% 90% at var(--hl) 50%, #FF4A2E 0%, #E5150F 55%, #A50D0B 100%);
+}
+
+/* 2. Round palace lantern: gold rims, gold filigree bands, gold fringe,
+      knot and tassel. */
+.t-round { --w: 48px; }
+.t-round .lt-body {
+  height: calc(36px * var(--s));
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse 34% 38% at var(--hl) 50%, rgba(255, 140, 40, .75), rgba(255, 140, 40, 0) 100%),
+    radial-gradient(ellipse at 50% 50%, #E0140C 0%, #B80B08 60%, #7E0605 100%);
+}
+/* Vertical ribs as nested ellipse outlines, shifted with the turn. */
+.t-round .lt-body::before,
+.t-round .lt-body::after {
+  content: "";
+  position: absolute;
+  top: -2%;
+  bottom: -2%;
+  left: var(--hl);
+  border-radius: 50%;
+  border-left: 1px solid rgba(255, 70, 30, .55);
+  border-right: 1px solid rgba(255, 70, 30, .55);
+  transform: translateX(-50%);
+}
+.t-round .lt-body::before { width: 40%; }
+.t-round .lt-body::after  { width: 76%; }
+/* Gold filigree bands top and bottom. */
+.t-round .lt-band {
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  height: 16%;
+  z-index: 1;
+  background:
+    radial-gradient(circle at 50% 100%, #F6D77A 0 30%, transparent 32%) 0 0 / calc(7px * var(--s)) 100%,
+    linear-gradient(#E9B94A, #E9B94A) 0 0 / 100% 35% no-repeat;
+}
+.t-round .lt-band.top { top: 0; }
+.t-round .lt-band.bottom { bottom: 0; transform: scaleY(-1); }
+.t-round .lt-fringe { width: 44%; height: calc(14px * var(--s)); }
+
+/* 3. Honeycomb tissue lantern with a 福 tag and red tassel. */
+.t-honey { --w: 44px; }
+.t-honey .lt-frill {
+  width: 40%;
+  height: calc(5px * var(--s));
+  border-radius: 50% 50% 0 0;
+  background: #E3261B;
+  margin-bottom: -2px;
+}
+.t-honey .lt-body {
+  height: calc(40px * var(--s));
+  border-radius: 46% 46% 50% 50% / 42% 42% 58% 58%;
+  background:
+    repeating-linear-gradient(60deg, rgba(150, 10, 6, 0) 0 calc(5px * var(--s)), rgba(150, 10, 6, .35) calc(5px * var(--s)) calc(6px * var(--s))),
+    repeating-linear-gradient(-60deg, rgba(150, 10, 6, 0) 0 calc(5px * var(--s)), rgba(150, 10, 6, .35) calc(5px * var(--s)) calc(6px * var(--s))),
+    radial-gradient(ellipse 60% 70% at var(--hl) 45%, #FF5A3C, #E8231A 60%, #B3120C);
+}
+.lt-tag {
+  width: calc(15px * var(--s));
+  height: calc(13px * var(--s));
+  margin-top: calc(-1px * var(--s));
+  border-radius: 40% / 50%;
+  background: #C8170F;
+  box-shadow: inset 0 0 0 calc(1px * var(--s)) #E9B94A;
+  color: #F6D77A;
+  font: 700 calc(9px * var(--s)) / calc(13px * var(--s)) "Kaiti SC", STKaiti, KaiTi, "Noto Serif SC", "Songti SC", serif;
+  text-align: center;
+}
+
+/* 4. Paper lantern with a calligraphy character, round or tall. */
+.t-paper { --w: 42px; }
+.t-paper .lt-body {
+  height: calc(40px * var(--s));
+  border-radius: 50%;
+  background:
+    repeating-linear-gradient(180deg, rgba(150, 40, 0, 0) 0 calc(3px * var(--s)), rgba(150, 40, 0, .3) calc(3px * var(--s)) calc(3.6px * var(--s))),
+    linear-gradient(90deg, transparent calc(var(--hl) - 22%), rgba(200, 30, 10, .55) calc(var(--hl) - 22%) calc(var(--hl) - 18%), transparent calc(var(--hl) - 18%) calc(var(--hl) + 18%), rgba(200, 30, 10, .55) calc(var(--hl) + 18%) calc(var(--hl) + 22%), transparent calc(var(--hl) + 22%)),
+    radial-gradient(ellipse 60% 70% at var(--hl) 50%, #FFD77A, #FF9A2E 45%, #E8541A 85%);
+}
+.t-paper.red .lt-body {
+  background:
+    repeating-linear-gradient(180deg, rgba(150, 10, 0, 0) 0 calc(3px * var(--s)), rgba(150, 10, 0, .3) calc(3px * var(--s)) calc(3.6px * var(--s))),
+    radial-gradient(ellipse 60% 70% at var(--hl) 50%, #FF8A5A, #F23A22 50%, #C2160D 90%);
+}
+.t-paper.tall { --w: 34px; }
+.t-paper.tall .lt-body { height: calc(52px * var(--s)); border-radius: 26% / 16%; }
+.lantern .lt-char {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform: translateX(calc((var(--hl) - 50%) * .7));   /* turned with the lantern */
+  color: #2A1006;
+  opacity: .85;
+  font: 700 calc(15px * var(--s)) / 1.05 "Kaiti SC", STKaiti, KaiTi, "Noto Serif SC", "Songti SC", serif;
+}
+.t-paper.tall .lt-char { font-size: calc(11px * var(--s)); }
+
+/* 5. Coin charm: red rosette ring around a bronze coin, side tassels,
+      knot and a long braided tail. */
+.t-coin { --w: 40px; }
+.t-coin .lt-flower {
+  width: calc(9px * var(--s));
+  height: calc(9px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(circle, #F6D23A 0 30%, #D4231A 34%);
+  box-shadow: 0 0 0 calc(1.5px * var(--s)) #B3150E;
+  margin-bottom: calc(1px * var(--s));
+}
+.t-coin .lt-body {
+  width: 74%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: visible;
+  background:
+    radial-gradient(circle, transparent 0 8%, #2A1A08 8% 9%, transparent 9%),
+    linear-gradient(#5A3E14, #5A3E14) 50% 50% / 16% 16% no-repeat,
+    radial-gradient(circle at var(--hl) 40%, #E8D08A, #B89A4E 45%, #7E6428 64%, #D4231A 66% 72%, #A9110B 73% 100%);
+  box-shadow: 0 0 0 calc(2px * var(--s)) #C2160D, 0 0 calc(12px * var(--s)) rgba(255, 60, 30, .35);
+}
+/* Little tassels hanging from either side of the ring. */
+.t-coin .lt-body::before,
+.t-coin .lt-body::after {
+  content: "";
+  position: absolute;
+  top: 55%;
+  width: calc(5px * var(--s));
+  height: calc(14px * var(--s));
+  background: linear-gradient(180deg, #F2C81E 0 30%, #F6F0E0 45%, #E0301F 60%);
+  clip-path: polygon(30% 0, 70% 0, 100% 100%, 0 100%);
+}
+.t-coin .lt-body::before { left: -6%; }
+.t-coin .lt-body::after  { right: -6%; }
+.t-coin .lt-tassel.full { width: calc(5px * var(--s)); height: calc(26px * var(--s)); clip-path: polygon(25% 0, 75% 0, 100% 100%, 0 100%); }
+
+@keyframes lantern-swing {
+  from { transform: translate(var(--px), var(--py)) rotate(calc(var(--tilt) - var(--deg))); }
+  to   { transform: translate(var(--px), var(--py)) rotate(calc(var(--tilt) + var(--deg))); }
+}
+
+/* Reduced motion: lanterns hang still at their resting tilt. */
+.lanterns-still .lantern { animation: none; transform: translate(var(--px), var(--py)) rotate(var(--tilt)); }
 
 @media print { .lantern-band { display: none; } }
