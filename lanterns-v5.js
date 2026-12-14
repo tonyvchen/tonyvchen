@@ -1,6 +1,6 @@
 /* String-light Chinese lanterns swagging across the top of every page,
    just under the nav bar. The band (<div class="lantern-band">) and
-   lanterns-v3.css are in each page's HTML so the string is there on the very
+   lanterns-v5.css are in each page's HTML so the string is there on the very
    first paint; this script hangs the lanterns on it.
 
    The same string carries over from page to page: the layout comes from a
@@ -12,6 +12,8 @@
   var SWAG = 230;           // average px between hooks
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
+  var DIP = 80;             // px a lantern may hang into the top of the page text (may cover much of a title)
+  var MIN_S = .8;           // smallest a lantern ever is (all lanterns 0.8 to 1.35)
 
   var band = document.querySelector('.lantern-band');
   if (!band) return;
@@ -74,12 +76,26 @@
 
     // About one lantern per 140px of width, shared out over the loops:
     // wider loops tend to get two, some loops get none, none get more than 3.
+    // The page's content column (same on every page): loops in the side
+    // margins can carry big clusters; loops over the column stay light.
+    var root = getComputedStyle(document.documentElement);
+    var col = (parseFloat(root.getPropertyValue('--shell')) || 54) * (parseFloat(root.fontSize) || 16);
+    var colL = (w - Math.min(w, col)) / 2, colR = w - colL;
+    function inMargin(q) { var mid = (q[0] + q[4]) / 2; return mid < colL || mid > colR; }
+
+    // Clustered: lanterns gather in twos and threes, more of the loops go
+    // bare, and the side-margin loops get the biggest groups.
     var total = Math.round(w / 140), counts = loops.map(function () { return 0; });
+    var bare = loops.map(function (q) { return !inMargin(q) && random() < .35; });
+    // ...but never so many bare loops that the lanterns have nowhere to go.
+    function room() { return loops.reduce(function (a, q, li) { return a + (bare[li] ? 0 : inMargin(q) ? 4 : 2); }, 0); }
+    for (var b = 0; b < bare.length && room() < total; b++) bare[b] = false;
     for (var c = 0; c < total; c++) {
       var best = -1, bestScore = -1;
       loops.forEach(function (q, li) {
-        if (counts[li] >= 3) return;
-        var score = (q[4] - q[0]) / (counts[li] + 1) * rand(.6, 1.4);
+        var cap = inMargin(q) ? 4 : 2;
+        if (counts[li] >= cap || bare[li]) return;
+        var score = (q[4] - q[0]) / Math.sqrt(counts[li] + 1) * (inMargin(q) ? 1.7 : 1) * rand(.6, 1.4);
         if (score > bestScore) { bestScore = score; best = li; }
       });
       if (best < 0) break;
@@ -90,15 +106,18 @@
     loops.forEach(function (q, li) {
       var n = counts[li];
       for (var k = 0; k < n; k++) {
-        var t = n === 1 ? rand(.36, .64) : .2 + (.6 * k / (n - 1)) + rand(-.06, .06), u = 1 - t;
+        // Clusters bunch toward the middle of their loop.
+        var t = n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), u = 1 - t;
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
         var type = pickType(prev); prev = type.name;
         // Same size range as before; shrink a lantern (and its hook) if it
         // would hang past the bottom of the band.
-        var s = n > 1 ? rand(.45, 1) : rand(.55, 1.25);
-        var hook = rand(4, 22);
-        if (type.h * s > BAND - py - hook) { hook = 4; s = Math.max(.4, Math.min(s, (BAND - py - hook) / type.h)); }
+        var big = inMargin(q);
+        var s = rand(MIN_S, 1.35);
+        var hook = n > 1 ? rand(4, 34) : rand(4, 22);   // staggered drops within a cluster
+        var reach = big ? BAND + 40 : BAND;
+        if (type.h * s > reach - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (reach - py - hook) / type.h)); }
         var sw = rand(3.4, 6);   // one swing; a full there-and-back is 2 * sw
         var l = document.createElement('span');
         l.className = 'lantern ' + type.cls;
@@ -112,6 +131,8 @@
           '--sw:' + sw.toFixed(2) + 's;' +
           '--delay:' + (-((rand(0, 5) + since) % (2 * sw))).toFixed(2) + 's;' +
           '--deg:' + rand(2, 5).toFixed(1) + 'deg;';
+        l.dataset.q = q.map(function (v) { return v.toFixed(1); }).join(',');
+        l.dataset.t = t.toFixed(3);
         l.innerHTML = '<i class="lt-hook"></i>' + type.html();
         band.appendChild(l);
       }
@@ -147,8 +168,8 @@
     return { name: t.name, cls: t.cls, h: t.h, html: function () { return html; } };
   }
 
-  // The band lies over the page, so keep lanterns off anything clickable
-  // and off the text at the top of the page: shrink a lantern (shorter hook
+  // The band lies over the page, so keep lanterns off the page's text
+  // (see the zone below) and off anything clickable: shrink a lantern (shorter hook
   // first) until it clears, and take it down if even the smallest won't.
   var CLICKABLE = 'a[href], button, input, select, textarea, label, summary, iframe, [role="button"], [tabindex]';
   function hits(r, rects) {
@@ -173,42 +194,61 @@
       var dy = main && main.contains(el) ? lift : 0;
       rects.push({ left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy });
     });
-    // Also keep clear of the words at the top of the page (title, the small
-    // label above it, any subtitle): every line of text within the lanterns'
-    // reach, measured glyph line by line so wide blocks don't count as text.
-    var reach = band.getBoundingClientRect().top + BAND + 60;
+    // Keep clear of the page's text with one zone that is the same on every
+    // page, so the string looks identical wherever you go: the content
+    // column, from a little below where its first line of text can start
+    // (lanterns may overlap part of a title, never cover it). Lanterns over the
+    // column must end above that; lanterns in the side margins hang freely.
+    // (Every page uses the same .shell column, so this zone never changes.)
     if (main) {
-      var walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, null), node, range = document.createRange();
-      while ((node = walk.nextNode())) {
-        if (!/\S/.test(node.nodeValue)) continue;
-        range.selectNodeContents(node);
-        var lines = range.getClientRects();
-        for (var k = 0; k < lines.length; k++) {
-          var q = lines[k];
-          if (q.width && q.top - lift < reach) rects.push({ left: q.left, right: q.right, top: q.top - lift, bottom: q.bottom - lift });
-        }
-      }
+      var mr = main.getBoundingClientRect(), cs = getComputedStyle(main);
+      rects.push({
+        left: mr.left + parseFloat(cs.paddingLeft),
+        right: mr.right - parseFloat(cs.paddingRight),
+        top: mr.top - lift + parseFloat(cs.paddingTop) + DIP,
+        bottom: 1e6
+      });
+      // The far right of the column holds links on some pages (Resume's
+      // "Download PDF"): no dipping there, on every page alike.
+      rects.push({
+        left: mr.right - parseFloat(cs.paddingRight) - 190,
+        right: mr.right - parseFloat(cs.paddingRight),
+        top: mr.top - lift + parseFloat(cs.paddingTop) - 4,
+        bottom: 1e6
+      });
     }
     var lanterns = band.querySelectorAll('.lantern');
     for (var i = 0; i < lanterns.length; i++) {
       var l = lanterns[i];
-      l.style.animationPlayState = 'paused';   // measure at a steady angle
-      // Bounding box of the whole swing: widen a little for the tilt.
+      // Measure at the resting tilt (not mid-swing), so every page and every
+      // load makes the same choices; the padding covers the swing.
+      l.style.animation = 'none';
+      l.style.transform = 'translate(var(--px), var(--py)) rotate(var(--tilt))';
       var box = function () {
-        var r = l.getBoundingClientRect(), pad = r.height * .12;
-        return { left: r.left - pad, right: r.right + pad, top: r.top, bottom: r.bottom };
+        var r = l.getBoundingClientRect(), pad = r.height * .1;
+        return { left: r.left - pad, right: r.right + pad, top: r.top, bottom: r.bottom + 2 };
       };
-      var s = parseFloat(l.dataset.s0 || l.style.getPropertyValue('--s'));
-      l.dataset.s0 = s;
-      l.style.setProperty('--s', s); l.style.setProperty('--hook', l.dataset.h0 || l.style.getPropertyValue('--hook'));
-      l.dataset.h0 = l.style.getPropertyValue('--hook');
+      if (!l.dataset.s0) { l.dataset.s0 = l.style.getPropertyValue('--s'); l.dataset.h0 = l.style.getPropertyValue('--hook'); l.dataset.p0 = l.style.getPropertyValue('--px') + ' ' + l.style.getPropertyValue('--py'); }
+      var s = parseFloat(l.dataset.s0), p0 = l.dataset.p0.split(' ');
+      l.style.setProperty('--s', s); l.style.setProperty('--hook', l.dataset.h0);
+      l.style.setProperty('--px', p0[0]); l.style.setProperty('--py', p0[1]);
       l.style.display = '';
       if (hits(box(), rects)) {
+        // 1) shorter hook, 2) slide along the wire towards the nearer hook,
+        // where the wire is highest, 3) smaller, 4) take it down.
         l.style.setProperty('--hook', '4px');
-        while (s > .4 && hits(box(), rects)) { s = Math.max(.4, s - .08); l.style.setProperty('--s', s.toFixed(2)); }
+        var q = l.dataset.q.split(',').map(Number), t = +l.dataset.t, dir = t < .5 ? -1 : 1;
+        while (hits(box(), rects) && t > .1 && t < .9) {
+          t += dir * .03;
+          var u = 1 - t;
+          l.style.setProperty('--px', (u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]).toFixed(1) + 'px');
+          l.style.setProperty('--py', (u * u * q[1] + 2 * u * t * q[3] + t * t * q[5] - 1).toFixed(1) + 'px');
+        }
+        while (s > MIN_S && hits(box(), rects)) { s = Math.max(MIN_S, s - .05); l.style.setProperty('--s', s.toFixed(2)); }
         if (hits(box(), rects)) l.style.display = 'none';
       }
-      l.style.animationPlayState = '';
+      l.style.animation = '';
+      l.style.transform = '';
     }
   }
 
