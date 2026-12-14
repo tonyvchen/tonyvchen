@@ -28,6 +28,12 @@ a.glow:hover, a.glow:focus-visible {
   color: var(--accent);
   text-shadow: 0 0 6px var(--accent), 0 0 16px var(--accent);
 }
+:root[data-theme="dark"] a.glow { text-decoration-color: #fff; }
+:root[data-theme="dark"] a.glow:hover,
+:root[data-theme="dark"] a.glow:focus-visible {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .85), 0 0 16px rgba(255, 255, 255, .5);
+}
 :root[data-theme="light"] a.glow:hover,
 :root[data-theme="light"] a.glow:focus-visible {
   text-shadow: 0 0 8px rgba(31, 90, 196, .55), 0 0 18px rgba(31, 90, 196, .35);
@@ -41,7 +47,7 @@ a.glow:hover, a.glow:focus-visible {
   border-top: 1px solid var(--rule);
 }
 .quote-box blockquote {
-  margin: .55rem 0 0;
+  margin: 0;
   font-size: 1.08rem;
   font-style: italic;
   line-height: 1.45;
