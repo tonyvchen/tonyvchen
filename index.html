@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="deck.css">
+<link rel="stylesheet" href="home.css">
 <script>
 /* Set the theme before first paint so the page never flashes the wrong one. */
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -39,7 +40,7 @@
       <a href="projects.html">Projects</a>
       <a href="resume.html">Resume</a>
       <a href="fun.html">Fun</a>
-      <a href="mailto:tonychen1@ucla.edu">Email</a>
+      <a href="contact.html">Contact</a>
     </nav>
     <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
       <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
@@ -55,24 +56,15 @@
 
 <main class="shell">
   <div class="home-grid">
-    <div>
-      <p class="label">Electrical &amp; Computer Engineering / UCLA</p>
-      <h1>Tony Chen</h1>
-      <p class="home-email"><a href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a></p>
+    <div class="home-text">
+      <p class="label home-route">Pittsburgh, PA <span class="route-arrow" aria-label="to">&rarr;</span> Los Angeles, CA</p>
+      <h1>Hey! Tony here.</h1>
 
-      <p class="tagline">Talent in the hands of a Jester.</p>
-
-      <hr>
-
-      <p class="label">Some of my favorite quotes</p>
-      <ul class="quotes">
-        <li>You are a mosaic of everyone you've ever loved.</li>
-        <li>The derivative of one's action defines the trajectory of one's life.</li>
-        <li>Tomorrow will be a better tomorrow if we suffer today.</li>
-        <li>How lucky we are to have something that makes saying goodbye so hard.</li>
-      </ul>
-
-      <p class="home-foot">Los Angeles, CA</p>
+      <div class="bio">
+        <p>I&rsquo;m a freshman studying EE @ UCLA, and my goal is to maintain a good work-life balance while making the world a little better. I love side quests and talking to people, and I do things mostly because I think they&rsquo;re funny.</p>
+        <p>In my free time, I like to hike, read crime thriller novels, compile outfit ideas from brands I don&rsquo;t own, have late-night instant ramen chuncs (chill funcs), and sing on long drives with my friends.</p>
+        <p>Feel free to look through some of my <a class="glow" href="projects.html">projects</a> and <a class="glow" href="fun.html">random things</a> I put on this website. Don&rsquo;t hesitate to <a class="glow" href="contact.html">reach out</a> or <a class="glow" href="resume.html">see what I&rsquo;ve done</a>!</p>
+      </div>
     </div>
 
     <div class="home-photo">
@@ -84,16 +76,32 @@
         <img class="card" src="img/coast.jpg" alt="Tony and a friend standing on coastal rocks above the ocean." loading="lazy">
         <img class="card" src="img/waterfall.jpg" alt="Tony on a forest trail in front of a waterfall." loading="lazy">
       </div>
+
+      <figure class="quote-box">
+        <blockquote id="quote">You are a mosaic of everyone you&rsquo;ve ever loved.</blockquote>
+      </figure>
     </div>
   </div>
 </main>
 
 <footer class="contact">
-  <a href="tel:+14129448402">412-944-8402</a>
   <a href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a>
 </footer>
 
 <script src="site.js"></script>
 <script src="deck.js"></script>
+<script>
+/* One quote per visit, picked fresh on every load. */
+(function () {
+  var quotes = [
+    "You are a mosaic of everyone you\u2019ve ever loved.",
+    "The derivative of one\u2019s action defines the trajectory of one\u2019s life.",
+    "Tomorrow will be a better tomorrow if we suffer today.",
+    "How lucky we are to have something that makes saying goodbye so hard."
+  ];
+  var el = document.getElementById('quote');
+  if (el) el.textContent = quotes[Math.floor(Math.random() * quotes.length)];
+})();
+</script>
 </body>
 </html>

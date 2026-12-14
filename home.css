@@ -1,0 +1,101 @@
+/* ---------------- home intro + contact page ----------------
+   Kept out of style.css so a browser holding an older cached
+   style.css still gets these right after a deploy. */
+
+.home-route { display: flex; flex-wrap: wrap; align-items: center; gap: .1rem .55rem; }
+.route-arrow { font-size: 1.05rem; letter-spacing: 0; color: var(--accent); }
+
+.home-text h1 { margin-top: .6rem; }
+
+.home-text .bio { margin-top: 1.6rem; max-width: 34em; }
+.home-text .bio p {
+  font-size: 1.07rem;
+  color: var(--body);
+  margin: 0 0 1rem;
+}
+.home-text .bio p:last-child { margin-bottom: 0; }
+
+/* Underlined in-text links that glow on hover. */
+a.glow {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 3px;
+  transition: color .2s, text-shadow .2s;
+}
+a.glow:hover, a.glow:focus-visible {
+  color: var(--accent);
+  text-shadow: 0 0 6px var(--accent), 0 0 16px var(--accent);
+}
+:root[data-theme="dark"] a.glow { text-decoration-color: #fff; }
+:root[data-theme="dark"] a.glow:hover,
+:root[data-theme="dark"] a.glow:focus-visible {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(255, 255, 255, .85), 0 0 16px rgba(255, 255, 255, .5);
+}
+:root[data-theme="light"] a.glow:hover,
+:root[data-theme="light"] a.glow:focus-visible {
+  text-shadow: 0 0 8px rgba(31, 90, 196, .55), 0 0 18px rgba(31, 90, 196, .35);
+}
+
+/* One quote under the photo deck. */
+.quote-box {
+  margin: 2.4rem 2% 0;
+  width: 86%;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+}
+.quote-box blockquote {
+  margin: 0;
+  font-size: 1.08rem;
+  font-style: italic;
+  line-height: 1.45;
+  color: var(--body);
+}
+
+@media (max-width: 760px) {
+  /* Photos and quote go to the bottom on phones. */
+  .home-photo { order: 0; }
+  .home-grid { gap: 2.6rem; }
+  .quote-box { width: min(78%, 22rem); margin: 2rem auto 0; }
+}
+
+/* ---------------- contact page ---------------- */
+
+.contact-intro { font-size: 1.1rem; color: var(--body); max-width: 32em; margin: 0 0 2rem; }
+
+.contact-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .6rem 1.2rem;
+  padding: 1.4rem 1.5rem;
+  border: 1.5px solid var(--ink);
+  border-radius: 14px;
+  background: var(--surface);
+  max-width: 36rem;
+}
+.contact-card .label { flex-basis: 100%; }
+.contact-email { font-size: clamp(1.4rem, 4.5vw, 1.9rem); font-weight: 600; letter-spacing: -.01em; word-break: break-all; }
+.contact-copy {
+  margin-left: auto;
+  font-family: inherit;
+  font-size: .7rem;
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: .16em;
+  text-transform: uppercase;
+  padding: .6rem 1.1rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--ink);
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.contact-copy:hover { background: var(--ink); color: var(--paper); }
+.contact-copy[hidden] { display: none; }
+
+.contact-list { margin: 2.2rem 0 0; display: grid; gap: 1.1rem; max-width: 36rem; }
+.contact-list div { display: grid; grid-template-columns: 8rem 1fr; align-items: baseline; gap: 1rem; border-top: 1px solid var(--rule); padding-top: 1rem; }
+.contact-list dd { margin: 0; font-size: 1.08rem; color: var(--ink); }

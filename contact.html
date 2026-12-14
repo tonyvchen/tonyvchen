@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact — Tony Chen</title>
+<meta name="description" content="How to get in touch with Tony Chen.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="home.css">
+<script>
+(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
+</script>
+</head>
+<body>
+
+<header class="nav">
+  <div class="nav-inner">
+    <a class="brand" href="index.html">
+      <svg viewBox="0 0 100 100" width="28" height="28" aria-hidden="true">
+        <circle cx="50" cy="50" r="49" fill="var(--ink, #18212B)"/>
+        <g stroke="var(--paper, #F8FAFC)" fill="none" stroke-linecap="round">
+          <path stroke-width="17" d="M24 29.68 A33 33 0 0 1 51.15 17.02"/>
+          <path stroke-width="8"  d="M25.55 44.8 L14.79 42.52"/>
+          <path stroke-width="17" d="M76 70.32 A33 33 0 0 1 48.85 82.98"/>
+          <path stroke-width="8"  d="M74.45 55.2 L85.21 57.48"/>
+        </g>
+        <circle cx="50" cy="50" r="18" fill="var(--paper, #F8FAFC)"/>
+        <circle cx="50" cy="50" r="7" fill="var(--ink, #18212B)"/>
+      </svg>
+      <span>Tony Chen</span>
+    </a>
+    <nav class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="projects.html">Projects</a>
+      <a href="resume.html">Resume</a>
+      <a href="fun.html">Fun</a>
+      <a href="contact.html" aria-current="page">Contact</a>
+    </nav>
+    <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
+      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4.2"/>
+        <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>
+      </svg>
+      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main class="shell">
+
+  <p class="label">Say hi</p>
+  <h1>Contact</h1>
+  <hr>
+
+  <p class="contact-intro">Whether it&rsquo;s about a project, a side quest, or anything else, I&rsquo;d love to hear from you. Email is the best way to reach me.</p>
+
+  <div class="contact-card">
+    <p class="label">Email</p>
+    <a class="contact-email glow" href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a>
+    <button type="button" class="contact-copy" id="copy-email" data-email="tonychen1@ucla.edu">Copy</button>
+  </div>
+
+  <dl class="contact-list">
+    <div><dt class="label">Based in</dt><dd>Los Angeles, CA</dd></div>
+    <div><dt class="label">From</dt><dd>Pittsburgh, PA</dd></div>
+    <div><dt class="label">Resume</dt><dd><a class="glow" href="resume.html">See what I&rsquo;ve done</a></dd></div>
+  </dl>
+
+</main>
+
+<footer class="contact">
+  <a href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a>
+</footer>
+
+<script src="site.js"></script>
+<script>
+(function () {
+  var b = document.getElementById('copy-email');
+  if (!b || !navigator.clipboard) { if (b) b.hidden = true; return; }
+  b.addEventListener('click', function () {
+    navigator.clipboard.writeText(b.getAttribute('data-email')).then(function () {
+      b.textContent = 'Copied';
+      setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+    });
+  });
+})();
+</script>
+</body>
+</html>
