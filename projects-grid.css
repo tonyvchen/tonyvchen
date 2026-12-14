@@ -1,0 +1,162 @@
+/* ---------------- Projects: card grid + detail dialog ----------------
+   Own file so a browser holding an older cached style.css still gets it. */
+
+.pgrid {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: .55rem;
+}
+
+/* Photo tile: the picture fills it, the name sits on a dark fade in the
+   top-left corner, and an arrow points out of the top-right. */
+.pcard {
+  position: relative;
+  display: block;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: var(--surface);
+  color: #fff;
+  text-decoration: none;
+  isolation: isolate;
+}
+.pcard:focus-visible { outline-offset: 3px; border-radius: 6px; }
+
+.pcard img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.001);
+  transition: transform .7s cubic-bezier(.2, .7, .2, 1);
+  z-index: -2;
+}
+.pcard:hover img,
+.pcard:focus-visible img { transform: scale(1.07); }
+
+/* Tall photo: keep the whole scope and its mount in the crop. */
+.pcard img[src*="telescope"] { object-position: 50% 78%; }
+
+.pcard::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 62%;
+  background: linear-gradient(to bottom, rgba(8, 12, 18, .72), rgba(8, 12, 18, .32) 45%, rgba(8, 12, 18, 0));
+  z-index: -1;
+  pointer-events: none;
+}
+
+.pcard-text {
+  position: absolute;
+  top: .85rem;
+  left: 1rem;
+  right: 3rem;
+}
+.pcard-title {
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -.01em;
+  line-height: 1.15;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, .45);
+}
+
+.pcard-arrow {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  color: #fff;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, .5));
+  transition: transform .35s cubic-bezier(.2, .7, .2, 1);
+}
+.pcard:hover .pcard-arrow { transform: translate(2px, -2px); }
+
+/* ---- detail dialog ---- */
+
+.pmodal {
+  width: min(56rem, calc(100vw - 2rem));
+  max-height: calc(100dvh - 2rem);
+  margin: auto;
+  padding: 0;
+  border: 1px solid var(--rule);
+  border-radius: calc(var(--radius) + 4px);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 20px 60px var(--shadow);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.pmodal:focus, .pmodal:focus-visible { outline: none; }
+.pmodal::backdrop {
+  background: rgba(10, 16, 24, .55);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+.pmodal[open] { animation: pmodal-in .22s ease-out; }
+.pmodal[open]::backdrop { animation: pmodal-fade .22s ease-out; }
+@keyframes pmodal-in   { from { opacity: 0; transform: translateY(14px) scale(.985); } }
+@keyframes pmodal-fade { from { opacity: 0; } }
+
+.pmodal .entry {
+  border-top: none;
+  padding: clamp(1.3rem, 4vw, 2.2rem);
+}
+.pmodal .entry img { position: sticky; top: 0; }
+.pmodal h2 {
+  font-size: 1.6rem;
+  font-weight: 600;
+  letter-spacing: -.015em;
+  line-height: 1.12;
+  margin: .4rem 2rem .75rem 0;
+}
+
+.pmodal-close {
+  position: sticky;
+  top: .6rem;
+  float: right;
+  margin: .6rem .6rem -3rem 0;
+  z-index: 1;
+  width: 2.3rem;
+  height: 2.3rem;
+  border-radius: 50%;
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.pmodal-close:hover { border-color: var(--accent); color: var(--accent); }
+
+body.pmodal-lock { overflow: hidden; }
+
+/* Without JavaScript the cards link to #id: show that project inline. */
+html:not(.js) .pmodal:target {
+  display: block;
+  position: static;
+  width: auto;
+  max-height: none;
+  margin-top: 2rem;
+}
+html:not(.js) .pmodal-close { display: none; }
+
+@media (max-width: 640px) {
+  /* Short, wide tiles so three or four fit on one phone screen. */
+  .pgrid { grid-template-columns: 1fr; gap: .45rem; }
+  .pcard { aspect-ratio: 5 / 2; }
+  .pcard-title { font-size: 1.12rem; }
+  .pcard-text { top: .65rem; left: .8rem; }
+  .pcard-arrow { top: .75rem; right: .75rem; }
+  .pmodal { width: 100vw; max-width: 100vw; max-height: 100dvh; height: 100dvh; border-radius: 0; border: none; }
+  .pmodal .entry img { position: static; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pcard img, .pcard-arrow, .pmodal[open], .pmodal[open]::backdrop { transition: none; animation: none; }
+  .pcard:hover img, .pcard:focus-visible img, .pcard:hover .pcard-arrow { transform: none; }
+}
