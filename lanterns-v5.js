@@ -13,6 +13,7 @@
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
   var DIP = 80;             // px a lantern may hang into the top of the page text (may cover much of a title)
+  var FORMATION = 9;        // which fixed formation to hang (see PR)
   var MIN_S = .8;           // smallest a lantern ever is (all lanterns 0.8 to 1.35)
 
   var band = document.querySelector('.lantern-band');
@@ -22,16 +23,14 @@
   var SVG = 'http://www.w3.org/2000/svg';
   var lastW = 0;
 
-  // One seed per browsing session (new visit, new string).
-  var seed, born;
-  try {
-    var kept = JSON.parse(sessionStorage.getItem('lanterns') || 'null');
-    if (kept && kept.seed) { seed = kept.seed; born = kept.born; }
-  } catch (e) {}
-  if (!seed) {
-    seed = (Math.random() * 4294967296) >>> 0 || 1;
+  // One fixed formation, the same on every page and every visit (no
+  // randomness at load). Only the swing timing is kept for the session, so
+  // the lanterns carry on mid-swing from page to page.
+  var seed = window.__lanternSeed || FORMATION, born;
+  try { born = +sessionStorage.getItem('lantern-born'); } catch (e) {}
+  if (!born) {
     born = Date.now();
-    try { sessionStorage.setItem('lanterns', JSON.stringify({ seed: seed, born: born })); } catch (e) {}
+    try { sessionStorage.setItem('lantern-born', String(born)); } catch (e) {}
   }
 
   // mulberry32: small, fast, good enough for scattering lanterns.
@@ -81,16 +80,16 @@
     var root = getComputedStyle(document.documentElement);
     var col = (parseFloat(root.getPropertyValue('--shell')) || 54) * (parseFloat(root.fontSize) || 16);
     var colL = (w - Math.min(w, col)) / 2, colR = w - colL;
+    var rem = parseFloat(root.fontSize) || 16;
+    var textL = colL + Math.min(2 * rem, Math.max(1.1 * rem, .05 * w));   // where page titles start
     function inMargin(q) { var mid = (q[0] + q[4]) / 2; return mid < colL || mid > colR; }
 
     // Clustered: lanterns gather in twos and threes, more of the loops go
     // bare, and the side-margin loops get the biggest groups.
-    var total = Math.round(w / 140), counts = loops.map(function () { return 0; });
-    var bare = loops.map(function (q) { return !inMargin(q) && random() < .35; });
-    // ...but never so many bare loops that the lanterns have nowhere to go.
-    function room() { return loops.reduce(function (a, q, li) { return a + (bare[li] ? 0 : inMargin(q) ? 4 : 2); }, 0); }
-    for (var b = 0; b < bare.length && room() < total; b++) bare[b] = false;
-    for (var c = 0; c < total; c++) {
+    // Every loop carries at least one lantern; the rest gather into clusters.
+    var total = Math.max(Math.round(w / 140), loops.length), counts = loops.map(function () { return 1; });
+    var bare = loops.map(function () { return false; });
+    for (var c = loops.length; c < total; c++) {
       var best = -1, bestScore = -1;
       loops.forEach(function (q, li) {
         var cap = inMargin(q) ? 4 : 2;
@@ -108,6 +107,14 @@
       for (var k = 0; k < n; k++) {
         // Clusters bunch toward the middle of their loop.
         var t = n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), u = 1 - t;
+        // A lantern that would hang over the start of the page title moves
+        // left along its wire, so it only just grazes the first letter.
+        var bx = function (t) { var u = 1 - t; return u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]; };
+        var graze = false;
+        if (bx(t) > textL - 8 && bx(t) < textL + 170 && q[0] < textL - 6) {
+          while (t > .06 && bx(t) > textL - 6) t -= .005;
+          u = 1 - t; graze = true;
+        }
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
         var type = pickType(prev); prev = type.name;
@@ -133,6 +140,8 @@
           '--deg:' + rand(2, 5).toFixed(1) + 'deg;';
         l.dataset.q = q.map(function (v) { return v.toFixed(1); }).join(',');
         l.dataset.t = t.toFixed(3);
+        l.dataset.n = n;
+        if (graze) l.dataset.graze = '1';   // meant to overlap the title's first letter: left as placed
         l.innerHTML = '<i class="lt-hook"></i>' + type.html();
         band.appendChild(l);
       }
@@ -171,8 +180,7 @@
   // The band lies over the page, so keep lanterns off the page's text
   // (see the zone below) and off anything clickable: shrink a lantern (shorter hook
   // first) until it clears, and take it down if even the smallest won't.
-  var CLICKABLE = 'a[href], button, input, select, textarea, label, summary, iframe, [role="button"], [tabindex]';
-  function hits(r, rects) {
+    function hits(r, rects) {
     for (var i = 0; i < rects.length; i++) {
       var q = rects[i];
       if (r.left < q.right + 6 && r.right > q.left - 6 && r.top < q.bottom + 6 && r.bottom > q.top - 6) return true;
@@ -180,43 +188,27 @@
     return false;
   }
   function clearLinks() {
-    // The page content may be mid-way through its rise-in (transitions.css);
-    // measure links where they will come to rest.
-    var main = document.querySelector('main'), lift = 0;
-    if (main) { var m = getComputedStyle(main).transform; if (m && m !== 'none') lift = new DOMMatrix(m).m42; }
-    var rects = [];
-    document.querySelectorAll(CLICKABLE).forEach(function (el) {
-      if (el.closest('.nav, .lantern-band, .cookie, .cookie-bar')) return;
-      var r = el.getBoundingClientRect();
-      // Skip big picture links (the resume card): a lantern over their top
-      // edge leaves them easy to click, and pointer-events: none lets clicks through.
-      if (!r.width || !r.height || r.height > 250) return;
-      var dy = main && main.contains(el) ? lift : 0;
-      rects.push({ left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy });
-    });
     // Keep clear of the page's text with one zone that is the same on every
     // page, so the string looks identical wherever you go: the content
-    // column, from a little below where its first line of text can start
-    // (lanterns may overlap part of a title, never cover it). Lanterns over the
-    // column must end above that; lanterns in the side margins hang freely.
-    // (Every page uses the same .shell column, so this zone never changes.)
-    if (main) {
-      var mr = main.getBoundingClientRect(), cs = getComputedStyle(main);
-      rects.push({
-        left: mr.left + parseFloat(cs.paddingLeft),
-        right: mr.right - parseFloat(cs.paddingRight),
-        top: mr.top - lift + parseFloat(cs.paddingTop) + DIP,
-        bottom: 1e6
-      });
-      // The far right of the column holds links on some pages (Resume's
-      // "Download PDF"): no dipping there, on every page alike.
-      rects.push({
-        left: mr.right - parseFloat(cs.paddingRight) - 190,
-        right: mr.right - parseFloat(cs.paddingRight),
-        top: mr.top - lift + parseFloat(cs.paddingTop) - 4,
-        bottom: 1e6
-      });
-    }
+    // column (every page uses the same .shell column, which starts right at
+    // the top of the band), from a little below where its first line of text
+    // can start. Worked out from a hidden .shell probe, so it is known before
+    // the page content exists and nothing changes after the first paint.
+    var probe = document.createElement('div');
+    probe.className = 'shell';
+    probe.style.cssText = 'position:absolute;left:0;right:0;top:0;visibility:hidden;';
+    band.appendChild(probe);
+    var mr = probe.getBoundingClientRect(), cs = getComputedStyle(probe);
+    var colL = mr.left + parseFloat(cs.paddingLeft), colR = mr.right - parseFloat(cs.paddingRight);
+    var textTop = band.getBoundingClientRect().top + parseFloat(cs.paddingTop);
+    band.removeChild(probe);
+    var rects = [
+      // lanterns may dip DIP px into the top of the text...
+      { left: colL, right: colR, top: textTop + DIP, bottom: 1e6 },
+      // ...except over the far right of the column, where Resume's
+      // "Download PDF" link sits (kept strict on every page alike).
+      { left: colR - 190, right: colR, top: textTop - 4, bottom: 1e6 }
+    ];
     var lanterns = band.querySelectorAll('.lantern');
     for (var i = 0; i < lanterns.length; i++) {
       var l = lanterns[i];
@@ -233,19 +225,32 @@
       l.style.setProperty('--s', s); l.style.setProperty('--hook', l.dataset.h0);
       l.style.setProperty('--px', p0[0]); l.style.setProperty('--py', p0[1]);
       l.style.display = '';
-      if (hits(box(), rects)) {
-        // 1) shorter hook, 2) slide along the wire towards the nearer hook,
-        // where the wire is highest, 3) smaller, 4) take it down.
+      if (!l.dataset.graze && hits(box(), rects)) {
+        // 1) shorter hook, 2) slide along the wire (nearer hook first, where
+        // the wire is highest, then the other way), 3) smallest size and slide
+        // again, 4) take it down, unless it is the only lantern on its loop:
+        // every loop keeps one, at its highest point.
         l.style.setProperty('--hook', '4px');
-        var q = l.dataset.q.split(',').map(Number), t = +l.dataset.t, dir = t < .5 ? -1 : 1;
-        while (hits(box(), rects) && t > .1 && t < .9) {
-          t += dir * .03;
+        var q = l.dataset.q.split(',').map(Number), t0 = +l.dataset.t, dir = t0 < .5 ? -1 : 1;
+        var at = function (t) {
           var u = 1 - t;
           l.style.setProperty('--px', (u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]).toFixed(1) + 'px');
           l.style.setProperty('--py', (u * u * q[1] + 2 * u * t * q[3] + t * t * q[5] - 1).toFixed(1) + 'px');
+        };
+        var spots = [];
+        for (var d = 0; d <= .9; d += .03) { spots.push(t0 + dir * d); spots.push(t0 - dir * d); }
+        spots = spots.filter(function (t) { return t >= .06 && t <= .94; });
+        var placed = function () {
+          for (var k = 0; k < spots.length; k++) { at(spots[k]); if (!hits(box(), rects)) return true; }
+          return false;
+        };
+        if (!placed()) {
+          s = MIN_S; l.style.setProperty('--s', s.toFixed(2));
+          if (!placed()) {
+            if (+l.dataset.n > 1) l.style.display = 'none';
+            else at(q[1] < q[5] ? .06 : .94);
+          }
         }
-        while (s > MIN_S && hits(box(), rects)) { s = Math.max(MIN_S, s - .05); l.style.setProperty('--s', s.toFixed(2)); }
-        if (hits(box(), rects)) l.style.display = 'none';
       }
       l.style.animation = '';
       l.style.transform = '';
@@ -257,10 +262,6 @@
     if (w && w !== lastW) { lastW = w; drape(w); }
     clearLinks();
   }
-  // Fonts and images can move the links after first paint: check again.
-  window.addEventListener('load', clearLinks);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(clearLinks);
-  document.addEventListener('DOMContentLoaded', clearLinks);
 
   var t;
   window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 150); });
