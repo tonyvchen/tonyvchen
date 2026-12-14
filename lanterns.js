@@ -1,10 +1,11 @@
-/* Floating Chinese lanterns in the empty side margins on desktop.
+/* Chinese lanterns hanging on strings in the empty side margins on desktop,
+   just under the nav bar.
    Nothing loads (not even lanterns.css) on narrow screens, on slow
    connections, when the visitor asks to save data, or on very low-memory
    devices. Lanterns are CSS shapes only, no images. */
 (function () {
   var MIN_MARGIN = 80;      // px of free space a side needs before lanterns show
-  var PER_SIDE = 9;
+  var PER_SIDE = 5;
 
   try {
     var c = navigator.connection;
@@ -41,22 +42,21 @@
       var side = document.createElement('div');
       side.className = 'lantern-side ' + name + (still ? ' lanterns-still' : '');
       side.setAttribute('aria-hidden', 'true');
-      // One shared trip time per side, with each lantern a fixed step behind
-      // the last, so the stream never bunches up or leaves a gap.
-      var d = rand(34, 40);
+      // Spread across the strip, alternating short and long strings so the
+      // lanterns sit at different heights instead of in a row.
       for (var i = 0; i < PER_SIDE; i++) {
         var l = document.createElement('span');
+        var len = (i % 2 ? rand(150, 330) : rand(20, 140)) * (innerHeight / 860);
         l.className = 'lantern';
         l.style.cssText =
-          '--x:' + rand(4, 60).toFixed(1) + '%;' +
-          '--s:' + rand(.8, 1.45).toFixed(2) + ';' +
-          '--o:' + rand(.8, 1).toFixed(2) + ';' +
-          '--d:' + (d + rand(-1.5, 1.5)).toFixed(1) + 's;' +
-          '--delay:' + (-(i + rand(0, .5)) * d / PER_SIDE).toFixed(1) + 's;' +
-          '--sw:' + rand(3.5, 6.5).toFixed(1) + 's;' +
-          '--sx:' + rand(6, 14).toFixed(0) + 'px;' +
-          '--y:' + rand(6, 84).toFixed(0) + 'vh;';
-        l.innerHTML = '<span class="lantern-sway"><i class="lt-cap top"></i><span class="lantern-body"></span><i class="lt-cap bottom"></i><i class="lt-tassel"></i></span>';
+          '--x:' + (6 + i * (64 / (PER_SIDE - 1)) + rand(-4, 4)).toFixed(1) + '%;' +
+          '--s:' + rand(.85, 1.35).toFixed(2) + ';' +
+          '--o:' + rand(.85, 1).toFixed(2) + ';' +
+          '--len:' + Math.round(len) + 'px;' +
+          '--sw:' + rand(3.2, 5.5).toFixed(1) + 's;' +
+          '--delay:' + (-rand(0, 5)).toFixed(1) + 's;' +
+          '--deg:' + rand(2.5, 5).toFixed(1) + 'deg;';
+        l.innerHTML = '<i class="lt-string"></i><i class="lt-cap top"></i><span class="lantern-body"></span><i class="lt-cap bottom"></i><i class="lt-tassel"></i>';
         side.appendChild(l);
       }
       document.body.appendChild(side);
@@ -73,6 +73,10 @@
     sides[0].style.width = m[0] + 'px';
     sides[1].style.width = m[1] + 'px';
     sides[0].hidden = sides[1].hidden = !show;
+    var nav = document.querySelector('.nav');
+    var top = nav ? Math.round(nav.getBoundingClientRect().height) : 0;
+    sides[0].style.setProperty('--lantern-top', top + 'px');
+    sides[1].style.setProperty('--lantern-top', top + 'px');
   }
 
   var t;

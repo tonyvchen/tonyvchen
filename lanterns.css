@@ -5,7 +5,7 @@
 
 .lantern-side {
   position: fixed;
-  top: 0;
+  top: var(--lantern-top, 62px);   /* just under the nav bar; set by lanterns.js */
   bottom: 0;
   z-index: 0;
   overflow: hidden;
@@ -14,21 +14,26 @@
 .lantern-side.left  { left: 0; }
 .lantern-side.right { right: 0; }
 
+/* Each lantern hangs from the top of its side strip on a string and
+   swings slowly around that top point. */
 .lantern {
   position: absolute;
   top: 0;
   left: var(--x);
-  will-change: transform;
-  transform: translateY(110vh);
-  animation: lantern-rise var(--d) linear var(--delay) infinite;
-}
-.lantern-sway {
   display: flex;
   flex-direction: column;
   align-items: center;
   width: calc(56px * var(--s));
-  animation: lantern-sway var(--sw) ease-in-out var(--delay) infinite alternate;
+  transform-origin: 50% 0;
+  will-change: transform;
+  animation: lantern-swing var(--sw) ease-in-out var(--delay) infinite alternate;
   opacity: var(--o);
+}
+.lt-string {
+  display: block;
+  width: 1px;
+  height: var(--len);
+  background: linear-gradient(180deg, rgba(184, 134, 43, .35), #B8862B);
 }
 
 /* Gold caps top and bottom. */
@@ -84,19 +89,12 @@
     0 0 calc(26px * var(--s)) rgba(255, 110, 60, .18);
 }
 
-@keyframes lantern-rise {
-  0%   { transform: translateY(105vh); opacity: 0; }
-  6%   { opacity: 1; }
-  88%  { opacity: 1; }
-  100% { transform: translateY(-22vh); opacity: 0; }
-}
-@keyframes lantern-sway {
-  from { transform: translateX(calc(-1 * var(--sx))) rotate(-5deg); }
-  to   { transform: translateX(var(--sx)) rotate(5deg); }
+@keyframes lantern-swing {
+  from { transform: rotate(calc(-1 * var(--deg))); }
+  to   { transform: rotate(var(--deg)); }
 }
 
-/* Reduced motion: lanterns hang still at fixed heights. */
-.lanterns-still .lantern { animation: none; transform: translateY(var(--y)); }
-.lanterns-still .lantern-sway { animation: none; }
+/* Reduced motion: lanterns hang still. */
+.lanterns-still .lantern { animation: none; }
 
 @media print { .lantern-side { display: none; } }
