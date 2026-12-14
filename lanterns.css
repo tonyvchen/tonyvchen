@@ -1,7 +1,7 @@
-/* ---------------- floating lanterns (desktop side margins) ----------------
-   Pure CSS shapes, animated with transform/opacity only so the browser can
-   run them on the compositor. lanterns.js adds them only when the side
-   margins are wide enough, and keeps them still for reduced motion. */
+/* ---------------- floating Chinese lanterns (desktop side margins) ----------------
+   Loaded by lanterns.js only on desktop widths with a decent connection.
+   Pure CSS shapes, no images; animated with transform/opacity only so the
+   browser runs them on the compositor. Held still for reduced motion. */
 
 .lantern-side {
   position: fixed;
@@ -23,63 +23,76 @@
   animation: lantern-rise var(--d) linear var(--delay) infinite;
 }
 .lantern-sway {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: calc(56px * var(--s));
   animation: lantern-sway var(--sw) ease-in-out var(--delay) infinite alternate;
+  opacity: var(--o);
 }
+
+/* Gold caps top and bottom. */
+.lt-cap {
+  display: block;
+  width: 46%;
+  height: calc(6px * var(--s));
+  border-radius: 2px;
+  background: linear-gradient(180deg, #F6D36A, #B8862B);
+}
+.lt-cap.top { margin-bottom: calc(-2px * var(--s)); position: relative; z-index: 1; }
+.lt-cap.bottom { margin-top: calc(-2px * var(--s)); position: relative; z-index: 1; }
+
+/* Round red paper body with curved ribs. */
 .lantern-body {
   position: relative;
   display: block;
-  width: calc(22px * var(--s));
-  height: calc(30px * var(--s));
-  border-radius: 46% 46% 28% 28% / 34% 34% 22% 22%;
-  background:
-    radial-gradient(ellipse at 50% 78%, #FFF4C8 0%, rgba(255,214,120,.0) 55%),
-    linear-gradient(180deg, #F27B3A 0%, #FFAE52 45%, #FFD27A 100%);
+  width: 100%;
+  height: calc(44px * var(--s));
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 55%, #FF9A5A 0%, #F2452C 38%, #C81E1A 72%, #8C1210 100%);
   box-shadow:
-    0 0 calc(14px * var(--s)) rgba(255, 168, 76, .55),
-    0 0 calc(34px * var(--s)) rgba(255, 140, 60, .28);
-  opacity: var(--o);
+    0 0 calc(16px * var(--s)) rgba(255, 96, 48, .55),
+    0 0 calc(40px * var(--s)) rgba(255, 120, 50, .28);
 }
-/* Rim at the base and the small flame under it. */
-.lantern-body::before {
-  content: "";
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  bottom: calc(-2px * var(--s));
-  height: calc(3px * var(--s));
-  border-radius: 2px;
-  background: #A9512A;
-}
+.lantern-body::before,
 .lantern-body::after {
   content: "";
   position: absolute;
+  top: 0;
+  bottom: 0;
   left: 50%;
-  bottom: calc(-6px * var(--s));
-  width: calc(4px * var(--s));
-  height: calc(5px * var(--s));
-  margin-left: calc(-2px * var(--s));
-  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: #FFF1B0;
-  box-shadow: 0 0 calc(6px * var(--s)) #FFD36B;
+  border-radius: 50%;
+  border-left: 1px solid rgba(110, 10, 8, .45);
+  border-right: 1px solid rgba(110, 10, 8, .45);
+}
+.lantern-body::before { width: 34%; margin-left: -17%; }
+.lantern-body::after  { width: 68%; margin-left: -34%; }
+
+/* Tassel. */
+.lt-tassel {
+  display: block;
+  width: calc(3px * var(--s));
+  height: calc(16px * var(--s));
+  border-radius: 0 0 2px 2px;
+  background: linear-gradient(180deg, #B8862B 0 25%, #D92A20 25%);
 }
 
 /* Softer glow on the light background. */
 :root[data-theme="light"] .lantern-body {
   box-shadow:
-    0 0 calc(10px * var(--s)) rgba(242, 123, 58, .35),
-    0 0 calc(24px * var(--s)) rgba(255, 150, 70, .18);
+    0 0 calc(10px * var(--s)) rgba(230, 60, 40, .35),
+    0 0 calc(26px * var(--s)) rgba(255, 110, 60, .18);
 }
 
 @keyframes lantern-rise {
-  0%   { transform: translateY(110vh); opacity: 0; }
-  8%   { opacity: 1; }
-  85%  { opacity: 1; }
-  100% { transform: translateY(-18vh); opacity: 0; }
+  0%   { transform: translateY(105vh); opacity: 0; }
+  6%   { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { transform: translateY(-22vh); opacity: 0; }
 }
 @keyframes lantern-sway {
-  from { transform: translateX(calc(-1 * var(--sx))) rotate(-4deg); }
-  to   { transform: translateX(var(--sx)) rotate(4deg); }
+  from { transform: translateX(calc(-1 * var(--sx))) rotate(-5deg); }
+  to   { transform: translateX(var(--sx)) rotate(5deg); }
 }
 
 /* Reduced motion: lanterns hang still at fixed heights. */
