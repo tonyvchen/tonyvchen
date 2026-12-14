@@ -6,7 +6,9 @@
 (function () {
   var MIN_WIDTH = 900;      // px of viewport width before the string shows
   var SWAG = 230;           // average px between hooks
-  var SAG = 24;             // average droop of a loop
+  var SAG = 22;             // typical droop of a loop
+  var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
+  var LANTERN_H = 97;       // px tall at --s:1, rims to tassel tip
 
   try {
     var c = navigator.connection;
@@ -51,7 +53,8 @@
     var d = 'M' + xs[0].toFixed(1) + ' ' + ys[0].toFixed(1), loops = [];
     for (var i = 1; i < xs.length; i++) {
       var x0 = xs[i - 1], y0 = ys[i - 1], x1 = xs[i], y1 = ys[i];
-      var sag = SAG * rand(.55, 1.35) * Math.sqrt((x1 - x0) / SWAG);
+      // Some loops barely dip, others hang slack.
+      var sag = SAG * (Math.random() < .35 ? rand(.25, .6) : rand(.8, 2)) * Math.sqrt((x1 - x0) / SWAG);
       var cx = (x0 + x1) / 2 + (x1 - x0) * rand(-.12, .12), cy = Math.max(y0, y1) + sag * 2;
       d += ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
       loops.push([x0, y0, cx, cy, x1, y1]);
@@ -70,17 +73,23 @@
         var t = n === 1 ? rand(.36, .64) : .2 + (.6 * k / (n - 1)) + rand(-.06, .06), u = 1 - t;
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
+        // Wide spread of sizes; shrink a lantern (and its hook) if it would
+        // hang past the bottom of the band.
+        var s = n > 1 ? rand(.45, 1) : rand(.55, 1.25);
+        var hook = rand(4, 22);
+        var room2 = BAND - py - hook;
+        if (LANTERN_H * s > room2) { hook = 4; s = Math.max(.4, Math.min(s, (BAND - py - hook) / LANTERN_H)); }
         var l = document.createElement('span');
         l.className = 'lantern';
         l.style.cssText =
-          '--s:' + (n > 1 ? rand(.55, .85) : rand(.65, 1)).toFixed(2) + ';' +
-          '--hook:' + rand(4, 20).toFixed(0) + 'px;' +
+          '--s:' + s.toFixed(2) + ';' +
+          '--hook:' + hook.toFixed(0) + 'px;' +
           '--px:' + px.toFixed(1) + 'px;' +
           '--py:' + (py - 1).toFixed(1) + 'px;' +
-          '--sw:' + rand(3, 5.6).toFixed(1) + 's;' +
+          '--sw:' + rand(3.4, 6).toFixed(1) + 's;' +
           '--delay:' + (-rand(0, 5)).toFixed(1) + 's;' +
-          '--deg:' + rand(2.5, 7).toFixed(1) + 'deg;';
-        l.innerHTML = '<i class="lt-hook"></i><span class="lantern-body"></span>';
+          '--deg:' + rand(2, 5.5).toFixed(1) + 'deg;';
+        l.innerHTML = '<i class="lt-hook"></i><i class="lt-cap top"></i><span class="lantern-body"></span><i class="lt-cap bottom"></i><i class="lt-fringe"></i><i class="lt-bead"></i><i class="lt-tassel"></i>';
         band.appendChild(l);
       }
     });
