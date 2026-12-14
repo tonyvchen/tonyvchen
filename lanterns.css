@@ -1,0 +1,89 @@
+/* ---------------- floating lanterns (desktop side margins) ----------------
+   Pure CSS shapes, animated with transform/opacity only so the browser can
+   run them on the compositor. lanterns.js adds them only when the side
+   margins are wide enough, and keeps them still for reduced motion. */
+
+.lantern-side {
+  position: fixed;
+  top: 0;
+  bottom: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.lantern-side.left  { left: 0; }
+.lantern-side.right { right: 0; }
+
+.lantern {
+  position: absolute;
+  top: 0;
+  left: var(--x);
+  will-change: transform;
+  transform: translateY(110vh);
+  animation: lantern-rise var(--d) linear var(--delay) infinite;
+}
+.lantern-sway {
+  display: block;
+  animation: lantern-sway var(--sw) ease-in-out var(--delay) infinite alternate;
+}
+.lantern-body {
+  position: relative;
+  display: block;
+  width: calc(22px * var(--s));
+  height: calc(30px * var(--s));
+  border-radius: 46% 46% 28% 28% / 34% 34% 22% 22%;
+  background:
+    radial-gradient(ellipse at 50% 78%, #FFF4C8 0%, rgba(255,214,120,.0) 55%),
+    linear-gradient(180deg, #F27B3A 0%, #FFAE52 45%, #FFD27A 100%);
+  box-shadow:
+    0 0 calc(14px * var(--s)) rgba(255, 168, 76, .55),
+    0 0 calc(34px * var(--s)) rgba(255, 140, 60, .28);
+  opacity: var(--o);
+}
+/* Rim at the base and the small flame under it. */
+.lantern-body::before {
+  content: "";
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: calc(-2px * var(--s));
+  height: calc(3px * var(--s));
+  border-radius: 2px;
+  background: #A9512A;
+}
+.lantern-body::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: calc(-6px * var(--s));
+  width: calc(4px * var(--s));
+  height: calc(5px * var(--s));
+  margin-left: calc(-2px * var(--s));
+  border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+  background: #FFF1B0;
+  box-shadow: 0 0 calc(6px * var(--s)) #FFD36B;
+}
+
+/* Softer glow on the light background. */
+:root[data-theme="light"] .lantern-body {
+  box-shadow:
+    0 0 calc(10px * var(--s)) rgba(242, 123, 58, .35),
+    0 0 calc(24px * var(--s)) rgba(255, 150, 70, .18);
+}
+
+@keyframes lantern-rise {
+  0%   { transform: translateY(110vh); opacity: 0; }
+  8%   { opacity: 1; }
+  85%  { opacity: 1; }
+  100% { transform: translateY(-18vh); opacity: 0; }
+}
+@keyframes lantern-sway {
+  from { transform: translateX(calc(-1 * var(--sx))) rotate(-4deg); }
+  to   { transform: translateX(var(--sx)) rotate(4deg); }
+}
+
+/* Reduced motion: lanterns hang still at fixed heights. */
+.lanterns-still .lantern { animation: none; transform: translateY(var(--y)); }
+.lanterns-still .lantern-sway { animation: none; }
+
+@media print { .lantern-side { display: none; } }
