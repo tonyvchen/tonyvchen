@@ -147,9 +147,9 @@
     return { name: t.name, cls: t.cls, h: t.h, html: function () { return html; } };
   }
 
-  // The band lies over the page, so keep lanterns off anything clickable:
-  // shrink a lantern (shorter hook first) until it clears every link,
-  // button and form field, and take it down if even the smallest won't.
+  // The band lies over the page, so keep lanterns off anything clickable
+  // and off the text at the top of the page: shrink a lantern (shorter hook
+  // first) until it clears, and take it down if even the smallest won't.
   var CLICKABLE = 'a[href], button, input, select, textarea, label, summary, iframe, [role="button"], [tabindex]';
   function hits(r, rects) {
     for (var i = 0; i < rects.length; i++) {
@@ -173,6 +173,22 @@
       var dy = main && main.contains(el) ? lift : 0;
       rects.push({ left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy });
     });
+    // Also keep clear of the words at the top of the page (title, the small
+    // label above it, any subtitle): every line of text within the lanterns'
+    // reach, measured glyph line by line so wide blocks don't count as text.
+    var reach = band.getBoundingClientRect().top + BAND + 60;
+    if (main) {
+      var walk = document.createTreeWalker(main, NodeFilter.SHOW_TEXT, null), node, range = document.createRange();
+      while ((node = walk.nextNode())) {
+        if (!/\S/.test(node.nodeValue)) continue;
+        range.selectNodeContents(node);
+        var lines = range.getClientRects();
+        for (var k = 0; k < lines.length; k++) {
+          var q = lines[k];
+          if (q.width && q.top - lift < reach) rects.push({ left: q.left, right: q.right, top: q.top - lift, bottom: q.bottom - lift });
+        }
+      }
+    }
     var lanterns = band.querySelectorAll('.lantern');
     for (var i = 0; i < lanterns.length; i++) {
       var l = lanterns[i];

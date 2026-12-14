@@ -1,5 +1,5 @@
 /* ---------------- string of Chinese lanterns (across the top of every page) ----------------
-   Linked from every page; lanterns-v2.js hangs the lanterns on .lantern-band.
+   Linked from every page; lanterns-v4.js hangs the lanterns on .lantern-band.
    A string (one small inline SVG path) swagging across the top, with a mix
    of lantern styles hanging off it. No images: every piece is a CSS shape
    (the characters are plain text). The only animation is a small transform
@@ -8,7 +8,7 @@
 /* A band right under the nav bar, laid over the page: it takes no room,
    so everything sits where it would without lanterns, and the lanterns dip
    over the top of the page. It never catches clicks (pointer-events: none),
-   and lanterns-v2.js shrinks or drops any lantern that would sit over a link.
+   and lanterns-v4.js shrinks or drops any lantern that would sit over a link.
    z-index 9 keeps it under the sticky nav (10) when scrolling. */
 .lantern-band {
   position: relative;            /* right under the nav, taking no room: */
