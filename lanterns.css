@@ -1,19 +1,19 @@
-/* ---------------- string-light Chinese lanterns (desktop side margins) ----------------
+/* ---------------- string-light Chinese lanterns (across the top, desktop) ----------------
    Loaded by lanterns.js only on desktop widths with a decent connection.
-   A drooping string (one small inline SVG path) with round paper lanterns
+   A string (one small inline SVG path) swagging across the top, with lanterns
    hanging off it. No images; the only animation is a small transform
    rotation per lantern, so it runs on the compositor. Still for reduced motion. */
 
-.lantern-side {
-  position: fixed;
-  top: var(--lantern-top, 62px);   /* just under the nav bar; set by lanterns.js */
-  bottom: 0;
-  z-index: 0;
+/* A band right under the nav bar, in the page flow (it scrolls away with
+   the page and pushes the content down a little instead of covering it). */
+.lantern-band {
+  position: relative;
+  height: 78px;
+  flex: none;
+  margin-bottom: -26px;          /* tuck into the top padding of the page */
   overflow: hidden;
   pointer-events: none;
 }
-.lantern-side.left  { left: 0; }
-.lantern-side.right { right: 0; }
 
 .lt-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .lt-wire path { fill: none; stroke: rgba(214, 184, 140, .55); stroke-width: 1.4; }
@@ -82,4 +82,4 @@
 /* Reduced motion: lanterns hang still. */
 .lanterns-still .lantern { animation: none; transform: translate(var(--px), var(--py)); }
 
-@media print { .lantern-side { display: none; } }
+@media print { .lantern-band { display: none; } }
