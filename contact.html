@@ -11,6 +11,7 @@
 <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="home.css">
+<link rel="stylesheet" href="contact.css">
 <script>
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
 </script>
@@ -60,17 +61,12 @@
 
   <p class="contact-intro">Whether it&rsquo;s about a project, a side quest, or anything else, I&rsquo;d love to hear from you. Email is the best way to reach me.</p>
 
-  <div class="contact-card">
-    <p class="label">Email</p>
-    <a class="contact-email glow" href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a>
-    <button type="button" class="contact-copy" id="copy-email" data-email="tonychen1@ucla.edu">Copy</button>
-  </div>
-
-  <dl class="contact-list">
-    <div><dt class="label">Based in</dt><dd>Los Angeles, CA</dd></div>
-    <div><dt class="label">From</dt><dd>Pittsburgh, PA</dd></div>
-    <div><dt class="label">Resume</dt><dd><a class="glow" href="resume.html">See what I&rsquo;ve done</a></dd></div>
-  </dl>
+  <ul class="reach">
+    <li><span class="label">Email</span><a class="glow" href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a><button type="button" class="reach-copy" data-copy="tonychen1@ucla.edu">Copy</button></li>
+    <li><span class="label">LinkedIn</span><a class="glow" href="https://www.linkedin.com/in/7onychen/" target="_blank" rel="noopener">in/7onychen</a></li>
+    <li><span class="label">Discord</span><span class="reach-handle">@tonysbackyard</span><button type="button" class="reach-copy" data-copy="tonysbackyard">Copy</button></li>
+    <li><span class="label">Instagram</span><a class="glow" href="https://www.instagram.com/tonyqoqandi/" target="_blank" rel="noopener">@tonyqoqandi</a></li>
+  </ul>
 
 </main>
 
@@ -81,12 +77,14 @@
 <script src="site.js"></script>
 <script>
 (function () {
-  var b = document.getElementById('copy-email');
-  if (!b || !navigator.clipboard) { if (b) b.hidden = true; return; }
-  b.addEventListener('click', function () {
-    navigator.clipboard.writeText(b.getAttribute('data-email')).then(function () {
-      b.textContent = 'Copied';
-      setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+  var bs = document.querySelectorAll('.reach-copy');
+  bs.forEach(function (b) {
+    if (!navigator.clipboard) { b.hidden = true; return; }
+    b.addEventListener('click', function () {
+      navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () {
+        b.textContent = 'Copied';
+        setTimeout(function () { b.textContent = 'Copy'; }, 1600);
+      });
     });
   });
 })();
