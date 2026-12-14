@@ -13,6 +13,8 @@
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
   var DIP = 80;             // px a lantern may hang into the top of the page text (may cover much of a title)
+  var CORE = 1440;          // the formation is laid out once, at this width
+  var EXTRA = 900;          // px of extra string past each end, for wider screens
   var FORMATION = 9;        // which fixed formation to hang (see PR)
   var MIN_S = .8;           // smallest a lantern ever is (all lanterns 0.8 to 1.35)
 
@@ -21,7 +23,7 @@
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still) band.classList.add('lanterns-still');
   var SVG = 'http://www.w3.org/2000/svg';
-  var lastW = 0;
+  var stage, lastKey = '';
 
   // One fixed formation, the same on every page and every visit (no
   // randomness at load). Only the swing timing is kept for the session, so
@@ -70,8 +72,16 @@
     }
     path.setAttribute('d', d);
     svg.appendChild(path);
+    // Everything hangs on a stage of fixed width centred on the page (the
+    // content column is centred too), so resizing the window never rebuilds
+    // or moves the string relative to the page: narrower windows just crop
+    // its outer ends.
     band.textContent = '';
-    band.appendChild(svg);
+    stage = document.createElement('div');
+    stage.className = 'lt-stage';
+    stage.style.cssText = 'position:absolute;top:0;height:100%;width:' + w + 'px;left:calc(50% - ' + (w / 2) + 'px);';
+    band.appendChild(stage);
+    stage.appendChild(svg);
 
     // About one lantern per 140px of width, shared out over the loops:
     // wider loops tend to get two, some loops get none, none get more than 3.
@@ -102,51 +112,73 @@
     }
 
     var prev = '', hung = [];
-    loops.forEach(function (q, li) {
-      var n = counts[li];
-      for (var k = 0; k < n; k++) {
-        // Clusters bunch toward the middle of their loop.
-        var t = n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), u = 1 - t;
-        // A lantern that would hang over the start of the page title moves
-        // left along its wire, so it only just grazes the first letter.
-        var bx = function (t) { var u = 1 - t; return u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]; };
-        var graze = false, tg = t;
-        if (bx(t) > textL - 8 && bx(t) < textL + 170 && q[0] < textL - 6) {
-          while (tg > .06 && bx(tg) > textL - 6) tg -= .005;
-          // ...unless another lantern already hangs there
-          if (!hung.some(function (x) { return Math.abs(x - bx(tg)) < 28; })) { t = tg; u = 1 - t; graze = true; }
-        }
-        hung.push(bx(t));
-        var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
-        var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
-        var type = pickType(prev); prev = type.name;
-        // Same size range as before; shrink a lantern (and its hook) if it
-        // would hang past the bottom of the band.
-        var big = inMargin(q);
-        var s = rand(MIN_S, 1.35);
-        var hook = n > 1 ? rand(4, 34) : rand(4, 22);   // staggered drops within a cluster
-        var reach = big ? BAND + 40 : BAND;
-        if (type.h * s > reach - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (reach - py - hook) / type.h)); }
-        var sw = rand(3.4, 6);   // one swing; a full there-and-back is 2 * sw
-        var l = document.createElement('span');
-        l.className = 'lantern ' + type.cls;
-        l.style.cssText =
-          '--s:' + s.toFixed(2) + ';' +
-          '--hook:' + hook.toFixed(0) + 'px;' +
-          '--px:' + px.toFixed(1) + 'px;' +
-          '--py:' + (py - 1).toFixed(1) + 'px;' +
-          '--tilt:' + rand(-7, 7).toFixed(1) + 'deg;' +      // resting angle
-          '--hl:' + rand(32, 68).toFixed(0) + '%;' +         // which way it's turned
-          '--sw:' + sw.toFixed(2) + 's;' +
-          '--delay:' + (-((rand(0, 5) + since) % (2 * sw))).toFixed(2) + 's;' +
-          '--deg:' + rand(2, 5).toFixed(1) + 'deg;';
-        l.dataset.q = q.map(function (v) { return v.toFixed(1); }).join(',');
-        l.dataset.t = t.toFixed(3);
-        l.dataset.n = n;
-        if (graze) l.dataset.graze = '1';   // meant to overlap the title's first letter: left as placed
-        l.innerHTML = '<i class="lt-hook"></i>' + type.html();
-        band.appendChild(l);
+    function hang(q, n, k) {
+      // Clusters bunch toward the middle of their loop.
+      var t = n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), u = 1 - t;
+      // A lantern that would hang over the start of the page title moves
+      // left along its wire, so it only just grazes the first letter.
+      var bx = function (t) { var u = 1 - t; return u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]; };
+      var graze = false, tg = t;
+      if (bx(t) > textL - 8 && bx(t) < textL + 170 && q[0] < textL - 6) {
+        while (tg > .06 && bx(tg) > textL - 6) tg -= .005;
+        // ...unless another lantern already hangs there
+        if (!hung.some(function (x) { return Math.abs(x - bx(tg)) < 28; })) { t = tg; u = 1 - t; graze = true; }
       }
+      hung.push(bx(t));
+      var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
+      var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
+      var type = pickType(prev); prev = type.name;
+      // Same size range as before; shrink a lantern (and its hook) if it
+      // would hang past the bottom of the band.
+      var big = inMargin(q);
+      var s = rand(MIN_S, 1.35);
+      var hook = n > 1 ? rand(4, 34) : rand(4, 22);   // staggered drops within a cluster
+      var reach = big ? BAND + 40 : BAND;
+      if (type.h * s > reach - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (reach - py - hook) / type.h)); }
+      var sw = rand(3.4, 6);   // one swing; a full there-and-back is 2 * sw
+      var l = document.createElement('span');
+      l.className = 'lantern ' + type.cls;
+      l.style.cssText =
+        '--s:' + s.toFixed(2) + ';' +
+        '--hook:' + hook.toFixed(0) + 'px;' +
+        '--px:' + px.toFixed(1) + 'px;' +
+        '--py:' + (py - 1).toFixed(1) + 'px;' +
+        '--tilt:' + rand(-7, 7).toFixed(1) + 'deg;' +      // resting angle
+        '--hl:' + rand(32, 68).toFixed(0) + '%;' +         // which way it's turned
+        '--sw:' + sw.toFixed(2) + 's;' +
+        '--delay:' + (-((rand(0, 5) + since) % (2 * sw))).toFixed(2) + 's;' +
+        '--deg:' + rand(2, 5).toFixed(1) + 'deg;';
+      l.dataset.q = q.map(function (v) { return v.toFixed(1); }).join(',');
+      l.dataset.t = t.toFixed(3);
+      l.dataset.n = n;
+      if (graze) l.dataset.graze = '1';   // meant to overlap the title's first letter: left as placed
+      l.innerHTML = '<i class="lt-hook"></i>' + type.html();
+      stage.appendChild(l);
+    }
+    loops.forEach(function (q, li) {
+      for (var k = 0; k < counts[li]; k++) hang(q, counts[li], k);
+    });
+
+    // Past the ends of the core string (screens wider than CORE): more
+    // loops, each with a cluster, from their own fixed seed so the core
+    // formation is untouched.
+    state = (seed * 7919 + 13) >>> 0;
+    [-1, 1].forEach(function (side) {
+      var x0 = side < 0 ? -2 : w + 2, y0 = side < 0 ? ys[0] : ys[ys.length - 1];
+      var ed = 'M' + x0.toFixed(1) + ' ' + y0.toFixed(1);
+      while (side < 0 ? x0 > -EXTRA : x0 < w + EXTRA) {
+        var x1 = x0 + side * SWAG * rand(.65, 1.35), y1 = rand(-4, 6);
+        var sag = SAG * rand(.8, 2) * Math.sqrt(Math.abs(x1 - x0) / SWAG);
+        var cx = (x0 + x1) / 2, cy = Math.max(y0, y1) + sag * 2;
+        ed += ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+        var q = side < 0 ? [x1, y1, cx, cy, x0, y0] : [x0, y0, cx, cy, x1, y1];
+        var n = 1 + Math.floor(random() * 3);
+        for (var k = 0; k < n; k++) hang(q, n, k);
+        x0 = x1; y0 = y1;
+      }
+      var ep = document.createElementNS(SVG, 'path');
+      ep.setAttribute('d', ed);
+      svg.appendChild(ep);
     });
   }
 
@@ -204,14 +236,31 @@
     var colL = mr.left + parseFloat(cs.paddingLeft), colR = mr.right - parseFloat(cs.paddingRight);
     var textTop = band.getBoundingClientRect().top + parseFloat(cs.paddingTop);
     band.removeChild(probe);
+    // Narrow windows (the column fills the screen): titles sit right under
+    // the string, so lanterns may barely dip at all, and any that would
+    // cover text come down, even a loop's only one.
+    var narrow = colR - colL > document.documentElement.clientWidth - 140;
+    // The stage and the column are both centred, so unless the column's own
+    // size changed, every answer below is the same as last time: skip.
+    // Below 1200px wide the whole string shrinks with the window (smoothly,
+    // never below half size), so small screens keep a full string of
+    // lanterns in the little room above the titles.
+    var k = Math.round(Math.max(.5, Math.min(1, document.documentElement.clientWidth / 1200)) * 100) / 100;
+    var key = (colR - colL) + '/' + cs.paddingTop + '/' + narrow + '/' + k;
+    if (key === lastKey) return;
+    lastKey = key;
+    edges(narrow);
+    stage.style.transform = k < 1 ? 'scale(' + k + ')' : '';
+    stage.style.transformOrigin = '50% 0';
+    var dip = narrow ? 26 : DIP;   // narrow: over the little line above a title, not the title
     var rects = [
       // lanterns may dip DIP px into the top of the text...
-      { left: colL, right: colR, top: textTop + DIP, bottom: 1e6 },
+      { left: colL, right: colR, top: textTop + dip, bottom: 1e6 },
       // ...except over the far right of the column, where Resume's
       // "Download PDF" link sits (kept strict on every page alike).
       { left: colR - 190, right: colR, top: textTop - 4, bottom: 1e6 }
     ];
-    var lanterns = band.querySelectorAll('.lantern');
+    var lanterns = stage.querySelectorAll('.lantern');
     // Where each lantern hangs, so a moved lantern never lands on another.
     var xs = [].map.call(lanterns, function (l) { return parseFloat(l.dataset.p0 ? l.dataset.p0 : l.style.getPropertyValue('--px')); });
     var crowded = function (i, x) {
@@ -233,7 +282,7 @@
       l.style.setProperty('--s', s); l.style.setProperty('--hook', l.dataset.h0);
       l.style.setProperty('--px', p0[0]); l.style.setProperty('--py', p0[1]);
       l.style.display = '';
-      if (!l.dataset.graze && hits(box(), rects)) {
+      if ((narrow || !l.dataset.graze) && hits(box(), rects)) {
         // 1) shorter hook, 2) slide along the wire (nearer hook first, where
         // the wire is highest, then the other way), 3) smallest size and slide
         // again, 4) take it down, unless it is the only lantern on its loop:
@@ -258,7 +307,7 @@
         if (!placed()) {
           s = MIN_S; l.style.setProperty('--s', s.toFixed(2));
           if (!placed()) {
-            if (+l.dataset.n > 1) l.style.display = 'none';
+            if (narrow || +l.dataset.n > 1) l.style.display = 'none';
             else {
               // the loop's only lantern stays: at its higher end, or the
               // other end if a lantern already hangs there
@@ -275,13 +324,35 @@
     }
   }
 
-  function layout() {
-    var w = document.documentElement.clientWidth;
-    if (w && w !== lastW) { lastW = w; drape(w); }
-    clearLinks();
+  // On narrow windows (phones) the string itself gets small, so two big
+  // lanterns hang at the very edges of the screen, partly off it, where
+  // they only just reach the first letter of a line.
+  var edgeL, edgeR;
+  function edges(narrow) {
+    if (!edgeL) {
+      var make = function (type, x, tilt, delay) {
+        var l = document.createElement('span');
+        l.className = 'lantern lt-edge ' + type.cls;
+        l.style.cssText = '--s:1.15;--hook:10px;--py:-1px;--tilt:' + tilt + 'deg;--hl:45%;--sw:4.6s;--delay:' + delay + 's;--deg:3deg;--px:' + x;
+        l.innerHTML = '<i class="lt-hook"></i>' + type.html();
+        band.appendChild(l);
+        return l;
+      };
+      edgeL = make(TYPES[1], '-5px', 3, -1.3);
+      edgeR = make(TYPES[0], '0px', -3, -3.1);
+    }
+    edgeR.style.setProperty('--px', (band.clientWidth + 5) + 'px');
+    edgeL.style.display = edgeR.style.display = narrow ? '' : 'none';
   }
 
-  var t;
-  window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 150); });
-  layout();
+  // Lay the string out once; on resize only re-check what may cover text
+  // (that only changes once the content column itself starts to narrow).
+  drape(CORE);
+  var queued = false;
+  window.addEventListener('resize', function () {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(function () { queued = false; clearLinks(); });
+  });
+  clearLinks();
 })();
