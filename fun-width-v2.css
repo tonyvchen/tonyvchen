@@ -1,0 +1,19 @@
+/* ---------------- Fun page: same width as every other page ----------------
+   The Fun page's column is the normal --shell width, so the title and content
+   line up with the other pages and nothing jumps when switching pages. The
+   quick-access rail sits on the LEFT: on wide screens it hangs in the
+   left-hand margin, outside the column; in between, it is a narrow left
+   column inside it. Phones keep the chip row from style.css. */
+
+.fun-shell { max-width: var(--shell); }
+
+@media (min-width: 861px) {
+  .fun-layout { grid-template-columns: 10.5rem minmax(0, 1fr); }
+  .fun-rail { order: -1; }
+}
+
+@media (min-width: 1320px) {
+  /* A zero-width first column: the rail overflows into the left margin. */
+  .fun-layout { grid-template-columns: 0 minmax(0, 1fr); gap: 0; }
+  .fun-rail { width: 10.5rem; justify-self: end; margin-right: 2.6rem; }
+}
