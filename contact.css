@@ -11,7 +11,7 @@
 }
 .reach li:last-child { border-bottom: 1px solid var(--rule); }
 .reach .label { width: 6.5rem; margin: 0; }
-.reach a, .reach-handle { color: var(--ink); word-break: break-all; }
+.reach a { color: var(--ink); word-break: break-all; }
 .reach-copy {
   margin-left: auto;
   font-family: inherit;
