@@ -5,19 +5,22 @@
    (the characters are plain text). The only animation is a small transform
    rotation per lantern, so it runs on the compositor. Still for reduced motion. */
 
-/* A band right under the nav bar, in the page flow (it scrolls away with
-   the page and pushes the content down a little instead of covering it). */
+/* A band right under the nav bar, laid over the page: it takes no room,
+   so everything sits where it would without lanterns, and the lanterns dip
+   over the top of the page. It never catches clicks (pointer-events: none),
+   and lanterns.js shrinks or drops any lantern that would sit over a link.
+   z-index 9 keeps it under the sticky nav (10) when scrolling. */
 .lantern-band {
-  position: relative;
-  height: 120px;
+  position: relative;            /* zero height in the page flow, right under the nav */
+  height: 0;
   flex: none;
-  margin-bottom: -44px;          /* tuck into the top padding of the page */
+  z-index: 9;
   overflow: hidden;              /* fallback for older browsers */
   overflow: clip visible;        /* clip sideways only, so glows aren't cut off below */
   pointer-events: none;
 }
 
-.lt-wire { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.lt-wire { position: absolute; top: 0; left: 0; width: 100%; height: 120px; overflow: visible; }
 .lt-wire path { fill: none; stroke: rgba(214, 184, 140, .55); stroke-width: 1.4; }
 :root[data-theme="light"] .lt-wire path { stroke: rgba(110, 86, 52, .55); }
 
@@ -266,10 +269,5 @@
 
 /* Reduced motion: lanterns hang still at their resting tilt. */
 .lanterns-still .lantern { animation: none; transform: translate(var(--px), var(--py)) rotate(var(--tilt)); }
-
-/* Phones: a shorter band so the page doesn't start too far down. */
-@media (max-width: 760px) {
-  .lantern-band { height: 104px; margin-bottom: -40px; }
-}
 
 @media print { .lantern-band { display: none; } }

@@ -147,10 +147,64 @@
     return { name: t.name, cls: t.cls, h: t.h, html: function () { return html; } };
   }
 
+  // The band lies over the page, so keep lanterns off anything clickable:
+  // shrink a lantern (shorter hook first) until it clears every link,
+  // button and form field, and take it down if even the smallest won't.
+  var CLICKABLE = 'a[href], button, input, select, textarea, label, summary, iframe, [role="button"], [tabindex]';
+  function hits(r, rects) {
+    for (var i = 0; i < rects.length; i++) {
+      var q = rects[i];
+      if (r.left < q.right + 6 && r.right > q.left - 6 && r.top < q.bottom + 6 && r.bottom > q.top - 6) return true;
+    }
+    return false;
+  }
+  function clearLinks() {
+    // The page content may be mid-way through its rise-in (transitions.css);
+    // measure links where they will come to rest.
+    var main = document.querySelector('main'), lift = 0;
+    if (main) { var m = getComputedStyle(main).transform; if (m && m !== 'none') lift = new DOMMatrix(m).m42; }
+    var rects = [];
+    document.querySelectorAll(CLICKABLE).forEach(function (el) {
+      if (el.closest('.nav, .lantern-band, .cookie, .cookie-bar')) return;
+      var r = el.getBoundingClientRect();
+      // Skip big picture links (the resume card): a lantern over their top
+      // edge leaves them easy to click, and pointer-events: none lets clicks through.
+      if (!r.width || !r.height || r.height > 250) return;
+      var dy = main && main.contains(el) ? lift : 0;
+      rects.push({ left: r.left, right: r.right, top: r.top - dy, bottom: r.bottom - dy });
+    });
+    var lanterns = band.querySelectorAll('.lantern');
+    for (var i = 0; i < lanterns.length; i++) {
+      var l = lanterns[i];
+      l.style.animationPlayState = 'paused';   // measure at a steady angle
+      // Bounding box of the whole swing: widen a little for the tilt.
+      var box = function () {
+        var r = l.getBoundingClientRect(), pad = r.height * .12;
+        return { left: r.left - pad, right: r.right + pad, top: r.top, bottom: r.bottom };
+      };
+      var s = parseFloat(l.dataset.s0 || l.style.getPropertyValue('--s'));
+      l.dataset.s0 = s;
+      l.style.setProperty('--s', s); l.style.setProperty('--hook', l.dataset.h0 || l.style.getPropertyValue('--hook'));
+      l.dataset.h0 = l.style.getPropertyValue('--hook');
+      l.style.display = '';
+      if (hits(box(), rects)) {
+        l.style.setProperty('--hook', '4px');
+        while (s > .4 && hits(box(), rects)) { s = Math.max(.4, s - .08); l.style.setProperty('--s', s.toFixed(2)); }
+        if (hits(box(), rects)) l.style.display = 'none';
+      }
+      l.style.animationPlayState = '';
+    }
+  }
+
   function layout() {
     var w = document.documentElement.clientWidth;
     if (w && w !== lastW) { lastW = w; drape(w); }
+    clearLinks();
   }
+  // Fonts and images can move the links after first paint: check again.
+  window.addEventListener('load', clearLinks);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(clearLinks);
+  document.addEventListener('DOMContentLoaded', clearLinks);
 
   var t;
   window.addEventListener('resize', function () { clearTimeout(t); t = setTimeout(layout, 150); });
