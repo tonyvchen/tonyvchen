@@ -18,7 +18,7 @@
   object-fit: cover;
   display: block;
   border-radius: var(--radius);
-  border: 5px solid var(--paper);
+  border: 5px solid #fff;
   box-shadow: 0 6px 22px var(--shadow);
   background: var(--surface);
   transform-origin: 50% 115%;
