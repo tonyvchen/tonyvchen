@@ -12,8 +12,8 @@
   var SWAG = 230;           // average px between hooks
   var SAG = 22;             // typical droop of a loop
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
-  var DIP = 34;             // px a lantern may hang into the top line of text (covers part of a title, never all of it)
-  var MIN_S = .55;          // smallest a lantern is ever shrunk to
+  var DIP = 80;             // px a lantern may hang into the top of the page text (may cover much of a title)
+  var MIN_S = .8;           // smallest a lantern ever is (all lanterns 0.8 to 1.35)
 
   var band = document.querySelector('.lantern-band');
   if (!band) return;
@@ -114,7 +114,7 @@
         // Same size range as before; shrink a lantern (and its hook) if it
         // would hang past the bottom of the band.
         var big = inMargin(q);
-        var s = big ? rand(.8, 1.35) : n > 1 ? rand(.6, 1) : rand(.7, 1.2);
+        var s = rand(MIN_S, 1.35);
         var hook = n > 1 ? rand(4, 34) : rand(4, 22);   // staggered drops within a cluster
         var reach = big ? BAND + 40 : BAND;
         if (type.h * s > reach - py - hook) { hook = 4; s = Math.max(MIN_S, Math.min(s, (reach - py - hook) / type.h)); }
