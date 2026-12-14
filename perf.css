@@ -2,9 +2,6 @@
    Kept out of style.css so a browser holding an older cached
    style.css still gets these right after a deploy. */
 
-/* Deck photos that haven't been fetched yet: a plain card, no alt text. */
-.deck .card:not([src]) { color: transparent; }
-
 /* Resume page: the pre-made SVG, styled like the old canvas pages. */
 .resume-page { display: block; }
 .resume-page img {
