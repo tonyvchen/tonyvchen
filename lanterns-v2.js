@@ -1,6 +1,6 @@
 /* String-light Chinese lanterns swagging across the top of every page,
    just under the nav bar. The band (<div class="lantern-band">) and
-   lanterns-v2.css are in each page's HTML so the string is there on the very
+   lanterns-v3.css are in each page's HTML so the string is there on the very
    first paint; this script hangs the lanterns on it.
 
    The same string carries over from page to page: the layout comes from a
