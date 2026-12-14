@@ -101,7 +101,7 @@
       counts[best]++;
     }
 
-    var prev = '';
+    var prev = '', hung = [];
     loops.forEach(function (q, li) {
       var n = counts[li];
       for (var k = 0; k < n; k++) {
@@ -110,11 +110,13 @@
         // A lantern that would hang over the start of the page title moves
         // left along its wire, so it only just grazes the first letter.
         var bx = function (t) { var u = 1 - t; return u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]; };
-        var graze = false;
+        var graze = false, tg = t;
         if (bx(t) > textL - 8 && bx(t) < textL + 170 && q[0] < textL - 6) {
-          while (t > .06 && bx(t) > textL - 6) t -= .005;
-          u = 1 - t; graze = true;
+          while (tg > .06 && bx(tg) > textL - 6) tg -= .005;
+          // ...unless another lantern already hangs there
+          if (!hung.some(function (x) { return Math.abs(x - bx(tg)) < 28; })) { t = tg; u = 1 - t; graze = true; }
         }
+        hung.push(bx(t));
         var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
         var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
         var type = pickType(prev); prev = type.name;
@@ -210,6 +212,12 @@
       { left: colR - 190, right: colR, top: textTop - 4, bottom: 1e6 }
     ];
     var lanterns = band.querySelectorAll('.lantern');
+    // Where each lantern hangs, so a moved lantern never lands on another.
+    var xs = [].map.call(lanterns, function (l) { return parseFloat(l.dataset.p0 ? l.dataset.p0 : l.style.getPropertyValue('--px')); });
+    var crowded = function (i, x) {
+      for (var j = 0; j < xs.length; j++) if (j !== i && Math.abs(xs[j] - x) < 28) return true;
+      return false;
+    };
     for (var i = 0; i < lanterns.length; i++) {
       var l = lanterns[i];
       // Measure at the resting tilt (not mid-swing), so every page and every
@@ -241,19 +249,29 @@
         for (var d = 0; d <= .9; d += .03) { spots.push(t0 + dir * d); spots.push(t0 - dir * d); }
         spots = spots.filter(function (t) { return t >= .06 && t <= .94; });
         var placed = function () {
-          for (var k = 0; k < spots.length; k++) { at(spots[k]); if (!hits(box(), rects)) return true; }
+          for (var k = 0; k < spots.length; k++) {
+            at(spots[k]);
+            if (!hits(box(), rects) && (k === 0 || !crowded(i, parseFloat(l.style.getPropertyValue('--px'))))) return true;
+          }
           return false;
         };
         if (!placed()) {
           s = MIN_S; l.style.setProperty('--s', s.toFixed(2));
           if (!placed()) {
             if (+l.dataset.n > 1) l.style.display = 'none';
-            else at(q[1] < q[5] ? .06 : .94);
+            else {
+              // the loop's only lantern stays: at its higher end, or the
+              // other end if a lantern already hangs there
+              var hi = q[1] < q[5] ? .06 : .94;
+              at(hi);
+              if (crowded(i, parseFloat(l.style.getPropertyValue('--px')))) at(1 - hi);
+            }
           }
         }
       }
       l.style.animation = '';
       l.style.transform = '';
+      xs[i] = l.style.display === 'none' ? -1e4 : parseFloat(l.style.getPropertyValue('--px'));
     }
   }
 
