@@ -8,10 +8,11 @@
    the page and pushes the content down a little instead of covering it). */
 .lantern-band {
   position: relative;
-  height: 78px;
+  height: 96px;
   flex: none;
-  margin-bottom: -26px;          /* tuck into the top padding of the page */
-  overflow: hidden;
+  margin-bottom: -34px;          /* tuck into the top padding of the page */
+  overflow: hidden;              /* fallback for older browsers */
+  overflow: clip visible;        /* clip sideways only, so glows aren't cut off below */
   pointer-events: none;
 }
 
@@ -36,7 +37,7 @@
 .lt-hook {
   display: block;
   width: 1.4px;
-  height: calc(9px * var(--s));
+  height: var(--hook, 9px);
   background: rgba(214, 184, 140, .7);
 }
 :root[data-theme="light"] .lt-hook { background: rgba(110, 86, 52, .6); }

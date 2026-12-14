@@ -5,8 +5,8 @@
    devices. Lanterns are CSS shapes and one tiny SVG path, no images. */
 (function () {
   var MIN_WIDTH = 900;      // px of viewport width before the string shows
-  var SWAG = 230;           // target px between hooks; one lantern per loop
-  var SAG = 24;             // how far each loop droops
+  var SWAG = 230;           // average px between hooks
+  var SAG = 24;             // average droop of a loop
 
   try {
     var c = navigator.connection;
@@ -36,34 +36,54 @@
     nav.parentNode.insertBefore(band, nav.nextSibling);
   }
 
+  // Loops of uneven width and droop, hooks at slightly different heights,
+  // and each lantern a little off-centre on its loop with its own hook
+  // length, so the string looks hand-hung rather than ruled.
   function drape(w) {
-    var loops = Math.max(3, Math.round(w / SWAG)), step = w / loops;
+    var xs = [-2], x = -2;
+    while (x < w) { x += SWAG * rand(.65, 1.35); xs.push(Math.min(x, w + 2)); }
+    if (w + 2 - xs[xs.length - 2] < SWAG * .45) xs.splice(xs.length - 2, 1);   // no stub at the end
+    var ys = xs.map(function () { return rand(-4, 6); });
+
     var svg = document.createElementNS(SVG, 'svg');
     svg.setAttribute('class', 'lt-wire');
     var path = document.createElementNS(SVG, 'path');
-    // Hooks sit just above the band's top edge; each loop droops between two.
-    var d = 'M-2 -2';
-    for (var i = 1; i <= loops; i++) {
-      d += ' Q' + ((i - .5) * step).toFixed(1) + ' ' + (SAG * 2) + ' ' + (i === loops ? w + 2 : i * step).toFixed(1) + ' -2';
+    var d = 'M' + xs[0].toFixed(1) + ' ' + ys[0].toFixed(1), loops = [];
+    for (var i = 1; i < xs.length; i++) {
+      var x0 = xs[i - 1], y0 = ys[i - 1], x1 = xs[i], y1 = ys[i];
+      var sag = SAG * rand(.55, 1.35) * Math.sqrt((x1 - x0) / SWAG);
+      var cx = (x0 + x1) / 2 + (x1 - x0) * rand(-.12, .12), cy = Math.max(y0, y1) + sag * 2;
+      d += ' Q' + cx.toFixed(1) + ' ' + cy.toFixed(1) + ' ' + x1.toFixed(1) + ' ' + y1.toFixed(1);
+      loops.push([x0, y0, cx, cy, x1, y1]);
     }
     path.setAttribute('d', d);
     svg.appendChild(path);
     band.textContent = '';
     band.appendChild(svg);
-    for (i = 0; i < loops; i++) {
-      // Lantern hangs from the low point of each loop.
-      var l = document.createElement('span');
-      l.className = 'lantern';
-      l.style.cssText =
-        '--s:' + rand(.68, .9).toFixed(2) + ';' +
-        '--px:' + ((i + .5) * step).toFixed(1) + 'px;' +
-        '--py:' + (SAG - 3) + 'px;' +
-        '--sw:' + rand(3.2, 5.2).toFixed(1) + 's;' +
-        '--delay:' + (-rand(0, 5)).toFixed(1) + 's;' +
-        '--deg:' + rand(3, 6).toFixed(1) + 'deg;';
-      l.innerHTML = '<i class="lt-hook"></i><span class="lantern-body"></span>';
-      band.appendChild(l);
-    }
+
+    loops.forEach(function (q) {
+      // 1 to 3 lanterns per loop (wider loops can hold more), spread out
+      // along it with some jitter so they never line up evenly.
+      var room = (q[4] - q[0]) / SWAG;
+      var n = Math.max(1, Math.min(3, Math.round(rand(.8, 2.4) * room)));
+      for (var k = 0; k < n; k++) {
+        var t = n === 1 ? rand(.36, .64) : .2 + (.6 * k / (n - 1)) + rand(-.06, .06), u = 1 - t;
+        var px = u * u * q[0] + 2 * u * t * q[2] + t * t * q[4];
+        var py = u * u * q[1] + 2 * u * t * q[3] + t * t * q[5];
+        var l = document.createElement('span');
+        l.className = 'lantern';
+        l.style.cssText =
+          '--s:' + (n > 1 ? rand(.55, .85) : rand(.65, 1)).toFixed(2) + ';' +
+          '--hook:' + rand(4, 20).toFixed(0) + 'px;' +
+          '--px:' + px.toFixed(1) + 'px;' +
+          '--py:' + (py - 1).toFixed(1) + 'px;' +
+          '--sw:' + rand(3, 5.6).toFixed(1) + 's;' +
+          '--delay:' + (-rand(0, 5)).toFixed(1) + 's;' +
+          '--deg:' + rand(2.5, 7).toFixed(1) + 'deg;';
+        l.innerHTML = '<i class="lt-hook"></i><span class="lantern-body"></span>';
+        band.appendChild(l);
+      }
+    });
   }
 
   function layout() {
