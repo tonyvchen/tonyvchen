@@ -11,5 +11,5 @@
 # A new file name means browsers and Cloudflare can't show a stale copy.
 set -e
 DATE="${1:?usage: sh tools/resume-svg.sh YYYY-MM-DD}"
-pdftocairo -svg -f 1 -l 1 Tony_Chen_Resume.pdf "img/resume-$DATE.svg"
-echo "Wrote img/resume-$DATE.svg"
+pdftocairo -svg -f 1 -l 1 Tony_Chen_Resume.pdf "assets/img/resume-$DATE.svg"
+echo "Wrote assets/img/resume-$DATE.svg"
