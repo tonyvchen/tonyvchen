@@ -1,0 +1,13 @@
+/* Slimmer top bar: less padding, smaller brand, lighter links. */
+.nav-inner { padding-top: .45rem; padding-bottom: .45rem; }
+.brand { font-size: 1rem; gap: .5rem; }
+.brand svg { width: 1.3em; height: 1.3em; }
+.nav-links { gap: .4rem 1.25rem; }
+.nav-links a { font-size: .74rem; font-weight: 500; letter-spacing: .12em; padding-bottom: .12rem; }
+.toggle { width: 1.8rem; height: 1.8rem; }
+.toggle svg { width: 15px; height: 15px; }
+@media (max-width: 760px) {
+  .nav-inner { padding-top: .4rem; padding-bottom: .4rem; }
+  .nav-links { gap: .3rem 1rem; }
+  .nav-links a { font-size: .7rem; letter-spacing: .09em; }
+}
