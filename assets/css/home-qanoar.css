@@ -1,0 +1,12 @@
+/* Home page: the bio's links and the quote in Qanoar, like the titles
+   (the @font-face is in site-extras-v4.css). */
+.bio a.glow,
+.quote-box blockquote {
+  font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
+  font-weight: 400;
+}
+/* Qanoar's lowercase is taller than EB Garamond's at the same size, so it
+   is set smaller to look the same size as the paragraph text around it. */
+.bio a.glow { font-size: .9em; }
+/* Qanoar has no italic, so the browser slants the upright letters. */
+.home-photo .quote-box blockquote { font-style: italic; font-size: .96rem; line-height: 1.6; }

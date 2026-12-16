@@ -102,11 +102,22 @@
   /* Qanoar's capitals are almost twice as tall as EB Garamond's at the same
      size: scale it down to match, so titles keep their size and spacing. */
   size-adjust: 60%;
-  /* The free version leaves ! and ? blank: those come from EB Garamond. */
-  unicode-range: U+0020, U+0022-003E, U+0040-FFFF;
+  /* The free version only draws letters, 1-6, & , and . (punctuation such
+     as ! ? ' and the digits 0 7 8 9 are blank): everything else comes
+     from EB Garamond. */
+  unicode-range: U+0020, U+0026, U+002C, U+002E, U+0031-0036, U+0041-005A, U+0061-007A, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
 }
 .page-title {
   font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
   font-weight: 400;
   letter-spacing: 0;
 }
+
+/* Nav links in Qanoar too (its capitals run a little larger than EB
+   Garamond's, hence the slightly smaller size). */
+.nav-links a {
+  font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: .68rem;
+}
+@media (max-width: 760px) { .nav-links a { font-size: .62rem; } }
