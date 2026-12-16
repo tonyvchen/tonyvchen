@@ -112,3 +112,12 @@
   font-weight: 400;
   letter-spacing: 0;
 }
+
+/* Nav links in Qanoar too (its capitals run a little larger than EB
+   Garamond's, hence the slightly smaller size). */
+.nav-links a {
+  font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
+  font-weight: 400;
+  font-size: .68rem;
+}
+@media (max-width: 760px) { .nav-links a { font-size: .62rem; } }
