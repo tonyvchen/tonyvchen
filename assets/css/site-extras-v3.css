@@ -89,3 +89,24 @@
 
 /* ---------------- one-line description under a page title ---------------- */
 .page-intro { font-size: 1.1rem; color: var(--body); max-width: 32em; margin: 0 0 2rem; }
+
+/* ---------------- page titles in Qanoar ----------------
+   Qanoar by Hishand Studio (free for personal use; see
+   assets/fonts/qanoar-license.txt). Only the big titles use it. */
+@font-face {
+  font-family: 'Qanoar';
+  src: url('../fonts/qanoar.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  /* Qanoar's capitals are almost twice as tall as EB Garamond's at the same
+     size: scale it down to match, so titles keep their size and spacing. */
+  size-adjust: 60%;
+  /* The free version leaves ! and ? blank: those come from EB Garamond. */
+  unicode-range: U+0020, U+0022-003E, U+0040-FFFF;
+}
+.page-title {
+  font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
+  font-weight: 400;
+  letter-spacing: 0;
+}
