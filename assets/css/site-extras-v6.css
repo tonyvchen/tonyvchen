@@ -127,3 +127,26 @@
   font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
   font-weight: 400;
 }
+
+/* ---------------- lantern colours ----------------
+   Accents (links, underlines, the route arrow, the nav's current-page
+   marks) take the lanterns' red, and dividers and borders their gold,
+   in place of the old blue and blue-grey. */
+:root {
+  --accent: #C8221A;
+  --rule:   #E6CB8E;
+}
+:root[data-theme="dark"] {
+  --accent: #F2604A;
+  --rule:   #5C4A26;
+}
+html:root[data-theme="light"] a.glow:hover,
+html:root[data-theme="light"] a.glow:focus-visible {
+  text-shadow: 0 0 8px rgba(212, 35, 26, .45), 0 0 18px rgba(212, 35, 26, .28);
+}
+html:root[data-theme="dark"] a.glow { text-decoration-color: var(--accent); }
+html:root[data-theme="dark"] a.glow:hover,
+html:root[data-theme="dark"] a.glow:focus-visible {
+  color: #fff;
+  text-shadow: 0 0 6px rgba(242, 96, 74, .8), 0 0 16px rgba(242, 96, 74, .45);
+}
