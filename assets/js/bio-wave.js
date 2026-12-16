@@ -14,7 +14,7 @@
   });
   // Fixed waves (same on every visit): a slow swell plus a quicker ripple.
   function off(n, a, p1, p2) {
-    var v = .5 + .32 * Math.sin(n * .85 + p1) + .18 * Math.sin(n * 2.1 + p2);
+    var v = .5 + .28 * Math.sin(n * .9 + p1) + .22 * Math.sin(n * 2.3 + p2);
     return Math.max(0, a * v);
   }
   var lastW = 0;
@@ -25,9 +25,10 @@
     var p = bio.querySelector('p');
     var L = parseFloat(getComputedStyle(p).lineHeight) || 30;
     var fs = parseFloat(getComputedStyle(p).fontSize) || 17;
-    // How far a line may wander in from each side: up to ~2.6em, never
-    // more than a tenth of the column, so the text stays well centred.
-    var A = Math.min(2.6 * fs, w * .1);
+    // How far a line may wander in from each side: up to ~6em, and never
+    // more than a sixth of the column, so text always spans its middle two
+    // thirds.
+    var A = Math.min(6 * fs, w / 6);
     var draw = function (H) {
       var n = Math.ceil(H / L) + 2, lp = [], rp = [];
       for (var k = 0; k <= n * 2; k++) {
