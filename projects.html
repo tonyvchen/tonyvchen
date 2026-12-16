@@ -10,7 +10,8 @@
 <link rel="stylesheet" href="assets/css/style.css">
 <link rel="stylesheet" href="assets/css/lanterns-v5.css">
 <link rel="stylesheet" href="assets/css/transitions-v2.css">
-<link rel="stylesheet" href="assets/css/projects-grid.css">
+<link rel="stylesheet" href="assets/css/site-extras.css">
+<link rel="stylesheet" href="assets/css/projects-grid-v2.css">
 <script src="assets/js/transitions.js"></script>
 <script>
 (function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
@@ -41,6 +42,7 @@
       <a href="/fun">Fun</a>
       <a href="/contact">Contact</a>
     </nav>
+    <script src="assets/js/nav-slide.js"></script>
     <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
       <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
         <circle cx="12" cy="12" r="4.2"/>
@@ -59,6 +61,8 @@
 
   <h1>Projects</h1>
   <hr>
+
+  <p class="page-intro">I like building things. Here are some things I&rsquo;ve built that I&rsquo;m somewhat proud of!</p>
 
   <ul class="pgrid">
     <li>
@@ -100,7 +104,7 @@
   </ul>
 
   <dialog class="pmodal" id="ftc" aria-labelledby="ftc-title">
-    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <article class="entry">
       <img src="assets/img/robot-720.webp" srcset="assets/img/robot-480.webp 480w, assets/img/robot-720.webp 720w, assets/img/robot-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="FIRST Tech Challenge competition robot with a lift assembly and goBILDA structural framing." loading="lazy" decoding="async">
       <div>
@@ -122,7 +126,7 @@
   </dialog>
 
   <dialog class="pmodal" id="telescope" aria-labelledby="telescope-title">
-    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <article class="entry">
       <img src="assets/img/telescope-720.webp" srcset="assets/img/telescope-480.webp 480w, assets/img/telescope-720.webp 720w, assets/img/telescope-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="Assembled telescope on a 3D-printed mount, set up outdoors at night." loading="lazy" decoding="async">
       <div>
@@ -145,7 +149,7 @@
   </dialog>
 
   <dialog class="pmodal" id="electric-vehicle" aria-labelledby="electric-vehicle-title">
-    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <article class="entry">
       <img src="assets/img/electric-vehicle-720.webp" srcset="assets/img/electric-vehicle-480.webp 480w, assets/img/electric-vehicle-720.webp 720w, assets/img/electric-vehicle-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="Science Olympiad electric vehicle with an Arduino, ultrasonic sensors, and a breadboard trigger." loading="lazy" decoding="async">
       <div>
@@ -169,7 +173,7 @@
   </dialog>
 
   <dialog class="pmodal" id="rc-car" aria-labelledby="rc-car-title">
-    <button class="pmodal-close" type="button" aria-label="Close">&times;</button>
+    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
     <article class="entry">
       <img src="assets/img/rc-car-720.webp" srcset="assets/img/rc-car-480.webp 480w, assets/img/rc-car-720.webp 720w, assets/img/rc-car-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="3D-printed remote-controlled race car with exposed drivetrain, battery, and transmitter alongside." loading="lazy" decoding="async">
       <div>

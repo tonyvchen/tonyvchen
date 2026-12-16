@@ -126,11 +126,12 @@
   border: 1px solid var(--rule);
   background: var(--paper);
   color: var(--ink);
-  font: inherit;
-  font-size: 1.5rem;
-  line-height: 1;
+  display: grid;
+  place-items: center;
+  padding: 0;
   cursor: pointer;
 }
+.pmodal-close svg { display: block; }
 .pmodal-close:hover { border-color: var(--accent); color: var(--accent); }
 
 body.pmodal-lock { overflow: hidden; }
