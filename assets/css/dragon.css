@@ -1,0 +1,18 @@
+/* A red-and-gold Chinese dragon curled across the bottom-right corner of
+   the window, like a sash (assets/img/dragon.svg, drawn by
+   tools/dragon-svg.py). It stays put while the page scrolls and between
+   pages, sits behind the page text, and never catches clicks. */
+.corner-dragon {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: clamp(220px, 30vw, 480px);
+  height: auto;
+  z-index: 0;
+  pointer-events: none;
+  user-select: none;
+  view-transition-name: corner-dragon;
+}
+main.shell { position: relative; z-index: 1; }
+@media (max-width: 760px) { .corner-dragon { width: min(50vw, 230px); } }
+@media print { .corner-dragon { display: none; } }
