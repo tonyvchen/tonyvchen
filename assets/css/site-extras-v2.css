@@ -1,0 +1,88 @@
+/* ---------------- floating nav bar ----------------
+   A small frosted bar pinned to the top-left corner of the window,
+   floating over the page (it no longer spans the width or takes up a row).
+   Overrides the old full-width bar in style.css. */
+.nav {
+  position: fixed;
+  top: .85rem;
+  left: clamp(.7rem, 2.4vw, 2.2rem);
+  z-index: 30;
+  background: none;
+  border: 0;
+}
+.nav-inner {
+  max-width: none;
+  margin: 0;
+  padding: 4px;
+  gap: 2px;
+  flex-wrap: nowrap;
+  background: rgba(248, 250, 252, .8);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .08), 0 2px 4px -2px rgba(0, 0, 0, .08);
+}
+:root[data-theme="dark"] .nav-inner { background: rgba(16, 24, 34, .86); box-shadow: 0 4px 10px -2px rgba(0, 0, 0, .45); }
+.nav-links { position: relative; gap: 2px; flex-wrap: nowrap; }
+.nav-links a {
+  position: relative;
+  z-index: 1;
+  font-size: .72rem;
+  letter-spacing: .12em;
+  padding: .34rem .55rem;
+  border: 0;
+  border-radius: 4px;
+  color: var(--graphite);
+  opacity: .8;
+  white-space: nowrap;
+}
+.nav-links a:hover { opacity: 1; }
+.nav-links a[aria-current="page"] { color: var(--ink); opacity: 1; border: 0; }
+
+/* Hover highlight: one soft tile (nav-slide-v2.js) that glides from link
+   to link while the pointer is over the bar, and fades out after. */
+.nav-bar {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  border-radius: 4px;
+  background: rgba(24, 33, 43, .07);
+  opacity: 0;
+  pointer-events: none;
+  transition: transform .28s cubic-bezier(.3, .7, .2, 1), width .28s cubic-bezier(.3, .7, .2, 1), opacity .18s;
+}
+:root[data-theme="dark"] .nav-bar { background: rgba(233, 239, 246, .1); }
+.nav-bar.instant { transition: opacity .18s; }
+@media (prefers-reduced-motion: reduce) { .nav-bar { transition: opacity .18s; } }
+
+/* theme toggle: a quiet icon at the bar's right end */
+.nav .toggle {
+  width: 1.75rem;
+  height: 1.75rem;
+  margin-left: 2px;
+  border: 0;
+  border-left: 1px solid var(--rule);
+  border-radius: 0 4px 4px 0;
+  padding-left: 2px;
+}
+.nav .toggle svg { width: .9rem; height: .9rem; }
+
+/* The bar floats, so the page starts at the top; leave room for it above
+   the lantern string. */
+.lantern-band { margin-top: 3.4rem; }
+
+/* style.css turns the old bar into two rows on phones: undo that. */
+@media (max-width: 760px) {
+  .nav { position: fixed; }
+  .nav-inner { padding: 3px; gap: 1px; }
+  .nav-links { order: 0; flex-basis: auto; gap: 1px; }
+  .nav .toggle { order: 0; }
+  .nav-links a { font-size: .66rem; letter-spacing: .08em; padding: .32rem .42rem; }
+  .lantern-band { margin-top: 3rem; }
+}
+
+/* ---------------- one-line description under a page title ---------------- */
+.page-intro { font-size: 1.1rem; color: var(--body); max-width: 32em; margin: 0 0 2rem; }
