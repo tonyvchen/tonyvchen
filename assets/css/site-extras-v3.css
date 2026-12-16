@@ -5,7 +5,9 @@
 .nav {
   position: fixed;
   top: .85rem;
-  left: clamp(.7rem, 2.4vw, 2.2rem);
+  /* Lined up with the page's content column, so the first link's text
+     starts right above the page titles. */
+  left: max(.5rem, calc(max(0px, (100% - var(--shell)) / 2) + clamp(1.1rem, 5vw, 2rem) - 4px - .55rem - 1px));
   z-index: 30;
   background: none;
   border: 0;
@@ -81,6 +83,7 @@
   .nav-links { order: 0; flex-basis: auto; gap: 1px; }
   .nav .toggle { order: 0; }
   .nav-links a { font-size: .66rem; letter-spacing: .08em; padding: .32rem .42rem; }
+  .nav { left: max(.5rem, calc(clamp(1.1rem, 5vw, 2rem) - 3px - .42rem - 1px)); }
   .lantern-band { margin-top: 3rem; }
 }
 
