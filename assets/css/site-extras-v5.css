@@ -117,7 +117,9 @@
    Garamond's, hence the slightly smaller size). */
 .nav-links a {
   font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
-  font-weight: 400;
+  /* Qanoar has no bold, so the browser thickens the regular letters. */
+  font-weight: 700;
+  -webkit-text-stroke: .35px currentColor;
   font-size: .68rem;
 }
 @media (max-width: 760px) { .nav-links a { font-size: .62rem; } }
