@@ -5,6 +5,8 @@
   font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
   font-weight: 400;
 }
-.bio a.glow { font-size: 1.08em; }
+/* Qanoar's lowercase is taller than EB Garamond's at the same size, so it
+   is set smaller to look the same size as the paragraph text around it. */
+.bio a.glow { font-size: .9em; }
 /* Qanoar has no italic, and a slanted copy of it looks smeared. */
-.home-photo .quote-box blockquote { font-style: normal; font-size: 1.2rem; }
+.home-photo .quote-box blockquote { font-style: normal; font-size: .96rem; line-height: 1.6; }
