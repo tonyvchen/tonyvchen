@@ -13,8 +13,8 @@
   var SAG = 22;             // typical droop of a loop
   var RISE = 160;           // the strings run this far up, past the top of the window
   var OVER = .38;           // each loop reaches this share of its width past its neighbours' hooks, so they cross
-  var TS = 1 / (1 + 2 * OVER);   // the old loop's share of a crossing loop: lanterns stay on that lower part
-  function tt(t) { return .5 + (t - .5) * TS; }
+  // q[6] = the old loop's share of a (wider) crossing loop: lanterns stay on that lower part
+  function tt(t, q) { return .5 + (t - .5) * (q[6] || 1); }
   var BAND = 150;           // px a lantern may reach below the nav (band + page padding)
   var DIP = 80;             // px a lantern may hang into the top of the page text (may cover much of a title)
   var CORE = 1440;          // the formation is laid out once, at this width
@@ -65,11 +65,15 @@
     // Every loop runs from above the top of the window down to its low
     // point and back up, reaching past its neighbours so the strings cross.
     // The low point stays where the plain swag had it.
+    // Most loops cross their neighbours, by varying amounts; about one in
+    // four just meets them at the top instead (fixed per loop, by position).
     function cross(x0, y0, cx, cy, x1, y1) {
       var mx = .25 * x0 + .5 * cx + .25 * x1, my = .25 * y0 + .5 * cy + .25 * y1;
-      var ov = Math.abs(x1 - x0) * OVER, sg = x1 > x0 ? 1 : -1;
+      var h = ((Math.round(mx) * 2654435761) >>> 0) % 1000 / 1000;
+      var f = h < .25 ? 0 : OVER * (.65 + h * .7);
+      var ov = Math.abs(x1 - x0) * f, sg = x1 > x0 ? 1 : -1;
       var a = x0 - sg * ov, b = x1 + sg * ov;
-      return [a, -RISE, 2 * mx - .5 * (a + b), 2 * my + RISE, b, -RISE];
+      return [a, -RISE, 2 * mx - .5 * (a + b), 2 * my + RISE, b, -RISE, 1 / (1 + 2 * f)];
     }
     function seg(q) {
       return 'M' + q[0].toFixed(1) + ' ' + q[1].toFixed(1) + ' Q' + q[2].toFixed(1) + ' ' + q[3].toFixed(1) + ' ' + q[4].toFixed(1) + ' ' + q[5].toFixed(1) + ' ';
@@ -131,13 +135,13 @@
     var prev = '', hung = [];
     function hang(q, n, k) {
       // Clusters bunch toward the middle of their loop.
-      var t = tt(n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03)), u = 1 - t;
+      var t = tt(n === 1 ? rand(.36, .64) : .5 + (k / (n - 1) - .5) * (n > 2 ? .5 : .32) + rand(-.03, .03), q), u = 1 - t;
       // A lantern that would hang over the start of the page title moves
       // left along its wire, so it only just grazes the first letter.
       var bx = function (t) { var u = 1 - t; return u * u * q[0] + 2 * u * t * q[2] + t * t * q[4]; };
       var graze = false, tg = t;
       if (bx(t) > textL - 8 && bx(t) < textL + 170 && q[0] < textL - 6) {
-        while (tg > tt(.06) && bx(tg) > textL - 6) tg -= .005;
+        while (tg > tt(.06, q) && bx(tg) > textL - 6) tg -= .005;
         // ...unless another lantern already hangs there
         if (!hung.some(function (x) { return Math.abs(x - bx(tg)) < 28; })) { t = tg; u = 1 - t; graze = true; }
       }
@@ -165,7 +169,7 @@
         '--sw:' + sw.toFixed(2) + 's;' +
         '--delay:' + (-((rand(0, 5) + since) % (2 * sw))).toFixed(2) + 's;' +
         '--deg:' + rand(2, 5).toFixed(1) + 'deg;';
-      l.dataset.q = q.map(function (v) { return v.toFixed(1); }).join(',');
+      l.dataset.q = q.map(function (v) { return v.toFixed(4); }).join(',');
       l.dataset.t = t.toFixed(3);
       l.dataset.n = n;
       if (graze) l.dataset.graze = '1';   // meant to overlap the title's first letter: left as placed
@@ -313,7 +317,7 @@
         };
         var spots = [];
         for (var d = 0; d <= .9; d += .03) { spots.push(t0 + dir * d); spots.push(t0 - dir * d); }
-        spots = spots.filter(function (t) { return t >= tt(.06) && t <= tt(.94); });
+        spots = spots.filter(function (t) { return t >= tt(.06, q) && t <= tt(.94, q); });
         var placed = function () {
           for (var k = 0; k < spots.length; k++) {
             at(spots[k]);
@@ -328,7 +332,7 @@
             else {
               // the loop's only lantern stays: at its higher end, or the
               // other end if a lantern already hangs there
-              var hi = tt(q[1] < q[5] ? .06 : .94);
+              var hi = tt(q[1] < q[5] ? .06 : .94, q);
               at(hi);
               if (crowded(i, parseFloat(l.style.getPropertyValue('--px')))) at(1 - hi);
             }
