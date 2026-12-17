@@ -7,7 +7,7 @@
   top: .85rem;
   /* Lined up with the page's content column, so the first link's text
      starts right above the page titles. */
-  left: max(.5rem, calc(max(0px, (100% - var(--shell)) / 2) + clamp(1.1rem, 5vw, 2rem) - 4px - .55rem - 1px));
+  left: max(.5rem, calc(max(0px, (100% - var(--shell)) / 2) + clamp(1.1rem, 5vw, 2rem) - 5px - .66rem - 1px));
   z-index: 30;
   background: none;
   border: 0;
@@ -15,14 +15,14 @@
 .nav-inner {
   max-width: none;
   margin: 0;
-  padding: 4px;
+  padding: 5px;
   gap: 2px;
   flex-wrap: nowrap;
   background: rgba(248, 250, 252, .8);
   -webkit-backdrop-filter: blur(12px);
   backdrop-filter: blur(12px);
   border: 1px solid var(--rule);
-  border-radius: 8px;
+  border-radius: 10px;
   box-shadow: 0 4px 6px -1px rgba(0, 0, 0, .08), 0 2px 4px -2px rgba(0, 0, 0, .08);
 }
 :root[data-theme="dark"] .nav-inner { background: rgba(16, 24, 34, .86); box-shadow: 0 4px 10px -2px rgba(0, 0, 0, .45); }
@@ -32,7 +32,7 @@
   z-index: 1;
   font-size: .72rem;
   letter-spacing: .12em;
-  padding: .34rem .55rem;
+  padding: .42rem .66rem;
   border: 0;
   border-radius: 4px;
   color: var(--graphite);
@@ -62,15 +62,15 @@
 
 /* theme toggle: a quiet icon at the bar's right end */
 .nav .toggle {
-  width: 1.75rem;
-  height: 1.75rem;
+  width: 2.05rem;
+  height: 2.05rem;
   margin-left: 2px;
   border: 0;
   border-left: 1px solid var(--rule);
   border-radius: 0 4px 4px 0;
   padding-left: 2px;
 }
-.nav .toggle svg { width: .9rem; height: .9rem; }
+.nav .toggle svg { width: 1.05rem; height: 1.05rem; }
 
 /* The bar floats, so the page starts at the top; leave room for it above
    the lantern string. */
@@ -82,8 +82,8 @@
   .nav-inner { padding: 3px; gap: 1px; }
   .nav-links { order: 0; flex-basis: auto; gap: 1px; }
   .nav .toggle { order: 0; }
-  .nav-links a { font-size: .66rem; letter-spacing: .08em; padding: .32rem .42rem; }
-  .nav { left: max(.5rem, calc(clamp(1.1rem, 5vw, 2rem) - 3px - .42rem - 1px)); }
+  .nav-links a { font-size: .66rem; letter-spacing: .08em; padding: .36rem .48rem; }
+  .nav { left: max(.5rem, calc(clamp(1.1rem, 5vw, 2rem) - 3px - .48rem - 1px)); }
   .lantern-band { margin-top: 3rem; }
 }
 
@@ -118,9 +118,9 @@
 .nav-links a {
   font-family: 'Qanoar', 'EB Garamond', Georgia, serif;
   font-weight: 400;
-  font-size: .68rem;
+  font-size: .78rem;
 }
-@media (max-width: 760px) { .nav-links a { font-size: .62rem; } }
+@media (max-width: 760px) { .nav-links a { font-size: .68rem; } }
 
 /* Home: the "Pittsburgh, PA -> Los Angeles, CA" line in Qanoar too. */
 .home-route {
