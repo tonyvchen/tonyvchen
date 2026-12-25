@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Tester — Tony Chen</title>
+<meta name="description" content="A guessing game: look around a real street photo and work out what time of day it was taken.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/site-v9.css">
+<link rel="stylesheet" href="assets/css/time-tester.css">
+<script src="assets/js/transitions.js"></script>
+<script>/* Apply a saved theme before first paint. */
+try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="tt" data-state="start">
+
+<header>
+  <nav id="nav" aria-label="Main">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="/">Tony</a><a href="/projects">Projects</a><a href="/resume">Resume</a><a href="/fun" aria-current="page">Fun</a><a href="/contact">Contact</a>
+    <button id="theme" type="button" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
+    </button>
+  </nav>
+</header>
+
+<main>
+  <canvas id="tt-view" tabindex="0" aria-label="360 degree street photo. Drag or use the arrow keys to look around, plus and minus to zoom."></canvas>
+  <div id="tt-sun" hidden><span>The sun</span></div>
+  <p id="tt-load" role="status" hidden></p>
+
+  <div class="tt-where" id="tt-where">
+    <svg id="tt-compass" viewBox="-20 -20 40 40" aria-hidden="true"><circle r="19"/><g><path d="M0-13 4 0H-4Z"/><path class="s" d="M0 13 4 0H-4Z"/></g></svg>
+    <p><b id="tt-place"></b><span id="tt-date"></span></p>
+  </div>
+
+  <section class="tt-card tt-start">
+    <h1>time tester.</h1>
+    <p>Look around a real street and guess what time of day the photo was taken. Shadows, the sun and the compass all help.</p>
+    <button class="tt-go" id="tt-play" type="button">Play five rounds</button>
+  </section>
+
+  <section class="tt-card tt-guess" aria-label="Your guess">
+    <div class="tt-row"><output id="tt-time" for="tt-slider">12:00 pm</output><span id="tt-round"></span></div>
+    <input id="tt-slider" type="range" min="0" max="1435" step="5" value="720" aria-label="Time of day">
+    <div class="tt-scale" aria-hidden="true"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span><span>midnight</span></div>
+    <button class="tt-go" id="tt-submit" type="button">Guess</button>
+  </section>
+
+  <section class="tt-card tt-result" aria-live="polite">
+    <div class="tt-row"><h2 id="tt-truth" tabindex="-1"></h2><span id="tt-points"></span></div>
+    <p id="tt-off"></p>
+    <div class="tt-day" id="tt-day"><i class="you"></i><i class="real"></i></div>
+    <div class="tt-scale" aria-hidden="true"><span>midnight</span><span>6 am</span><span>noon</span><span>6 pm</span><span>midnight</span></div>
+    <button class="tt-go" id="tt-next" type="button">Next photo</button>
+    <p class="tt-credit" id="tt-credit"></p>
+  </section>
+
+  <section class="tt-card tt-end">
+    <h2 id="tt-total" tabindex="-1"></h2>
+    <p id="tt-verdict"></p>
+    <ol id="tt-list"></ol>
+    <button class="tt-go" id="tt-again" type="button">Play again</button>
+  </section>
+</main>
+
+<div id="cookies" role="region" aria-label="Cookie preferences" hidden>
+  <p>This site uses cookies and local storage to remember preferences like light or dark mode.</p>
+  <button id="decline" type="button">Decline</button><button id="accept" type="button">Accept</button>
+</div>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/site-v3.js"></script>
+<script src="assets/data/time-rounds.js"></script>
+<script src="assets/js/time-tester.js"></script>
+</body>
+</html>
