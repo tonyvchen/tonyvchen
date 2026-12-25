@@ -6,75 +6,40 @@
 <title>Contact — Tony Chen</title>
 <meta name="description" content="How to get in touch with Tony Chen.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/lanterns-v5.css">
-<link rel="stylesheet" href="assets/css/transitions-v2.css">
-<link rel="stylesheet" href="assets/css/site-extras-v7.css">
-<script src="assets/js/transitions.js"></script>
-<link rel="stylesheet" href="assets/css/home.css">
-<link rel="stylesheet" href="assets/css/contact.css">
-<script>
-(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
-</script>
+<link rel="stylesheet" href="assets/css/site-v8.css">
+<script>/* Apply a saved theme before first paint. */
+try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
-<header class="nav">
-  <div class="nav-inner">
-    <nav class="nav-links">
-      <a href="/">Tony</a>
-      <a href="/projects">Projects</a>
-      <a href="/resume">Resume</a>
-      <a href="/fun">Fun</a>
-      <a href="/contact" aria-current="page">Contact</a>
-    </nav>
-    <script src="assets/js/nav-slide-v2.js"></script>
-    <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
-      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2"/>
-        <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>
-      </svg>
-      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
-      </svg>
+<header>
+  <nav id="nav" aria-label="Main">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="/">Tony</a><a href="/projects">Projects</a><a href="/resume">Resume</a><a href="/fun">Fun</a><a href="/contact" aria-current="page">Contact</a>
+    <button id="theme" type="button" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
     </button>
-  </div>
+  </nav>
 </header>
-<div class="lantern-band" aria-hidden="true"></div>
-<script src="assets/js/lanterns-v8.js"></script>
 
-<main class="shell">
-
-  <h1 class="page-title">Contact</h1>
-  <hr>
-
-  <p class="contact-intro">Whether it&rsquo;s about a project, a side quest, or anything else, I&rsquo;d love to hear from you. Email is the best way to reach me.</p>
-
+<main>
+  <div class="head"><h1>contact.</h1><p>Whether it&rsquo;s about a project, a side quest, or anything else, I&rsquo;d love to hear from you. Email is the best way to reach me.</p></div>
   <ul class="reach">
-    <li><span class="label">Email</span><a class="glow" href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a><button type="button" class="reach-copy" data-copy="tonychen1@ucla.edu">Copy</button></li>
-    <li><span class="label">LinkedIn</span><a class="glow" href="https://www.linkedin.com/in/7onychen/" target="_blank" rel="noopener">in/7onychen</a></li>
-    <li><span class="label">Discord</span><a class="glow" href="https://discord.com/users/716050261453570118" target="_blank" rel="noopener">@tonysbackyard</a></li>
-    <li><span class="label">Instagram</span><a class="glow" href="https://www.instagram.com/tonyqoqandi/" target="_blank" rel="noopener">@tonyqoqandi</a></li>
+    <li><span>Email</span><a href="mailto:tonychen1@ucla.edu">tonychen1@ucla.edu</a><button id="copy" type="button">Copy</button></li>
+    <li><span>LinkedIn</span><a href="https://www.linkedin.com/in/7onychen/">in/7onychen</a></li>
+    <li><span>Discord</span><a href="https://discord.com/users/716050261453570118">@tonysbackyard</a></li>
+    <li><span>Instagram</span><a href="https://www.instagram.com/tonyqoqandi/">@tonyqoqandi</a></li>
   </ul>
-
 </main>
 
+<footer><p>Tony Chen</p></footer>
 
-<script src="assets/js/site.js"></script>
-<script>
-(function () {
-  var bs = document.querySelectorAll('.reach-copy');
-  bs.forEach(function (b) {
-    if (!navigator.clipboard) { b.hidden = true; return; }
-    b.addEventListener('click', function () {
-      navigator.clipboard.writeText(b.getAttribute('data-copy')).then(function () {
-        b.textContent = 'Copied';
-        setTimeout(function () { b.textContent = 'Copy'; }, 1600);
-      });
-    });
-  });
-})();
-</script>
+<div id="cookies" role="region" aria-label="Cookie preferences" hidden>
+  <p>This site uses cookies and local storage to remember preferences like light or dark mode.</p>
+  <button id="decline" type="button">Decline</button><button id="accept" type="button">Accept</button>
+</div>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/site-v2.js"></script>
 </body>
 </html>
