@@ -6,186 +6,37 @@
 <title>Projects — Tony Chen</title>
 <meta name="description" content="Engineering projects by Tony Chen — robotics, vehicles, and optics.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/lanterns-v5.css">
-<link rel="stylesheet" href="assets/css/transitions-v2.css">
-<link rel="stylesheet" href="assets/css/site-extras-v7.css">
-<link rel="stylesheet" href="assets/css/projects-grid-v2.css">
-<script src="assets/js/transitions.js"></script>
-<script>
-(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
-</script>
+<link rel="stylesheet" href="assets/css/site-v8.css">
+<script>/* Apply a saved theme before first paint. */
+try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
 <body>
 
-<header class="nav">
-  <div class="nav-inner">
-    <nav class="nav-links">
-      <a href="/">Tony</a>
-      <a href="/projects" aria-current="page">Projects</a>
-      <a href="/resume">Resume</a>
-      <a href="/fun">Fun</a>
-      <a href="/contact">Contact</a>
-    </nav>
-    <script src="assets/js/nav-slide-v2.js"></script>
-    <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
-      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2"/>
-        <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>
-      </svg>
-      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
-      </svg>
+<header>
+  <nav id="nav" aria-label="Main">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="/">Tony</a><a href="/projects" aria-current="page">Projects</a><a href="/resume">Resume</a><a href="/fun">Fun</a><a href="/contact">Contact</a>
+    <button id="theme" type="button" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
     </button>
-  </div>
+  </nav>
 </header>
-<div class="lantern-band" aria-hidden="true"></div>
-<script src="assets/js/lanterns-v8.js"></script>
 
-<main class="shell">
-
-  <h1 class="page-title">Projects</h1>
-  <hr>
-
-  <p class="page-intro">I like building things. Here are some things I&rsquo;ve built that I&rsquo;m somewhat proud of!</p>
-
-  <ul class="pgrid">
-    <li>
-      <a class="pcard" href="#ftc" data-project="ftc">
-        <img src="assets/img/robot-480.webp" srcset="assets/img/robot-480.webp 480w, assets/img/robot-720.webp 720w" sizes="(max-width: 640px) 92vw, 26rem" alt="FIRST Tech Challenge competition robot with a lift assembly and goBILDA structural framing." decoding="async">
-        <span class="pcard-text">
-          <span class="pcard-title">FTC robotics team lead</span>
-        </span>
-        <svg class="pcard-arrow" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.5 6H14v6.5"/></svg>
-      </a>
-    </li>
-    <li>
-      <a class="pcard" href="#telescope" data-project="telescope">
-        <img src="assets/img/telescope-480.webp" srcset="assets/img/telescope-480.webp 480w, assets/img/telescope-720.webp 720w" sizes="(max-width: 640px) 92vw, 26rem" alt="Assembled telescope on a 3D-printed mount, set up outdoors at night." decoding="async">
-        <span class="pcard-text">
-          <span class="pcard-title">Automated tracking telescope</span>
-        </span>
-        <svg class="pcard-arrow" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.5 6H14v6.5"/></svg>
-      </a>
-    </li>
-    <li>
-      <a class="pcard" href="#electric-vehicle" data-project="electric-vehicle">
-        <img src="assets/img/electric-vehicle-480.webp" srcset="assets/img/electric-vehicle-480.webp 480w, assets/img/electric-vehicle-720.webp 720w" sizes="(max-width: 640px) 92vw, 26rem" alt="Science Olympiad electric vehicle with an Arduino, ultrasonic sensors, and a breadboard trigger." decoding="async" loading="lazy">
-        <span class="pcard-text">
-          <span class="pcard-title">Competition electric vehicle</span>
-        </span>
-        <svg class="pcard-arrow" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.5 6H14v6.5"/></svg>
-      </a>
-    </li>
-    <li>
-      <a class="pcard" href="#rc-car" data-project="rc-car">
-        <img src="assets/img/rc-car-480.webp" srcset="assets/img/rc-car-480.webp 480w, assets/img/rc-car-720.webp 720w" sizes="(max-width: 640px) 92vw, 26rem" alt="3D-printed remote-controlled race car with exposed drivetrain, battery, and transmitter alongside." decoding="async" loading="lazy">
-        <span class="pcard-text">
-          <span class="pcard-title">Custom RC race car</span>
-        </span>
-        <svg class="pcard-arrow" viewBox="0 0 20 20" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.5 6H14v6.5"/></svg>
-      </a>
-    </li>
-  </ul>
-
-  <dialog class="pmodal" id="ftc" aria-labelledby="ftc-title">
-    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
-    <article class="entry">
-      <img src="assets/img/robot-720.webp" srcset="assets/img/robot-480.webp 480w, assets/img/robot-720.webp 720w, assets/img/robot-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="FIRST Tech Challenge competition robot with a lift assembly and goBILDA structural framing." loading="lazy" decoding="async">
-      <div>
-        <span class="label">Robotics / 2023&ndash;2026</span>
-      <h2 id="ftc-title">FTC robotics team lead</h2>
-      <ul>
-        <li>Sole club leader: recruiting, team organization, fundraising, and direction of design, build, programming, and competition.</li>
-        <li>Modeled the complete robot chassis from scratch in Fusion 360 using goBILDA components, adding a formal CAD phase the team had never had before.</li>
-        <li>Closed the equipment funding gap with a crowdfunding push and a team bake sale.</li>
-        <li>Wrote robot control code in Java.</li>
-      </ul>
-      <div class="specs">
-        <span>Recruiting <b>~80 of 600 students</b></span>
-        <span>Raised <b>~$600</b></span>
-        <span>Years leading <b>3</b></span>
-      </div>
-      </div>
-    </article>
-  </dialog>
-
-  <dialog class="pmodal" id="telescope" aria-labelledby="telescope-title">
-    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
-    <article class="entry">
-      <img src="assets/img/telescope-720.webp" srcset="assets/img/telescope-480.webp 480w, assets/img/telescope-720.webp 720w, assets/img/telescope-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="Assembled telescope on a 3D-printed mount, set up outdoors at night." loading="lazy" decoding="async">
-      <div>
-        <span class="label">Optics / 2025&ndash;2026</span>
-      <h2 id="telescope-title">Automated tracking telescope</h2>
-      <ul>
-        <li>Locates and tracks deep-sky objects using two stepper motors on independent axes.</li>
-        <li>Camera attachment for long-exposure astrophotography, plus swappable eyepieces for variable magnification.</li>
-        <li>Shutter system for brightness control, targeting enough resolution to make out Jovian bands and Saturn's rings.</li>
-      </ul>
-      <div class="specs">
-        <span>Target magnification <b>200&times;</b></span>
-        <span>Actuation <b>2&times; stepper</b></span>
-      </div>
-      <div class="links">
-        <a href="https://youtu.be/xhbwFlvtT5A" target="_blank" rel="noopener">Demo video &rarr;</a>
-      </div>
-      </div>
-    </article>
-  </dialog>
-
-  <dialog class="pmodal" id="electric-vehicle" aria-labelledby="electric-vehicle-title">
-    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
-    <article class="entry">
-      <img src="assets/img/electric-vehicle-720.webp" srcset="assets/img/electric-vehicle-480.webp 480w, assets/img/electric-vehicle-720.webp 720w, assets/img/electric-vehicle-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="Science Olympiad electric vehicle with an Arduino, ultrasonic sensors, and a breadboard trigger." loading="lazy" decoding="async">
-      <div>
-        <span class="label">Vehicles / 2024&ndash;2025</span>
-      <h2 id="electric-vehicle-title">Competition electric vehicle</h2>
-      <ul>
-        <li>Science Olympiad event: build a vehicle propelled solely by electrical energy that runs down a track as fast as possible and stops as close as it can to a target point.</li>
-        <li>Scoring adds a time penalty to a distance penalty and the lowest score wins, so speed and stopping accuracy trade directly against each other.</li>
-        <li>The target distance is anywhere from 7 to 10 m and isn't announced until after impound, so the vehicle has to be recalibrated to an unknown distance on the spot, then run twice inside an 8-minute window.</li>
-        <li>Built around an Arduino-controlled drivetrain on a 3D-printed chassis, with braking triggered in software so a new target distance could be entered between runs.</li>
-      </ul>
-      <div class="specs">
-        <span>Target distance <b>7&ndash;10 m, announced at event</b></span>
-        <span>Event time <b>8 min, 2 runs</b></span>
-      </div>
-      <div class="links">
-        <a href="https://drive.google.com/file/d/1RtUrmI0YmZCQCtqMsQpOHI7k_l0MRiXb/view?usp=sharing" target="_blank" rel="noopener">Demo video &rarr;</a>
-      </div>
-      </div>
-    </article>
-  </dialog>
-
-  <dialog class="pmodal" id="rc-car" aria-labelledby="rc-car-title">
-    <button class="pmodal-close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
-    <article class="entry">
-      <img src="assets/img/rc-car-720.webp" srcset="assets/img/rc-car-480.webp 480w, assets/img/rc-car-720.webp 720w, assets/img/rc-car-960.webp 960w" sizes="(max-width: 760px) 92vw, 22rem" alt="3D-printed remote-controlled race car with exposed drivetrain, battery, and transmitter alongside." loading="lazy" decoding="async">
-      <div>
-        <span class="label">Vehicles / 2024&ndash;2025</span>
-      <h2 id="rc-car-title">Custom RC race car</h2>
-      <ul>
-        <li>3D-printed chassis with a dual-motor drivetrain and independent electronic speed controllers.</li>
-        <li>Ackermann steering geometry so the inner and outer wheels track at different optimal angles, which tightens the turning radius and keeps the tires from scrubbing in corners.</li>
-        <li>15&deg; caster angle for self-aligning torque and straight-line stability at speed.</li>
-        <li>Printed structural parts combined with sourced rod ends for the load-bearing linkages.</li>
-      </ul>
-      <div class="specs">
-        <span>Power <b>5200 mAh / 11.1 V</b></span>
-        <span>Drive <b>Dual motor, 2&times; ESC</b></span>
-      </div>
-      <div class="links">
-        <a href="https://youtube.com/shorts/yLrg4YMiRGs" target="_blank" rel="noopener">Demo video &rarr;</a>
-      </div>
-      </div>
-    </article>
-  </dialog>
-
+<main>
+  <div class="head"><h1>projects.</h1><p>I like building things. Here are some things I&rsquo;ve built that I&rsquo;m somewhat proud of!</p></div>
+  <div class="cards" id="project-cards"></div>
 </main>
 
+<footer><p>Tony Chen</p></footer>
 
-<script src="assets/js/site.js"></script>
-<script src="assets/js/projects-grid.js"></script>
+<div id="cookies" role="region" aria-label="Cookie preferences" hidden>
+  <p>This site uses cookies and local storage to remember preferences like light or dark mode.</p>
+  <button id="decline" type="button">Decline</button><button id="accept" type="button">Accept</button>
+</div>
+
+<dialog id="detail" aria-labelledby="d-title"><button id="close" type="button" aria-label="Close"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" stroke="currentColor" stroke-width="1.600" stroke-linecap="round"/></svg></button><div id="d-body"></div></dialog>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/site-v2.js"></script>
 </body>
 </html>

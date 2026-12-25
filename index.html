@@ -6,93 +6,50 @@
 <title>Tony Chen</title>
 <meta name="description" content="Tony Chen — electrical and computer engineering student at UCLA.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css">
-<link rel="stylesheet" href="assets/css/lanterns-v5.css">
-<link rel="stylesheet" href="assets/css/transitions-v2.css">
-<link rel="stylesheet" href="assets/css/site-extras-v7.css">
-<link rel="stylesheet" href="assets/css/home-qanoar-v2.css">
-<script src="assets/js/transitions.js"></script>
-<link rel="stylesheet" href="assets/css/deck.css">
-<link rel="stylesheet" href="assets/css/home.css">
-<link rel="stylesheet" href="assets/css/perf.css">
-<script>
-/* Set the theme before first paint so the page never flashes the wrong one. */
-(function(){try{var t=localStorage.getItem('theme');if(!t)t=matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();
-</script>
+<link rel="stylesheet" href="assets/css/site-v8.css">
+<script>/* Apply a saved theme before first paint. */
+try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
-<body class="home">
+<body>
 
-<header class="nav">
-  <div class="nav-inner">
-    <nav class="nav-links">
-      <a href="/" aria-current="page">Tony</a>
-      <a href="/projects">Projects</a>
-      <a href="/resume">Resume</a>
-      <a href="/fun">Fun</a>
-      <a href="/contact">Contact</a>
-    </nav>
-    <script src="assets/js/nav-slide-v2.js"></script>
-    <button class="toggle" id="theme-toggle" type="button" aria-label="Switch theme">
-      <svg class="sun" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
-        <circle cx="12" cy="12" r="4.2"/>
-        <path d="M12 2.6v2.1M12 19.3v2.1M2.6 12h2.1M19.3 12h2.1M5.3 5.3l1.5 1.5M17.2 17.2l1.5 1.5M18.7 5.3l-1.5 1.5M6.8 17.2l-1.5 1.5"/>
-      </svg>
-      <svg class="moon" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z"/>
-      </svg>
+<header>
+  <nav id="nav" aria-label="Main">
+    <span class="pill" aria-hidden="true"></span>
+    <a href="/" aria-current="page">Tony</a><a href="/projects">Projects</a><a href="/resume">Resume</a><a href="/fun">Fun</a><a href="/contact">Contact</a>
+    <button id="theme" type="button" aria-label="Switch between light and dark">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor"/></svg>
     </button>
-  </div>
+  </nav>
 </header>
-<div class="lantern-band" aria-hidden="true"></div>
-<script src="assets/js/lanterns-v8.js"></script>
 
-<main class="shell">
-  <div class="home-grid">
-    <div class="home-text">
-      <p class="label home-route">Pittsburgh, PA <span class="route-arrow" aria-label="to">&rarr;</span> Los Angeles, CA</p>
-      <h1 class="page-title">Hey! Tony here.</h1>
-
-      <div class="bio">
-        <p>I&rsquo;m a freshman studying EE @ UCLA, and my goal is to maintain a good work-life balance while making the world a little better. I love side quests and talking to people, and I do things mostly because I think they&rsquo;re funny.</p>
-        <p>In my free time, I like to hike, read crime thriller novels, compile outfit ideas from brands I don&rsquo;t own, have late-night instant ramen chuncs (chill funcs), and sing on long drives with my friends.</p>
-        <p>Feel free to look through some of my <a class="glow" href="/projects">projects</a> and <a class="glow" href="/fun">random things</a> I put on this website. Don&rsquo;t hesitate to <a class="glow" href="/contact">reach out</a> or <a class="glow" href="/resume">see what I&rsquo;ve done</a>!</p>
-      </div>
+<main>
+  <div class="hero">
+    <h1 class="intro">
+      <span>Hey! <b>Tony</b> here. I&rsquo;m a freshman studying EE @ UCLA, and my goal is to maintain a good work-life balance while making the world a little better. I love side quests and talking to people, and I do things mostly because I think they&rsquo;re funny.</span>
+      <span>In my free time, I like to hike, read crime thriller novels, compile outfit ideas from brands I don&rsquo;t own, have late-night instant ramen chuncs (chill funcs), and sing on long drives with my friends.</span>
+      <span>Feel free to look through some of my <a href="/projects">projects</a> and <a href="/fun">random things</a> I put on this website. Don&rsquo;t hesitate to <a href="/contact">reach out</a> or <a href="/resume">see what I&rsquo;ve done</a>!</span>
+    </h1>
+    <div class="collage" id="collage" role="group" aria-label="Photos of Tony">
+      <button id="pause" type="button" aria-label="Pause the photos">
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path class="i-pause" d="M4 3h3v10H4zM9 3h3v10H9z" fill="currentColor"/><path class="i-play" d="M4.500 2.500v11l9-5.500z" fill="currentColor"/></svg>
+      </button>
     </div>
-
-    <div class="home-photo">
-      <div class="deck" id="deck" role="region" aria-roledescription="slideshow" aria-label="Photos of Tony">
-        <img class="card" src="assets/img/portrait-720.webp" srcset="assets/img/portrait-480.webp 480w, assets/img/portrait-720.webp 720w, assets/img/portrait-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="960" alt="Tony Chen holding a lobster on a boat off the coast." fetchpriority="high">
-        <img class="card" src="assets/img/party-720.webp" srcset="assets/img/party-480.webp 480w, assets/img/party-720.webp 720w, assets/img/party-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony in a Snoopy sweatshirt throwing shakas." loading="lazy">
-        <img class="card" src="assets/img/camera-720.webp" srcset="assets/img/camera-480.webp 480w, assets/img/camera-720.webp 720w, assets/img/camera-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="A blurry close-up selfie of Tony on a camera's screen." loading="lazy">
-        <img class="card" src="assets/img/jellyfish-720.webp" srcset="assets/img/jellyfish-480.webp 480w, assets/img/jellyfish-720.webp 720w, assets/img/jellyfish-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony looking up at jellyfish in a blue-lit aquarium tank." loading="lazy">
-        <img class="card" src="assets/img/coast-720.webp" srcset="assets/img/coast-480.webp 480w, assets/img/coast-720.webp 720w, assets/img/coast-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony and a friend standing on coastal rocks above the ocean." loading="lazy">
-        <img class="card" src="assets/img/waterfall-720.webp" srcset="assets/img/waterfall-480.webp 480w, assets/img/waterfall-720.webp 720w, assets/img/waterfall-960.webp 960w" sizes="(max-width: 760px) min(64vw, 19rem), 19rem" width="720" height="900" alt="Tony on a forest trail in front of a waterfall." loading="lazy">
-      </div>
-
-      <figure class="quote-box">
-        <blockquote id="quote">You are a mosaic of everyone you&rsquo;ve ever loved.</blockquote>
-      </figure>
-    </div>
+  </div>
+  <div class="grove">
+    <div id="tree"></div>
+    <p class="hint">Drag anything around. <button id="shuffle" type="button">Shuffle</button></p>
   </div>
 </main>
 
+<footer><p>Tony Chen</p></footer>
 
-<script src="assets/js/site.js"></script>
-<script src="assets/js/deck.js"></script>
-<script src="assets/js/bio-wave.js"></script>
-<script>
-/* One quote per visit, picked fresh on every load. */
-(function () {
-  var quotes = [
-    "You are a mosaic of everyone you\u2019ve ever loved.",
-    "The derivative of one\u2019s action defines the trajectory of one\u2019s life.",
-    "Tomorrow will be a better tomorrow if we suffer today.",
-    "How lucky we are to have something that makes saying goodbye so hard."
-  ];
-  var el = document.getElementById('quote');
-  if (el) el.textContent = quotes[Math.floor(Math.random() * quotes.length)];
-})();
-</script>
+<div id="cookies" role="region" aria-label="Cookie preferences" hidden>
+  <p>This site uses cookies and local storage to remember preferences like light or dark mode.</p>
+  <button id="decline" type="button">Decline</button><button id="accept" type="button">Accept</button>
+</div>
+
+<script src="assets/js/content.js"></script>
+<script src="assets/js/tree.js"></script>
+<script src="assets/js/site-v2.js"></script>
 </body>
 </html>
