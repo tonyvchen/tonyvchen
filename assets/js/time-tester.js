@@ -153,7 +153,7 @@ const fetchPhoto = r => {
 function show(im, r) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
   camera = matrix(r.rot); ready = true; sun = null; glide = null;
-  Object.assign(view, { b: r.look || 0, p: 0, fov: 95, vb: 0, vp: 0 });
+  Object.assign(view, { b: Math.random() * 360, p: 0, fov: 95, vb: 0, vp: 0 });
   redraw();
 }
 
@@ -187,7 +187,14 @@ async function open() {
     setTimeout(() => { if (deck[round] === r && document.body.dataset.state === 'guess') open(); }, 4000);
   }
 }
-function begin() { deck = deal(); deck.forEach(r => seen.add(r.id)); round = 0; log = []; open(); }
+/* Hint switches: the same pair is on the start and end cards. */
+const hints = [...document.querySelectorAll('[data-hint]')];
+hints.forEach(s => { s.onchange = () => hints.forEach(x => { if (x.dataset.hint === s.dataset.hint) x.checked = s.checked; }); });
+function begin() {
+  hints.forEach(s => document.body.classList.toggle('no-' + s.dataset.hint, !s.checked));
+  deck = deal(); deck.forEach(r => seen.add(r.id)); round = 0; log = [];
+  open();
+}
 
 /* The day as it was there: night, twilight and daylight, from the sun's height. */
 function daylight(r, real) {

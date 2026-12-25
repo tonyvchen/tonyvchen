@@ -43,6 +43,16 @@ html:has(.tt){scrollbar-gutter:auto}
 #tt-compass{width:42px;height:42px;flex:none}
 #tt-compass circle{fill:none;stroke:var(--line)}#tt-compass path{fill:#d3362b}#tt-compass .s{fill:var(--faint)}
 
+/* Hints that are switched off stay hidden until you have guessed. */
+.no-place[data-state=guess] #tt-place,.no-compass[data-state=guess] #tt-compass{display:none}
+.no-compass[data-state=guess] .tt-where{padding:8px 16px}
+.tt-hints{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:14px 0 0;padding:0;border:0}
+.tt-hints legend{padding:0;font-size:17px;color:var(--soft)}
+.tt-hints label{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;min-height:44px;cursor:pointer}
+.tt-hints input{-webkit-appearance:none;appearance:none;flex:none;position:relative;width:50px;height:30px;margin:0;border-radius:15px;background:light-dark(#8a8a8a,#5c5c5c);cursor:pointer;transition:background .2s}
+.tt-hints input::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.tt-hints input:checked{background:#e8590c}.tt-hints input:checked::after{transform:translateX(20px)}
+
 #tt-sun{position:absolute;left:0;top:0;width:64px;height:64px;margin:-32px 0 0 -32px;border:4px solid #e8590c;border-radius:50%;box-shadow:0 0 0 2px #fff,inset 0 0 0 2px #fff;pointer-events:none}
 #tt-sun span{position:absolute;top:100%;left:50%;transform:translate(-50%,8px);padding:1px 9px;border-radius:5px;background:#000b;color:#fff;font-size:16px;white-space:nowrap}
 #tt-load{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);margin:0;padding:6px 16px;border-radius:8px;background:#000b;color:#fff}

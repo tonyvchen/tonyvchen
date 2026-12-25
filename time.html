@@ -36,7 +36,11 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
 
   <section class="tt-card tt-start">
     <h1>time tester.</h1>
-    <p>Look around a real street and guess what time of day the photo was taken. Shadows, the sun and the compass all help.</p>
+    <p>Look around a real street and guess what time of day the photo was taken. For a challenge, turn the hints off.</p>
+    <fieldset class="tt-hints"><legend>Hints</legend>
+      <label><input type="checkbox" role="switch" data-hint="place" id="tt-place1" checked>Location</label>
+      <label><input type="checkbox" role="switch" data-hint="compass" id="tt-compass1" checked>Compass</label>
+    </fieldset>
     <button class="tt-go" id="tt-play" type="button">Play five rounds</button>
   </section>
 
@@ -60,6 +64,10 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
     <h2 id="tt-total" tabindex="-1"></h2>
     <p id="tt-verdict"></p>
     <ol id="tt-list"></ol>
+    <fieldset class="tt-hints"><legend>Hints</legend>
+      <label><input type="checkbox" role="switch" data-hint="place" id="tt-place2" checked>Location</label>
+      <label><input type="checkbox" role="switch" data-hint="compass" id="tt-compass2" checked>Compass</label>
+    </fieldset>
     <button class="tt-go" id="tt-again" type="button">Play again</button>
   </section>
 </main>
