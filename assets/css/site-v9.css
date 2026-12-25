@@ -7,7 +7,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v2.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v3.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -123,11 +123,25 @@ dl{display:flex;flex-wrap:wrap;gap:14px 36px;margin:1.4em 0}dt{color:var(--soft)
 .demo{max-width:1100px;margin:0 auto;padding:clamp(56px,7vw,110px) var(--g) 0;scroll-margin-top:0}
 .demo h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.6em}
 
-/* moving between pages: a quick fade, with the nav held still */
+.embed{border-radius:12px;overflow:hidden;background:var(--tile)}
+.embed iframe{display:block;width:100%;height:clamp(420px,68vh,680px);border:0;color-scheme:light}
+
+/* moving between pages: the nav stays put while the old page drifts up and fades out and the next
+   one rises in. transitions.js does the same in browsers without cross-page view transitions. */
 @view-transition{navigation:auto}
 header{view-transition-name:nav}
-::view-transition-group(root){animation-duration:.18s}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05s backwards}
+::view-transition-group(nav),::view-transition-group(page){animation:none}
+::view-transition-old(nav){animation:none;opacity:0}::view-transition-new(nav){animation:none;opacity:1}
+::view-transition-old(page),::view-transition-new(page){width:auto;height:auto}
+::view-transition-old(page){animation:pt-out .22s ease-in both}
+::view-transition-new(page){animation:pt-in .5s cubic-bezier(.2,.7,.2,1) .12s both}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.3s}
+@keyframes pt-out{to{opacity:0;transform:translateY(-14px)}}
+@keyframes pt-in{from{opacity:0;transform:translateY(22px)}}
+.pt-vt main{animation:none}
+.pt-leaving main{animation:pt-out .2s ease-in both}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}main,.pt-leaving main{animation:none}}
 
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{aspect-ratio:2}
   .hero{grid-template-columns:minmax(0,1fr)}.intro{padding:24px 6px 32px;font-size:clamp(1.35rem,3.5vw,1.95rem)}.collage{height:115vw;max-height:900px}
@@ -278,6 +292,7 @@ header{view-transition-name:nav}
 .pd-mode { opacity: .6; letter-spacing: .08em; margin-left: -.2rem; }
 
 @media (max-width: 560px) {
+  .pd-overlay { bottom: 34%; }
   .pd-info { left: 10px; bottom: 10px; gap: .45rem; padding: .2rem .55rem .2rem .2rem; border-radius: 9px; }
   .pd-dial { width: 1.7rem; height: 1.7rem; }
   .pd-read b { font-size: .8rem; }
