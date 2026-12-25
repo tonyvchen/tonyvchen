@@ -80,7 +80,7 @@ function makeTree(stage, nodes, calm) {
     const area = nodes.reduce((a, n) => a + (n.bw + 26) * (n.bh + 26), 0);
     H = Math.max(area / W * (W < 500 ? 1.85 : W < 700 ? 1.6 : 1.75), W < 700 ? 0 : 600);
     let best = Infinity, keep = null;
-    for (let go = 0; go < 110; go++) {
+    for (let go = 0; go < (W < 700 ? 220 : 110); go++) {
       const reach = Math.min(W, H);
       root.ax = W * (.2 + rnd() * .6); root.ay = H * (.06 + rnd() * .4);
       const turn = rnd() * 6.283;
@@ -97,6 +97,7 @@ function makeTree(stage, nodes, calm) {
         for (const n of nodes) { n.ax = fit(n.ax, n.bw / 2, W); n.ay = fit(n.ay, n.bh / 2, H); }
         if (!spread()) break;
       }
+      if (W < 700) tighten(rnd);
       const score = tangle();
       if (score < best) { best = score; keep = nodes.map(n => [n.ax, n.ay]); }
     }
@@ -104,6 +105,19 @@ function makeTree(stage, nodes, calm) {
     const top = Math.min(...nodes.map(n => n.ay - n.bh / 2)) - 8;
     for (const n of nodes) n.ay -= top;
     H = Math.max(...nodes.map(n => n.ay + n.bh / 2)) + 16;
+  }
+
+  /* Narrow screens: slide every card up until it nearly meets the one above it, by an uneven
+     amount, so there are no empty stretches with only a root running through them. */
+  function tighten(rnd) {
+    for (const n of nodes) n.ax = fit(n.ax, n.bw / 2, W);
+    const done = [];
+    for (const n of [...nodes].sort((a, b) => a.ay - a.bh / 2 - b.ay + b.bh / 2)) {
+      let top = rnd() * 40;
+      for (const m of done) if (Math.abs(m.ax - n.ax) < (m.bw + n.bw) / 2 + 12) top = Math.max(top, m.ay + m.bh / 2 + 24 + rnd() * 18);
+      n.ay = top + n.bh / 2;
+      done.push(n);
+    }
   }
 
   function spread() {
@@ -131,6 +145,10 @@ function makeTree(stage, nodes, calm) {
       const ox = (a.bw + b.bw) / 2 + 8 - Math.abs(a.ax - b.ax), oy = (a.bh + b.bh) / 2 + 8 - Math.abs(a.ay - b.ay);
       if (ox > 0 && oy > 0) score += 200 + Math.min(ox, oy);
       if (Math.abs(a.ax - b.ax) < 14 || Math.abs(a.ay - b.ay) < 10) score += 2;  // lined up looks organized
+    }
+    if (W < 700) {  // on a phone, height is what makes roots long
+      score += Math.max(...nodes.map(n => n.ay + n.bh / 2)) / W * 12;
+      for (const n of ends) score += (Math.max(0, Math.abs(n.ay - n.parent.ay) - (n.bh + n.parent.bh) / 2 - 30) / W) ** 2 * 160;
     }
     for (const n of ends) {
       const p = n.parent, dx = n.ax - p.ax, dy = n.ay - p.ay;
@@ -222,7 +240,7 @@ function makeTree(stage, nodes, calm) {
     };
     n.el.addEventListener('pointerenter', () => { if (!held) trace(n); });
     n.el.addEventListener('pointerleave', () => { if (!held) trace(null); });
-    n.el.addEventListener('focus', () => trace(n));
+    n.el.addEventListener('focus', () => { if (n.el.matches(':focus-visible')) trace(n); });
     n.el.addEventListener('blur', () => trace(null));
     n.el.addEventListener('pointerdown', e => {
       if (e.button || held) return;

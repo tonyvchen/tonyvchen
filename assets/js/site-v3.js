@@ -16,8 +16,8 @@ const project = (id, wide) => {
     body: `<img src="assets/img/${p.img}-960.webp" alt="${p.alt}" style="object-position:${p.pos || '50% 50%'}">` });
 };
 const pendulum = wide => tile({ kind: 'Fun', name: 'Hand Pendulum', wide, spot: 'hand-pendulum', body: '<canvas data-pend aria-label="A double pendulum you can drag"></canvas>' });
-const playlist = wide => tile({ kind: 'Fun', name: 'Playlist', wide, look: 'winter', spot: 'playlist',
-  href: 'https://open.spotify.com/playlist/2M1GiEs6NqFZ9Oj4sjM3Sh', body: '<h2>I Miss Winter</h2>' });
+const playlist = wide => tile({ kind: 'Fun', name: 'Playlist', wide, look: 'winter',
+  href: '#playlist', body: '<h2>I Miss Winter</h2>' });
 
 if ($('project-cards')) $('project-cards').innerHTML = project('rc-car', true) + project('ftc') + project('telescope') + project('electric-vehicle', true);
 if ($('fun-cards')) $('fun-cards').innerHTML = pendulum(true) + playlist();

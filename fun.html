@@ -6,7 +6,8 @@
 <title>Fun — Tony Chen</title>
 <meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, and the playlist he has on repeat.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/site-v8.css">
+<link rel="stylesheet" href="assets/css/site-v9.css">
+<script src="assets/js/transitions.js"></script>
 <script>/* Apply a saved theme before first paint. */
 try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
 </head>
@@ -56,6 +57,13 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
       <button type="button" class="pd-btn pd-plain" id="pd-swap" aria-pressed="false"><kbd>S</kbd> Swap</button>
     </div>
   </div>
+  <section class="demo" id="playlist">
+    <h2>I Miss Winter</h2>
+    <div class="embed" data-spot="playlist">
+      <!-- fun.js sets src only when the player is close to the screen: it is several MB. -->
+      <iframe data-src="https://open.spotify.com/embed/playlist/2M1GiEs6NqFZ9Oj4sjM3Sh?utm_source=generator" title="Spotify playlist" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
+    </div>
+  </section>
 </main>
 
 <footer><p>Tony Chen</p></footer>
@@ -66,7 +74,8 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
 </div>
 
 <script src="assets/js/content.js"></script>
-<script src="assets/js/site-v2.js"></script>
+<script src="assets/js/site-v3.js"></script>
 <script src="assets/js/pendulum.js"></script>
+<script src="assets/js/fun.js"></script>
 </body>
 </html>
