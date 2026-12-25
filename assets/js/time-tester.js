@@ -37,7 +37,7 @@ function sunAt(t, lat, lng) {
 
 /* ---- 360 degree viewer ---- */
 const gl = canvas.getContext('webgl2', { antialias: false });
-const view = { b: 0, p: 0, fov: 80, vb: 0, vp: 0 };
+const view = { b: 0, p: 0, fov: 95, vb: 0, vp: 0 };
 let ready = false, camera = null, sun = null, drawn = 0, glide = null, uni;
 if (gl) {
   const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); return s; };
@@ -109,7 +109,7 @@ addEventListener('resize', redraw);
 
 const held = new Map();
 let pinch = 0;
-const zoom = k => { view.fov = Math.max(25, Math.min(100, view.fov * k)); redraw(); };
+const zoom = k => { view.fov = Math.max(25, Math.min(110, view.fov * k)); redraw(); };
 canvas.onpointerdown = e => { canvas.setPointerCapture(e.pointerId); held.set(e.pointerId, [e.clientX, e.clientY]); view.vb = view.vp = 0; glide = null; pinch = 0; };
 canvas.onpointermove = e => {
   const was = held.get(e.pointerId);
@@ -153,7 +153,7 @@ const fetchPhoto = r => {
 function show(im, r) {
   gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, im);
   camera = matrix(r.rot); ready = true; sun = null; glide = null;
-  Object.assign(view, { b: r.look || 0, p: 0, fov: 80, vb: 0, vp: 0 });
+  Object.assign(view, { b: r.look || 0, p: 0, fov: 95, vb: 0, vp: 0 });
   redraw();
 }
 
@@ -164,7 +164,10 @@ function deal() {
   let pool = photos.filter(r => !seen.has(r.id));
   if (pool.length < ROUNDS) { seen.clear(); pool = photos.slice(); }
   for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
-  return pool.slice(0, ROUNDS);
+  /* Five different cities, if there are enough left. */
+  const cities = new Set(), first = [], rest = [];
+  pool.forEach(r => { (cities.has(r.place) ? rest : first).push(r); cities.add(r.place); });
+  return [...first, ...rest].slice(0, ROUNDS);
 }
 const say = text => { $('load').textContent = text || ''; $('load').hidden = !text; };
 async function open() {
