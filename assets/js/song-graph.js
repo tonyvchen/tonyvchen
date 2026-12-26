@@ -195,7 +195,7 @@ function graph(song, title) {
   ];
   return {
     version: 11, randomSeed: '0123456789abcdef0123456789abcdef',
-    graph: { viewport: { xmin: -.04 * length, xmax: 1.04 * length, ymin: -3.4, ymax: 9.4 }, showGrid: false, showXAxis: false, showYAxis: false, squareAxes: false },
+    graph: { viewport: { xmin: -.04 * length, xmax: 1.04 * length, ymin: -4.8, ymax: 9.4 }, showGrid: false, showXAxis: false, showYAxis: false, squareAxes: false },
     expressions: { list, ticker: { handlerLatex: `c\\to${B}p=1:${B}c<T:c+\\frac{\\operatorname{dt}}{1000},0${E},c${E}`, minStepLatex: '', playing: true, open: true } },
   };
 }
