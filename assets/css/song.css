@@ -1,0 +1,14 @@
+/* Fun page: the Song to Desmos card and its popup (song.js) */
+.song{grid-column:1/-1;aspect-ratio:3.2;padding:0;text-align:left}
+.song canvas{cursor:inherit;touch-action:auto}
+.song-box{width:min(620px,calc(100vw - 32px));padding:clamp(22px,3.5vw,40px)}
+.song-box h2{font-size:clamp(1.8rem,3vw,2.6rem);margin-right:44px}
+.song-box p{margin:.7em 0 0}
+.song-box canvas{display:block;width:100%;height:auto;margin-top:18px;border-radius:8px;background:#fff}
+.song-do{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.song-do button{min-height:44px;padding:0 18px;border-radius:8px;background:light-dark(#0000000d,#ffffff1a)}
+.song-do #song-pick{background:var(--ink);color:var(--bg)}
+.song-box .song-note{margin-top:20px;color:var(--soft);font-size:.82em;line-height:1.4}
+.song-box.over{outline:2px dashed var(--soft);outline-offset:-10px}
+#song-close{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
+@media(max-width:1120px){.song{aspect-ratio:2.4}}

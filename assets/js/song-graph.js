@@ -1,0 +1,170 @@
+/* Turns recorded sound into a Desmos graph that plays it.
+   Any sound is a sum of sine waves, and Desmos can play sine waves with tone(frequency, gain).
+   listen() finds the loudest waves in the song, many times a second. graph() writes them out
+   as a Desmos calculator state. fun-song.js is the popup that uses both. */
+const songGraph = (() => {
+const RATE = 22050;          // samples per second listen() expects, one channel
+const LOW = 27.5, STEPS = 96;  // pitch p means LOW * 2^(p / STEPS) Hz: an eighth of a semitone per step
+const FLOOR = 0.6;           // decibels per loudness step; 99 is the loudest, 0 is silence
+const LIST = 10000;          // the longest list Desmos allows
+
+/* In-place FFT of real input, giving the size of each bin. */
+function makeFFT(n) {
+  const cos = new Float32Array(n / 2), sin = new Float32Array(n / 2), rev = new Uint16Array(n), win = new Float32Array(n);
+  const bits = Math.log2(n), re = new Float32Array(n), im = new Float32Array(n), mag = new Float32Array(n / 2);
+  for (let i = 0; i < n / 2; i++) { cos[i] = Math.cos(2 * Math.PI * i / n); sin[i] = Math.sin(2 * Math.PI * i / n); }
+  for (let i = 0; i < n; i++) {
+    win[i] = .5 - .5 * Math.cos(2 * Math.PI * i / n);
+    for (let b = 0; b < bits; b++) if (i >> b & 1) rev[i] |= 1 << (bits - 1 - b);
+  }
+  return (x, mid) => {
+    const from = Math.round(mid - n / 2);
+    for (let i = 0; i < n; i++) { re[rev[i]] = (x[from + i] || 0) * win[i]; im[i] = 0; }
+    for (let size = 2; size <= n; size *= 2) {
+      const half = size / 2, step = n / size;
+      for (let a = 0; a < n; a += size) for (let j = 0, k = 0; j < half; j++, k += step) {
+        const p = a + j, q = p + half, r = re[q] * cos[k] + im[q] * sin[k], s = im[q] * cos[k] - re[q] * sin[k];
+        re[q] = re[p] - r; im[q] = im[p] - s; re[p] += r; im[p] += s;
+      }
+    }
+    for (let i = 0; i < n / 2; i++) mag[i] = Math.hypot(re[i], im[i]) * 4 / n;  // a sine of size 1 reads as 1
+    return mag;
+  };
+}
+
+/* How well people hear each pitch (the standard A-weighting curve), so quiet bass doesn't crowd out a voice. */
+const ear = f => { const s = f * f; return 1.26 * 148693636 * s * s / ((s + 424.36) * Math.sqrt((s + 11599.29) * (s + 544496.41)) * (s + 148693636)); };
+
+/* Longer songs get fewer waves, so that the finished graph stays small enough for Desmos. */
+function plan(seconds) {
+  const fps = seconds <= 100 ? 30 : seconds <= 200 ? 24 : 20;
+  return { fps, tones: Math.max(12, Math.min(40, Math.floor(180000 / (fps * seconds)))) };
+}
+
+/* Low notes need a long look to tell them apart. High ones need a short look to keep drums crisp. */
+const looks = [[4096, 40, 700], [2048, 700, 2500], [1024, 2500, 9500]].map(([n, lo, hi]) => ({ n, lo, hi, fft: makeFFT(n) }));
+
+function peaks(x, mid, count) {
+  const found = [];
+  for (const { n, lo, hi, fft } of looks) {
+    const m = fft(x, mid), hz = RATE / n;
+    for (let i = Math.max(2, Math.ceil(lo / hz)); i * hz < hi; i++) {
+      if (m[i] < 2e-4 || m[i] <= m[i - 1] || m[i] < m[i + 1]) continue;
+      const a = Math.log(m[i - 1] + 1e-9), b = Math.log(m[i]), c = Math.log(m[i + 1] + 1e-9), d = .5 * (a - c) / (a - 2 * b + c);
+      const f = (i + d) * hz, g = Math.exp(b - .25 * (a - c) * d);
+      found.push({ f, g, w: g * Math.sqrt(ear(f)) });
+    }
+  }
+  found.sort((a, b) => b.w - a.w);
+  /* Skip a wave that a much louder neighbour would drown out anyway. */
+  const kept = [];
+  for (const p of found) {
+    if (kept.length === count) break;
+    if (!kept.some(q => { const r = Math.abs(Math.log2(p.f / q.f)); return r < .03 || (r < .12 && p.w < q.w * .06); })) kept.push(p);
+  }
+  return kept;
+}
+
+/* Calls heard(how far along, the waves just found) for every frame.
+   Returns { fps, tones, frames, notes, volume }: `tones` numbers per frame, each pitch * 100 + loudness. */
+async function listen(x, heard = () => {}) {
+  const seconds = x.length / RATE, { fps, tones } = plan(seconds), frames = Math.floor(seconds * fps);
+  const freq = new Float32Array(frames * tones), gain = new Float32Array(frames * tones);
+  let top = 0;
+  for (let t = 0; t < frames; t++) {
+    if (t % 40 === 0) await new Promise(r => setTimeout(r));  // let the page breathe
+    const now = peaks(x, (t + .5) / fps * RATE, tones), at = t * tones, free = new Set(Array(tones).keys());
+    /* A held note keeps its place in the list, so Desmos carries on the same wave instead of restarting it. */
+    heard((t + 1) / frames, now);
+    const later = [];
+    for (const p of now) {
+      let best = -1, near = .05;
+      if (t) for (const s of free) {
+        const far = gain[at - tones + s] ? Math.abs(Math.log2(p.f / freq[at - tones + s])) : 1;
+        if (far < near) { near = far; best = s; }
+      }
+      if (best < 0) later.push(p); else { free.delete(best); freq[at + best] = p.f; gain[at + best] = p.g; }
+    }
+    const rest = [...free].sort((a, b) => t ? gain[at - tones + a] - gain[at - tones + b] : 0);
+    for (const s of rest) {
+      const p = later.shift();
+      freq[at + s] = p ? p.f : t ? freq[at - tones + s] : 440;
+      gain[at + s] = p ? p.g : 0;
+    }
+    for (let s = 0; s < tones; s++) top = Math.max(top, gain[at + s]);
+  }
+  if (!top) throw new Error('silent');
+  const notes = new Uint32Array(frames * tones);
+  for (let i = 0; i < notes.length; i++) {
+    const p = Math.max(0, Math.round(Math.log2(freq[i] / LOW) * STEPS)), db = 20 * Math.log10(gain[i] / top);
+    notes[i] = p * 100 + (gain[i] ? Math.max(0, Math.round(99 + db / FLOOR)) : 0);
+  }
+  /* As loud as it can be without the waves adding up past full volume. */
+  let loud = 0;
+  for (let t = 0; t < frames; t++) {
+    let sum = 0;
+    for (let s = 0; s < tones; s++) sum += (gain[t * tones + s] / top) ** 2;
+    loud = Math.max(loud, sum);
+  }
+  return { fps, tones, frames, notes, volume: Math.min(1.5, 1.1 / Math.sqrt(loud)) };
+}
+
+/* The Desmos calculator state: what its own Save button would store. */
+function graph({ fps, tones, frames, notes, volume }, title) {
+  const per = Math.floor(LIST / tones) * tones, chunks = Math.ceil(notes.length / per), length = +(frames / fps).toFixed(2);
+  const L = '\\left', R = '\\right', B = L + '\\{', E = R + '\\}';
+  const fn = (name, ...a) => `\\operatorname{${name}}${L}(${a.join(',')}${R})`;
+  let id = 0;
+  const put = (latex, more) => ({ type: 'expression', id: String(++id), color: '#2d70b3', latex, hidden: true, ...more });
+  const show = (latex, more) => put(latex, { hidden: false, ...more });
+  const say = text => ({ type: 'text', id: String(++id), text });
+  const folder = (name, items) => {
+    const f = { type: 'folder', id: String(++id), title: name, collapsed: true };
+    return [f, ...items().map(e => ({ ...e, folderId: f.id }))];
+  };
+  const slide = (max, more) => ({ slider: { hardMin: true, hardMax: true, min: '0', max, ...more } });
+  /* The song is longer than one Desmos list can be, so s(q) looks in the list that holds number q. */
+  const look = Array.from({ length: chunks }, (_, k) => `${fn('floor', '\\frac{q}{m}')}=${k}:S_{${k}}${L}[${fn('mod', 'q', 'm')}+1${R}]`).join(',');
+  const button = (label, when, to) => show(`${L}(0.5T,-2.1${R})${B}p=${when}${E}`, {
+    color: '#c74440', pointSize: '44', pointOpacity: '1', label, showLabel: true, labelSize: '1.4', labelOrientation: 'below',
+    clickableInfo: { enabled: true, latex: `p\\to${to}` } });
+  const list = [
+    say(`${title}\n\n1. Click the speaker icon above to turn the sound on.\n2. Click the red button on the graph to play.\n\nDrag the blue dot to skip around.`),
+    show(fn('tone', 'F', 'pA')),
+    ...folder('How it works', () => [
+      say('Any sound is a stack of sine waves. The lists S hold the loudest waves in the song, many times a second. Each number is pitch × 100 + loudness, and tone() plays them all at once.'),
+      put('p=0'), put('c=0', slide('T')), put(`v=${volume.toFixed(3)}`, slide('2')),
+      put(`T=${length}`), put(`r=${fps}`), put(`n=${tones}`), put(`m=${per}`),
+      put(`i=${fn('min', fn('floor', 'cr'), frames - 1)}`),
+      put(`s${L}(q${R})=${B}${look}${E}`),
+      put(`N=s${L}(in+${L}[0...n-1${R}]${R})`),
+      put(`F=${LOW}\\cdot2^{\\frac{${fn('floor', '\\frac{N}{100}')}}{${STEPS}}}`),
+      put(`g${L}(x${R})=${B}x>0:10^{${FLOOR / 20}${L}(x-99${R})},0${E}`),
+      put(`A=vg${L}(${fn('mod', 'N', '100')}${R})`),
+    ]),
+    ...folder('Picture', () => [
+      put('w=30'),
+      put(`J=${L}[0...wn-1${R}]`),
+      put(`K=i-6+2${fn('floor', '\\frac{J}{n}')}`),
+      put(`D=${B}0\\le K<${frames}:s${L}(${fn('max', 0, fn('min', 'K', frames - 1))}n+${fn('mod', 'J', 'n')}${R}),0${E}`),
+      put(`H=\\frac{${fn('floor', '\\frac{D}{100}')}}{${STEPS}}`),
+      put(`O=g${L}(${fn('mod', 'D', '100')}${R})`),
+      put(`C=${fn('hsv', '300-34H', '0.75', '0.85')}`),
+      show(`${L}(T\\frac{K-cr+6}{2w},H${R})`, { colorLatex: 'C', pointSize: '5+22O^{0.5}', pointOpacity: '0.15+0.8O^{0.35}' }),
+      show(`x=\\frac{3T}{w}${B}0<y<9${E}`, { color: '#000000', lineOpacity: '0.35', lineWidth: '2' }),
+      show(`y=-0.8${B}0\\le x\\le T${E}`, { color: '#2d70b3', lineOpacity: '0.35', lineWidth: '6' }),
+      show(`${L}(c,-0.8${R})`, { color: '#2d70b3', pointSize: '20', dragMode: 'X' }),
+      button('Play', 0, 1), button('Pause', 1, 0),
+    ]),
+    ...folder('Song data', () => Array.from({ length: chunks }, (_, k) =>
+      put(`S_{${k}}=${L}[${notes.subarray(k * per, (k + 1) * per).join(',')}${R}]`))),
+  ];
+  return {
+    version: 11, randomSeed: '0123456789abcdef0123456789abcdef',
+    graph: { viewport: { xmin: -.04 * length, xmax: 1.04 * length, ymin: -3.4, ymax: 9.4 }, showGrid: false, showXAxis: false, showYAxis: false, squareAxes: false },
+    expressions: { list, ticker: { handlerLatex: `c\\to${B}p=1:${B}c<T:c+\\frac{\\operatorname{dt}}{1000},0${E},c${E}`, minStepLatex: '', playing: true, open: true } },
+  };
+}
+return { RATE, listen, graph };
+})();
+if (typeof module === 'object') module.exports = songGraph;
