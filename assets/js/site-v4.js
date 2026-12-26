@@ -15,12 +15,8 @@ const project = (id, wide) => {
   return tile({ kind: 'Projects', name: p.name, href: '#' + id, wide, look: 'photo', spot: id,
     body: `<img src="assets/img/${p.img}-960.webp" alt="${p.alt}" style="object-position:${p.pos || '50% 50%'}">` });
 };
-const pendulum = wide => tile({ kind: 'Fun', name: 'Hand Pendulum', wide, spot: 'hand-pendulum', body: '<canvas data-pend aria-label="A double pendulum you can drag"></canvas>' });
-const playlist = wide => tile({ kind: 'Fun', name: 'Playlist', wide, look: 'winter',
-  href: '#playlist', body: '<h2>I Miss Winter</h2>' });
 
 if ($('project-cards')) $('project-cards').innerHTML = project('rc-car', true) + project('ftc') + project('telescope') + project('electric-vehicle', true);
-if ($('fun-cards')) $('fun-cards').innerHTML = pendulum(true) + playlist();
 
 /* ---- home page tree: Tony, then the pages, then small cards, scattered at random. ---- */
 const card = ({ id, up, name, href, look = '', body, ...box }) => ({ id, up, ...box, html:
@@ -146,17 +142,19 @@ const setRun = on => { running = on; box.classList.toggle('off', !on); $('pause'
 if (box) { $('pause').onclick = () => { setRun(!running); wake(); }; setRun(running); }
 
 /* ---- double pendulum ---- */
+/* Both arms at full stretch still fit inside the card. */
+const arm = cv => Math.min(cv.clientHeight * .25, cv.clientWidth * .22);
 const pends = [...document.querySelectorAll('[data-pend]')].map(cv => {
   const s = { cv, a: 2.1, b: 2.6, u: 0, v: 0, trail: [], grab: 0 };
   let swung = false;
   const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height * .4]; };
   const aim = e => {
-    const [x, y] = at(e), L = cv.clientHeight * .25;
+    const [x, y] = at(e), L = arm(cv);
     if (s.grab === 1) s.a = Math.atan2(x, y); else s.b = Math.atan2(x - L * Math.sin(s.a), y - L * Math.cos(s.a));
     s.u = s.v = 0;
   };
   cv.onpointerdown = e => {
-    const [x, y] = at(e), L = cv.clientHeight * .25, x1 = L * Math.sin(s.a), y1 = L * Math.cos(s.a);
+    const [x, y] = at(e), L = arm(cv), x1 = L * Math.sin(s.a), y1 = L * Math.cos(s.a);
     const one = Math.hypot(x - x1, y - y1), two = Math.hypot(x - x1 - L * Math.sin(s.b), y - y1 - L * Math.cos(s.b));
     /* On the home page tree, only the weights swing the pendulum; the rest of the card drags the card. */
     if (cv.closest('.node')) { swung = false; if (Math.min(one, two) > 24) return; e.stopPropagation(); }
@@ -180,7 +178,7 @@ function swing(s, dt) {
   const { cv } = s, w = cv.clientWidth, h = cv.clientHeight, r = Math.min(devicePixelRatio, 2);
   if (!w) return;
   if (cv.width !== Math.round(w * r)) { cv.width = Math.round(w * r); cv.height = Math.round(h * r); s.trail = []; }
-  const c = cv.getContext('2d'), L = h * .25, x0 = w / 2, y0 = h * .4;
+  const c = cv.getContext('2d'), L = arm(cv), x0 = w / 2, y0 = h * .4;
   const x1 = x0 + L * Math.sin(s.a), y1 = y0 + L * Math.cos(s.a), x2 = x1 + L * Math.sin(s.b), y2 = y1 + L * Math.cos(s.b);
   s.trail.push([x2, y2]); if (s.trail.length > 110) s.trail.shift();
   c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
