@@ -7,7 +7,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v5.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v6.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -23,9 +23,10 @@ h1,h2,h3{font-family:var(--title);font-weight:400;letter-spacing:.01em;word-spac
 /* floating nav */
 header{position:fixed;z-index:5;top:12px;right:var(--g)}
 nav{position:relative;display:flex;align-items:center;padding:4px;border-radius:8px;background:var(--bar);backdrop-filter:blur(16px) saturate(1.5);-webkit-backdrop-filter:blur(16px) saturate(1.5);box-shadow:0 0 0 1px var(--line),0 2px 5px #0000001f}
-nav a,#theme{position:relative;display:grid;place-items:center;height:32px;padding:0 9px;font:400 17px var(--title);letter-spacing:.03em;text-decoration:none;color:var(--soft);transition:color .2s}
-nav a:hover,nav a[aria-current],#theme:hover{color:var(--ink)}
+nav a,nav button{position:relative;display:grid;place-items:center;height:32px;padding:0 9px;font:400 17px var(--title);letter-spacing:.03em;text-decoration:none;color:var(--soft);transition:color .2s}
+nav a:hover,nav a[aria-current],nav button:hover{color:var(--ink)}
 .pill{position:absolute;left:0;top:4px;height:32px;width:0;border-radius:4px;background:light-dark(#0000000d,#ffffff1a);transition:transform .35s cubic-bezier(.3,1,.4,1),width .35s cubic-bezier(.3,1,.4,1)}
+.slash{display:none}.calm .slash{display:inline}
 
 /* home */
 .hero{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:var(--gap);padding:60px var(--g) 0}
@@ -141,17 +142,20 @@ main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05
 @keyframes pt-in{from{opacity:0;transform:translateY(22px)}}
 .pt-vt main{animation:none}
 .pt-leaving main{animation:pt-out .2s ease-in both}
-@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}main,.pt-leaving main{animation:none}}
+@media(prefers-reduced-motion:reduce){@view-transition{navigation:none}}
+.calm main{animation:none}
 
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{aspect-ratio:2}
   .hero{grid-template-columns:minmax(0,1fr)}.intro{padding:24px 6px 32px;font-size:clamp(1.35rem,3.5vw,1.95rem)}.collage{height:115vw;max-height:900px}
   .resume section{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:640px){
-  header{left:var(--g);right:var(--g)}nav{justify-content:space-between}nav a,#theme,.pill{height:40px}nav a,#theme{font-size:min(17px,4.15vw);padding:0 min(9px,1.9vw)}
+  header{left:var(--g);right:var(--g)}nav{justify-content:space-between}nav a,nav button,.pill{height:40px}nav a,nav button{font-size:min(17px,4.15vw);padding:0 min(9px,1.9vw)}
   .cards,#d-body{grid-template-columns:minmax(0,1fr)}.tile,.wide{grid-column:auto;aspect-ratio:4/3}#d-body img{aspect-ratio:4/3}
   .reach li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.reach span{grid-column:1/-1}
   .job{grid-template-columns:minmax(0,1fr)}.node .cap{font-size:14px}.node h2{font-size:17px}.node.winter h2{font-size:23px}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+/* motion switched off in the nav (motion.js) */
+.calm *{transition:none!important}
+.calm .tile:hover :is(img,video,iframe,canvas,.go),.calm .node.held img{transform:none}
 
 /* ---------------- hand pendulum demo ---------------- */
 

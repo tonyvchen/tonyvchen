@@ -474,6 +474,7 @@
       }
     }
     this.marks = marks;
+    if (!dt) return;  // holding still
     // Slow camera (e.g. a phone or CPU-only tracking): split a long frame into
     // <= 50 ms chunks so the pendulum still runs in real time, sweeping the
     // fingers and the grab target across the chunks.
@@ -684,7 +685,8 @@
     // Step the physics once per new camera frame (so finger motion is swept
     // between real samples, as in the app), or every display frame without a camera.
     if (fresh || !camOn) {
-      demo.update(camOn ? hands : [], (now - lastT) / 1000, w, h);
+      // With motion off, it holds still until the visitor starts the camera.
+      demo.update(camOn ? hands : [], camOn || !motion.calm ? (now - lastT) / 1000 : 0, w, h);
       lastT = now;
     }
 

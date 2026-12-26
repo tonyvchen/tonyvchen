@@ -1,7 +1,6 @@
 /* Every page loads this file; each part runs only where its elements are. */
 {
 const $ = id => document.getElementById(id);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const list = pts => pts.length > 1 ? `<ul>${pts.map(p => `<li>${p}</li>`).join('')}</ul>` : `<p>${pts[0]}</p>`;
 
 /* ---- tiles: squares, plus wide ones that span two columns ---- */
@@ -40,7 +39,7 @@ const tree = $('tree') && makeTree($('tree'), [
   card({ id: 'playlist', up: 'fun', name: 'Playlist', href: '/fun#playlist', look: 'winter', w: 230, h: 160, body: '<h2>I Miss Winter</h2>' }),
   card({ id: 'quote', up: 'fun', name: 'Quote', w: 255, h: 155, body: `<h2>${quotes[Math.floor(Math.random() * quotes.length)]}</h2>` }),
   card({ id: 'hi', up: 'contact', name: 'Say hi', href: '/contact', w: 165, h: 108, body: '<h2>Email me</h2>' }),
-], calm);
+]);
 if (tree) $('shuffle').onclick = () => { tree.shuffle(); pends.forEach(s => swing(s, 0)); };
 
 if ($('resume')) $('resume').innerHTML = resume.map(([h, jobs]) => `<section><h2>${h}</h2><div>${jobs.map(([t, d, pts]) =>
@@ -92,12 +91,27 @@ $('theme').onclick = () => {
   pends.forEach(s => swing(s, 0));
 };
 
+/* ---- motion on and off (motion.js keeps the choice) ---- */
+const showMotion = () => $('motion').setAttribute('aria-label', $('motion').title = motion.calm ? 'Turn motion on' : 'Turn motion off');
+$('motion').onclick = motion.toggle;
+motion.watch(() => {
+  root.classList.add('pt-vt');  // or the page would rise in again when motion comes back
+  showMotion();
+  if (box) setRun(!motion.calm);
+  if (tree) tree.settle();
+  const clip = document.querySelector('.game video');
+  if (clip) { if (motion.calm) clip.pause(); else clip.play().catch(() => {}); }
+  wake();
+});
+showMotion();
+
 /* ---- cookie notice: shown until answered. Declining stores only the answer. ---- */
 $('cookies').hidden = consent !== null;
 const answer = v => {
   store('cookie-consent', v);
   if (v === 'accepted' && root.dataset.theme) store('theme', root.dataset.theme);
-  if (v === 'declined') store('theme', null);
+  if (v === 'accepted' && motion.choice) store('motion', motion.choice);
+  if (v === 'declined') { store('theme', null); store('motion', null); }
   $('cookies').hidden = true;
 };
 $('accept').onclick = () => answer('accepted');
@@ -107,7 +121,7 @@ if ($('copy')) $('copy').onclick = e => navigator.clipboard.writeText('tonychen1
 
 /* ---- photo collage: columns loop forever, repeating photos to fill any height ---- */
 const box = $('collage'), cols = [];
-let running = !calm, lastY = 0;
+let running = !!box && !motion.calm, lastY = 0;
 function buildCollage() {
   if (!box) return;
   const want = box.clientWidth > 1000 ? 3 : 2;
@@ -192,17 +206,20 @@ function swing(s, dt) {
 }
 
 /* ---- one clock for everything that moves ---- */
-let last = 0, awake = !calm;
-function wake() { if (!awake) { awake = true; last = 0; requestAnimationFrame(tick); } }
+/* While motion is off, it runs only for what the visitor starts: playing the photos, or holding a pendulum. */
+let last = 0, awake = false;
+const busy = () => !motion.calm || running || pends.some(s => s.grab);
+function wake() { if (!awake && busy()) { awake = true; last = 0; lastY = scrollY; requestAnimationFrame(tick); } }
 const inView = el => { const r = el.getBoundingClientRect(); return r.height && r.bottom > 0 && r.top < innerHeight; };
 function tick(t) {
   const dt = last ? Math.min((t - last) / 1000, .04) : 0;
   last = t;
   /* Scrolling the page pushes the photos along too. */
   const dy = Math.abs(scrollY - lastY); lastY = scrollY;
-  if (cols.length && inView(box)) place((running ? dt * 34 : 0) + (calm ? 0 : dy * .35));
-  if (tree && inView($('tree'))) tree.step(dt);
-  for (const s of pends) if (inView(s.cv)) swing(s, dt);
+  if (cols.length && inView(box)) place((running ? dt * 34 : 0) + (motion.calm ? 0 : dy * .35));
+  if (tree && !motion.calm && inView($('tree'))) tree.step(dt);
+  for (const s of pends) if ((s.grab || !motion.calm) && inView(s.cv)) swing(s, dt);
+  awake = busy();
   if (awake) requestAnimationFrame(tick);
 }
 let resized = 0;
@@ -213,5 +230,5 @@ buildCollage();
 if (tree) tree.layout();
 pends.forEach(s => swing(s, 0));
 point(true);
-if (awake) requestAnimationFrame(tick);
+wake();
 }
