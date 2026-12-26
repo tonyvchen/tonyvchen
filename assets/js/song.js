@@ -1,7 +1,7 @@
 /* Fun page: the Song to Desmos popup. A song comes in as a file or through the microphone,
    song-graph.js turns it into a Desmos graph, HELPER saves the graph and the page moves to it. */
 {
-const HELPER = 'https://rfxuftafvhkxaaehpkfc.supabase.co/functions/v1/song-to-desmos';
+const HELPER = 'https://song.tonychen.cc';  // tools/song-to-desmos.js
 const LONGEST = 600;  // seconds
 const $ = id => document.getElementById(id);
 const box = $('song'), status = $('song-status'), view = $('song-view'), pick = $('song-pick'), mic = $('song-mic');
@@ -55,7 +55,9 @@ async function convert(blob, title) {
       column = x;
       for (const { f, g } of waves) { const o = Math.log2(f / 27.5); dot(c, x * 12, h * (1 - (o + .3) / 9), 2 + 16 * Math.sqrt(g), o, Math.min(.9, .2 + g * 3)); }
     });
-    ready = { state: JSON.stringify(songGraph.graph(song, title)), thumbnail: view.toDataURL('image/png') };
+    const hash = [...crypto.getRandomValues(new Uint8Array(10))].map(n => (n % 36).toString(36)).join('');
+    ready = JSON.stringify({ hash, type: 'quick-link', product: 'graphing', lang: 'en',
+      state: JSON.stringify(songGraph.graph(song, title)), thumbnailData: view.toDataURL('image/png') });
   } catch (e) {
     if (!gone()) fail(e.message === 'silent' ? 'That recording is silent.' : 'Something went wrong with that song. Try another one.');
     return;
@@ -67,7 +69,7 @@ async function save() {
   const mine = job, graph = ready;
   $('song-do').hidden = true; say('Saving the graph to Desmos…');
   try {
-    const r = await fetch(HELPER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(graph) });
+    const r = await fetch(HELPER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: graph });
     const { url } = await r.json();
     if (mine !== job) return;
     if (!/^https:\/\/www\.desmos\.com\/calculator\/\w+$/.test(url)) throw new Error('no link');
