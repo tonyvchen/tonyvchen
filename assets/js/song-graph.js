@@ -7,23 +7,23 @@ const MOST = 7;  // the most instruments with a pitch
 
 /* What each family of instruments sounds like. dull: how fast its overtones get quieter.
    fade: seconds until it dies away. level: how loud it is next to the others. */
-const PIANO = { dull: 1.5, fade: 1, level: 1 }, PLUCK = { dull: 1.2, fade: .8, level: 1 }, BELL = { dull: 2.6, fade: .8, level: 1 };
+const PIANO = { dull: 2, fade: 1.2, level: 1 }, PLUCK = { dull: 1.8, fade: 1, level: 1 }, BELL = { dull: 3, fade: 1, level: 1 };
 const families = [
-  PIANO, BELL, { dull: 1, fade: 4, level: .6 }, PLUCK, { dull: 1, fade: 1.5, level: 1.2 }, { dull: 1.2, fade: 4, level: .7 },
-  { dull: 1.4, fade: 4, level: .6 }, { dull: 1, fade: 3, level: .65 }, { dull: 1.3, fade: 3, level: .75 }, { dull: 2.2, fade: 3, level: 1 },
-  { dull: 1.1, fade: 3, level: .6 }, { dull: 1.5, fade: 4, level: .5 }, { dull: 1.5, fade: 3, level: .3 }, PLUCK, BELL, null,  // the last family is sound effects
+  PIANO, BELL, { dull: 1.7, fade: 8, level: .55 }, PLUCK, { dull: 1.4, fade: 2, level: .8 }, { dull: 1.9, fade: 8, level: .6 },
+  { dull: 2.2, fade: 8, level: .6 }, { dull: 1.6, fade: 5, level: .55 }, { dull: 1.9, fade: 5, level: .65 }, { dull: 2.6, fade: 6, level: .9 },
+  { dull: 1.7, fade: 5, level: .55 }, { dull: 2.2, fade: 8, level: .5 }, { dull: 2.2, fade: 5, level: .35 }, PLUCK, BELL, null,  // the last family is sound effects
 ];
-const special = { 29: { dull: .9, fade: 3, level: .5 }, 30: { dull: .9, fade: 3, level: .5 }, 45: PLUCK, 46: PLUCK, 47: BELL };
+const special = { 29: { dull: 1.5, fade: 5, level: .45 }, 30: { dull: 1.5, fade: 5, level: .45 }, 45: PLUCK, 46: PLUCK, 47: BELL };
 const NAMES = ['Piano', 'Bells', 'Organ', 'Guitar', 'Bass', 'Strings', 'Choir', 'Brass', 'Reed', 'Flute', 'Lead', 'Pad', 'Synth', 'Plucked', 'Percussion'];
 
-/* Drums: which MIDI keys they are, and what a hit sounds like. a is how loud the hit is now, from 1 down to 0, so
-   that the pitch of a kick falls as it fades, and R is random numbers, which is how to make noise. */
+/* Drums: which MIDI keys they are, and what a hit sounds like. a is the time since the hit in units of 0.05 seconds,
+   so that the pitch of a kick can fall, and R is sixteen random numbers that spread a sound over many pitches. */
 const drums = [
-  { name: 'Kick', keys: [35, 36], fade: .12, level: 2.4, sound: '50+150a^3' },
-  { name: 'Snare', keys: [37, 38, 39, 40], fade: .09, level: .5, sound: '180+8000R^3' },
-  { name: 'Hihat', keys: [42, 44, 54, 69, 70, 82], fade: .04, level: .3, sound: '5000+8000R' },
-  { name: 'Cymbal', keys: [46, 49, 51, 52, 53, 55, 57, 59], fade: .3, level: .15, sound: '3000+9000R' },
-  { name: 'Toms', keys: [41, 43, 45, 47, 48, 50], fade: .15, level: 1.3, sound: '80+80a^2' },
+  { name: 'Kick', keys: [35, 36], fade: .16, level: 1.4, sound: '50+70e^{-a}' },
+  { name: 'Snare', keys: [37, 38, 39, 40], fade: .12, level: .13, sound: '190+4000R^2' },
+  { name: 'Hihat', keys: [42, 44, 54, 69, 70, 82], fade: .07, level: .05, sound: '6000+4000R' },
+  { name: 'Cymbal', keys: [46, 49, 51, 52, 53, 55, 57, 59], fade: .35, level: .035, sound: '4000+5000R' },
+  { name: 'Toms', keys: [41, 43, 45, 47, 48, 50], fade: .2, level: 1, sound: '90+50e^{-a}' },
 ];
 
 const by = f => (a, b) => f(a) - f(b);
@@ -154,7 +154,7 @@ function follow({ digits }) {
   const pitch = n => digits[wrap(n - back(n))] % 32;
   return {
     pitch: u => { const n = Math.floor(u); return pitch(n) + (pitch(n + 1) - pitch(n)) * smooth(u - n); },
-    loud: (u, r) => { const n = Math.floor(u), k = back(n), t = u - n + k; return digits[wrap(n - k)] < 32 ? Math.exp(-r * t) - Math.exp(-99 * r * t) : 0; },
+    loud: (u, r) => { const n = Math.floor(u), k = back(n), t = u - n + k; return digits[wrap(n - k)] < 32 ? Math.exp(-r * t) * (1 - Math.exp(-20 * t)) * (digits[wrap(n + 1)] ? 1 - (u - n) ** 16 : 1) : 0; },
   };
 }
 
@@ -188,10 +188,11 @@ function graph({ notes, tempos, bars }, title) {
     l.steps = loud.map(v => v / peak);
     Object.assign(l, pack(l.drum ? { ...steps, key: steps.key.map(() => 1) } : steps, beats, l.drum));
   });
-  /* Every song about as loud as the next, as measured in recordings of Desmos (-16 LUFS). Desmos evens out the peaks. */
+  /* Every song about as loud as the next, and quiet enough
+     that Desmos never has to squash the loudest moments, which would distort them. */
   let most2 = .1;
   for (let t = 0; t < beats; t += .25) most2 = Math.max(most2, sum(lines.map(l => l.drum ? 0 : (l.peak * l.steps[Math.floor(t * l.grid)]) ** 2)));
-  const full = 1.1 / Math.sqrt(most2);
+  const full = .95 / Math.sqrt(most2);
 
   const keys = lines.flatMap(l => l.drum ? [] : l.notes.map(n => n.key)), low = Math.min(...keys, 60), top = Math.max(...keys, 72) + 5;
   const kit = lines.filter(l => l.drum), gap = 5, bottom = low - 4 - gap * kit.length;
@@ -212,9 +213,9 @@ function graph({ notes, tempos, bars }, title) {
     clickableInfo: { enabled: true, latex: `p\\to ${to}` } });
   const m = l => l.digits.length;
   const sound = l => {
-    const gain = `${short(l.peak * full, 3)}pv`, loud = `V(N_{${l.name}},${l.grid}c,${m(l)},\\frac{60}{${short(l.voice.fade * l.grid)}B})`;
-    if (l.drum) return `\\operatorname{tone}(${l.drum.sound},${gain}a)\\operatorname{with}a=${loud}`;
-    return `\\operatorname{tone}(440\\cdot2^{\\frac{P(N_{${l.name}},\\operatorname{floor}(${l.grid}c),${m(l)})+${l.base}-69}{12}}h,${gain}${loud}h^{-${short(l.voice.dull)}})`;
+    const speed = `\\frac{60}{${l.grid}B}`, now = `N_{${l.name}},${l.grid}c,${m(l)}`, loud = `${short(l.peak * full, 3)}pvV(${now},\\frac{60}{${short(l.voice.fade * l.grid)}B})`;
+    if (l.drum) return `\\operatorname{tone}(${l.drum.sound.replace('-a', `-20T(${now})${speed}`)},${loud})`;
+    return `\\operatorname{tone}(440\\cdot2^{\\frac{P(N_{${l.name}},\\operatorname{floor}(${l.grid}c),${m(l)})+${l.base}-69}{12}}h,${loud}h^{-${short(l.voice.dull)}})`;
   };
   const list = [
     say(`${title}\n\n1. Click the speaker icon above to turn the sound on.\n2. Click the red button on the graph to play.`),
@@ -235,13 +236,14 @@ function graph({ notes, tempos, bars }, title) {
       say('F is the pitch: one smooth curve that slides into each new note.'),
       put('P(N,n,m)=\\operatorname{mod}(G(N,n,m),32)'),
       put('F(N,u,m)=P(N,\\operatorname{floor}(u),m)+(P(N,\\operatorname{floor}(u)+1,m)-P(N,\\operatorname{floor}(u),m))e^{-e^{-16(\\operatorname{mod}(u,1)-0.6)}}'),
-      say('V is how loud the note is, t steps after it began: a quick rise, then a fade.'),
-      put('U(t,r)=e^{-rt}-e^{-99rt}'),
-      put('V(N,u,m,r)=0^{\\operatorname{floor}(\\frac{G(N,\\operatorname{floor}(u),m)}{32})}U(\\operatorname{mod}(u,1)+L(N,\\operatorname{floor}(u),m),r)'),
+      say('T is how many steps ago the note began. V is how loud it is: a quick rise, a slow fade, and a soft stop just before the next note.'),
+      put('T(N,u,m)=\\operatorname{mod}(u,1)+L(N,\\operatorname{floor}(u),m)'),
+      put('S(N,u,m)=1-(1-0^{D(N,\\operatorname{mod}(\\operatorname{floor}(u)+1,m))})\\operatorname{mod}(u,1)^{16}'),
+      put('V(N,u,m,r)=0^{\\operatorname{floor}(\\frac{G(N,\\operatorname{floor}(u),m)}{32})}S(N,u,m)e^{-rT(N,u,m)}(1-e^{-20T(N,u,m)})'),
     ]),
     ...folder('The player', true, () => [
-      say('c is the time now, in beats. h adds quieter notes at 2, 3, 4… times the frequency, which is what makes it sound like an instrument. R is random numbers, which make the noise in the drums.'),
-      put('p=0'), put('c=0', slider(String(beats))), put('v=1', slider('1')), put(`B=${bpm}`, slider('300')), put('h=[1...8]'), put('R=\\operatorname{random}(8,c)'),
+      say('c is the time now, in beats. h adds quieter notes at 2, 3, 4… times the frequency, which is what makes it sound like an instrument. R is random numbers, which spread a drum over many pitches at once.'),
+      put('p=0'), put('c=0', slider(String(beats))), put('v=1', slider('1')), put(`B=${bpm}`, slider('300')), put('h=[1...6]'), put('R=\\operatorname{random}(16,1)'),
       ...lines.map(l => show(sound(l))),
       show(`x=c${cases([`y>${short(bottom - 2)}`])}`, { color: '#000000', lineOpacity: '0.4', lineWidth: '2' }),
       button('Play', 0, 1), button('Pause', 1, 0),
