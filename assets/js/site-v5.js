@@ -147,7 +147,10 @@ const arm = cv => Math.min(cv.clientHeight * .25, cv.clientWidth * .22);
 const pends = [...document.querySelectorAll('[data-pend]')].map(cv => {
   const s = { cv, a: 2.1, b: 2.6, u: 0, v: 0, trail: [], grab: 0 };
   let swung = false;
-  const at = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left - r.width / 2, e.clientY - r.top - r.height * .4]; };
+  const at = e => {  // in the canvas's own pixels, whatever the hover zoom
+    const r = cv.getBoundingClientRect(), k = cv.clientWidth / r.width;
+    return [(e.clientX - r.left) * k - cv.clientWidth / 2, (e.clientY - r.top) * k - cv.clientHeight * .4];
+  };
   const aim = e => {
     const [x, y] = at(e), L = arm(cv);
     if (s.grab === 1) s.a = Math.atan2(x, y); else s.b = Math.atan2(x - L * Math.sin(s.a), y - L * Math.cos(s.a));

@@ -7,7 +7,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v4.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v5.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -48,8 +48,10 @@ nav a:hover,nav a[aria-current],#theme:hover{color:var(--ink)}
 .tile .cap{position:absolute;z-index:1;top:clamp(14px,1.4vw,24px);left:clamp(16px,1.6vw,28px);right:52px;pointer-events:none}
 .go{position:absolute;z-index:1;top:clamp(16px,1.5vw,26px);right:clamp(14px,1.5vw,26px);color:var(--faint);transition:transform .25s}
 .tile:hover .go{transform:translate(2px,-2px)}
-.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-a.tile:hover img{transform:scale(1.03)}
+.tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+/* Hovering a card zooms what's inside it: photos, and on the fun page the clip, player and pendulums. */
+.tile img,.fun :is(video,iframe,canvas){transition:transform .7s cubic-bezier(.2,.8,.2,1)}
+a.tile:hover img,.fun .tile:hover :is(video,iframe,canvas){transform:scale(1.03)}
 .photo::after{content:"";position:absolute;inset:0 0 55%;background:linear-gradient(#0009,#0000);pointer-events:none}
 .photo .cap,.photo .go,.winter .cap,.winter .go{color:#fff}
 .tile h2{position:absolute;left:clamp(18px,1.9vw,34px);right:clamp(18px,1.9vw,34px);bottom:clamp(18px,1.8vw,32px);font-size:clamp(1.8rem,2.75vw,3.8rem)}
