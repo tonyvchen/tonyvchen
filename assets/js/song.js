@@ -1,6 +1,6 @@
 /* Fun page: the Song to Desmos popup. A song is looked up by name in BitMidi's library, or comes in as a MIDI
-   file. song-midi.js reads its notes and song-graph.js writes each instrument as a sum of sine waves. HELPER
-   saves the graph and the page moves to it. */
+   file. song-midi.js reads its notes, and song-graph.js picks the most repeated 8 to 16 beats and writes each
+   instrument in them as one function. HELPER saves the graph and the page moves to it. */
 {
 const HELPER = 'https://song.tonychen.cc';  // tools/song-helper
 const LIBRARY = 'https://bitmidi.com';
@@ -9,12 +9,16 @@ const box = $('song'), status = $('song-status'), view = $('song-view'), pick = 
 const say = text => { status.textContent = text; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* Draws one curve from x = from to x = to. place() turns a point of it into a place on the canvas. */
-function trace(c, curve, from, to, place, width) {
+/* The path of one curve from beat `from` to beat `to`. place() turns a point of it into a place on the canvas. */
+function trace(curve, from, to, place) {
+  const path = new Path2D();
+  for (let i = Math.ceil(from * 24); i < to * 24; i++) path.lineTo(...place(i / 24, curve.at(i / 24)));
+  path.lineTo(...place(to, curve.at(to)));
+  return path;
+}
+function ink(c, curve, path, width) {
   c.strokeStyle = curve.color; c.lineWidth = curve.drum ? width * .6 : width; c.lineJoin = c.lineCap = 'round';
-  c.beginPath();
-  for (let i = 0, many = Math.max(2, Math.ceil((to - from) * 24)); i <= many; i++) { const x = from + (to - from) * i / many; c.lineTo(...place(x, curve.at(x))); }
-  c.stroke();
+  c.stroke(path);
 }
 
 let job = 0, ready = null;  // job: which conversion is current. ready: a finished graph not yet saved.
@@ -26,10 +30,10 @@ function show(mode) {
 }
 function reset() {
   job++; ready = null;
-  $('song-name').value = ''; list.hidden = view.hidden = true;
+  $('song-name').value = ''; list.replaceChildren(); list.hidden = view.hidden = true;
   say(''); show('start');
 }
-function fail(text) { view.hidden = true; say(text); show('start'); }
+function fail(text) { view.hidden = true; say(text); show('start'); list.hidden = !list.firstChild; }
 
 /* ---- finding a song by name ---- */
 const plain = text => ' ' + text.normalize('NFKD').replace(/[\u0300-\u036f'’`]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
@@ -39,7 +43,7 @@ const tidy = name => name.replace(/\.midi?$/i, '').replace(/\s+[KL]$/, '').repla
   .replace(/^([^a-z]{2,}?)\.(?=[^\s.])/, '$1 - ').replace(/\s+/g, ' ').trim();
 async function find(words) {
   const mine = ++job, wanted = plain(words).trim().split(' '), keys = wanted.filter(w => !SMALL.has(w)), need = keys.length ? keys : wanted;
-  list.hidden = true;
+  list.replaceChildren(); list.hidden = true;
   if (!wanted[0]) { say('Type the name of a song first.'); return; }
   say('Searching…');
   try {
@@ -94,11 +98,12 @@ async function fetchSong(song) {
 function picture({ curves, beats, top, bottom }, done) {
   const c = view.getContext('2d'), { width: w, height: h } = view, place = (x, y) => [x / beats * w, h * (.95 - .9 * (y - bottom) / (top - bottom))];
   c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.globalAlpha = .9;
-  for (const curve of curves) trace(c, curve, 0, beats * done, place, 7);
+  for (const curve of curves) ink(c, curve, trace(curve, 0, beats * done, place), 7);
 }
 function convert(data, title) {
   const mine = ++job;
-  ready = null; show('work'); say(`Turning ${title} into functions…`);
+  ready = null; show('work'); say(`Turning ${title} into a graph…`);
+  status.focus();  // the button that was pressed is gone
   /* Let the popup show that before the work starts. */
   setTimeout(() => {
     if (mine !== job) return;
@@ -125,14 +130,14 @@ function convert(data, title) {
 
 async function save() {
   const mine = job, graph = ready;
-  show('work'); say('Saving the graph to Desmos…');
+  show('work'); say('Saving the graph to Desmos…'); status.focus();
   try {
-    const r = await fetch(HELPER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: graph });
+    const r = await fetch(HELPER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: graph, signal: AbortSignal.timeout(30000) });
     const { url } = await r.json();
     if (mine !== job) return;
     if (!/^https:\/\/www\.desmos\.com\/calculator\/\w+$/.test(url)) throw new Error('no link');
-    say('Opening Desmos. Click the speaker icon there to turn the sound on, then press Play.');
-    setTimeout(() => { if (mine === job) location.href = url; }, calm ? 0 : 1800);
+    say('Opening Desmos. Press the speaker icon there to turn the sound on, then press Play.');
+    setTimeout(() => { if (mine === job) location.href = url; }, 2200);
   } catch (e) {
     if (mine === job) { show('retry'); say('Desmos didn’t save the graph. Check your connection and try again.'); }
   }
@@ -143,7 +148,11 @@ async function take(file) {
 }
 $('song-card').onclick = () => { reset(); box.showModal(); $('song-name').focus(); };
 $('song-close').onclick = () => box.close();
-box.onclick = e => { if (e.target === box && (e.offsetX < 0 || e.offsetY < 0 || e.offsetX > box.clientWidth || e.offsetY > box.clientHeight)) box.close(); };
+/* Close on a press outside the popup, but not when someone drags out of it while selecting text. */
+const outside = e => { const r = box.getBoundingClientRect(); return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom); };
+let pressed = false;
+box.onpointerdown = e => { pressed = outside(e); };
+box.onclick = e => { if (pressed && outside(e)) box.close(); };
 box.addEventListener('close', reset);
 form.onsubmit = e => { e.preventDefault(); find($('song-name').value.trim()); };
 pick.onclick = () => { if (ready) save(); else $('song-file').click(); };
@@ -155,22 +164,37 @@ box.ondrop = e => { e.preventDefault(); box.classList.remove('over'); take(e.dat
 addEventListener('pageshow', e => { if (e.persisted && box.open) box.close(); });
 
 /* ---- the card: a made-up tune drifting past the line, the way the finished graph looks ---- */
-const art = $('song-art'), PACE = 1.6, w = Math.PI / 8;  // PACE: beats a second. The tune repeats every 16 beats.
-const waves = (color, y, list, drum) => ({ color, drum, at: x => y + list.reduce((sum, [size, k, turn]) => sum + size * Math.sin(k * w * x + turn), 0) });
+const art = $('song-art'), PACE = 1.6, LOOP = 16;  // PACE: beats a second. LOOP: beats until the tune repeats.
+/* A line that stays flat on each note and slides into the next. Each note is its height and how many beats it lasts. */
+const tune = (color, notes) => {
+  const keys = notes.flatMap(([key, beats]) => Array(beats * 2).fill(key));
+  return { color, at: x => {
+    const n = Math.floor(x * 2), key = keys[n % keys.length], next = keys[(n + 1) % keys.length];
+    return key + (next - key) * Math.exp(-Math.exp(-16 * (x * 2 - n - .6)));
+  } };
+};
+/* A drum's line, with a quick bump that fades after each hit: one every `each` beats, starting at beat `first`. */
+const hits = (color, y, each, first) => ({ color, drum: true, at: x => { const t = (x + each - first) % each; return y + 4 * (Math.exp(-3 * t) - Math.exp(-50 * t)); } });
 const cardCurves = [
-  waves('#c74440', 78, [[3.2, 1, .4], [2.4, 3, 1.1], [1.6, 5, 2.6], [1.1, 8, .2], [.7, 11, 1.7]]), waves('#388c46', 66, [[2.6, 2, 2.2], [1.4, 3, .5], [1, 6, 1.3]]),
-  waves('#fa7e19', 60, [[2, 1, 3.6], [1.1, 4, .9]]), waves('#2d70b3', 47, [[3, 4, 0], [2.1, 8, 1.2], [1.2, 12, 2.9]]),
-  waves('#6042a6', 36, [[.8, 8, 1.6], [.4, 16, 1.6]], true), waves('#1a9c9c', 32, [[.9, 4, 1.6], [.6, 12, 1.6]], true),
+  tune('#fa7e19', [[76, 1.5], [79, 1], [78, .5], [76, 1], [74, 2], [71, 1], [74, 1], [76, 1.5], [82, 1], [79, .5], [78, 1], [79, 2], [74, 1], [71, 1]]),
+  tune('#388c46', [[67, 3], [66, 1], [69, 4], [67, 2], [64, 3], [66, 3]]), tune('#2d70b3', [[60, 2.5], [62, 1.5], [57, 3], [59, 1]]),
+  tune('#c74440', [[45, 1], [52, .5], [45, 1.5], [49, .5], [50, .5], [43, 1], [50, .5], [43, .5], [47, 1], [45, 1]]),
+  hits('#1a9c9c', 36, .5, 0), hits('#b5338a', 30, 2, 1),
 ];
+let paths;
 function paint(time) {
-  const r = Math.min(devicePixelRatio, 2), w = art.clientWidth, h = art.clientHeight;
+  const r = Math.min(devicePixelRatio, 2), w = art.clientWidth, h = art.clientHeight, beat = Math.max(34, w / 15), line = w * .24;
   if (!w) return;
-  if (art.width !== Math.round(w * r) || art.height !== Math.round(h * r)) { art.width = Math.round(w * r); art.height = Math.round(h * r); }
-  const c = art.getContext('2d'), beat = Math.max(34, w / 15), line = w * .24, now = time * PACE, wide = Math.max(2.5, h / 80);
-  const at = (b, y) => [line + (b - now) * beat, h * (.95 - .74 * (y - 30) / 55)];
+  /* The lines are worked out once for each size of the card. After that they only move. */
+  if (!paths || art.width !== Math.round(w * r) || art.height !== Math.round(h * r)) {
+    art.width = Math.round(w * r); art.height = Math.round(h * r);
+    paths = cardCurves.map(curve => trace(curve, 0, LOOP * 2, (x, y) => [x * beat, h * (.95 - .74 * (y - 30) / 55)]));
+  }
+  const c = art.getContext('2d'), now = 4 + time * PACE % LOOP;
   c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
-  for (const curve of cardCurves) trace(c, curve, now - line / beat - .1, now + (w - line) / beat + .1, at, wide);
-  c.globalAlpha = .4; c.fillStyle = getComputedStyle(art).color; c.fillRect(line - 1, h * .16, 2, h * .8); c.globalAlpha = 1;
+  c.translate(line - now * beat, 0);
+  cardCurves.forEach((curve, i) => ink(c, curve, paths[i], Math.max(2.5, h / 110)));
+  c.setTransform(r, 0, 0, r, 0, 0); c.fillStyle = '#888'; c.fillRect(line - 1, h * .16, 2, h * .81);
 }
 let seen = false, last = 0, time = 0;
 function run(t) {

@@ -1,22 +1,24 @@
 /* Fun page: the Song to Desmos card and its popup (song.js) */
 .song{grid-column:1/-1;aspect-ratio:3.2;padding:0;text-align:left}
 .song canvas{cursor:inherit;touch-action:auto}
-.song-box{width:min(620px,calc(100vw - 32px));padding:clamp(22px,3.5vw,40px)}
+.song-box{width:min(620px,calc(100vw - 32px));padding:clamp(22px,3.5vw,40px);font-size:17px}
 .song-box h2{font-size:clamp(1.8rem,3vw,2.6rem);margin-right:44px}
-.song-box p{margin:.7em 0 0}
+.song-box p{margin:.7em 0 0;overflow-wrap:anywhere;text-wrap:pretty}
 .song-box canvas{display:block;width:100%;height:auto;margin-top:18px;border-radius:8px;background:#fff}
 #song-search{display:flex;gap:8px;margin-top:18px}
 #song-search input{flex:1;min-height:48px;padding:0 14px;border:0;border-radius:8px;background:light-dark(#0000000d,#ffffff1a);color:inherit;font:inherit;-webkit-appearance:none;appearance:none}
-#song-search input::placeholder{color:var(--soft);opacity:1}
+#song-search input::placeholder{color:light-dark(#696969,#a3a3a3);opacity:1}
+#song-search input::-webkit-search-cancel-button{display:none}
 #song-search button{padding:0 18px;border-radius:8px;background:var(--ink);color:var(--bg)}
 #song-list{list-style:none;margin:12px 0 0;padding:0}
 #song-list li{margin:0;border-top:1px solid var(--line)}#song-list li:last-child{border-bottom:1px solid var(--line)}
 #song-list button{width:100%;min-height:48px;padding:8px 6px;text-align:left;line-height:1.3;overflow-wrap:anywhere}
-#song-list button:hover{background:light-dark(#0000000d,#ffffff1a)}
-#song-status:empty{display:none}
+@media(hover:hover){#song-list button:hover{background:light-dark(#0000000d,#ffffff1a)}}
+#song-status{outline:0}#song-status:empty{display:none}
 .song-do{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
 .song-do button{min-height:44px;padding:0 18px;border-radius:8px;background:light-dark(#0000000d,#ffffff1a)}
-.song-box .song-note{margin-top:20px;color:var(--soft);font-size:.82em;line-height:1.4}
+.song-box .song-note{margin-top:20px;color:var(--soft);line-height:1.4}
+.song-note a{padding:11px 0}
 .song-box.over{outline:2px dashed var(--soft);outline-offset:-10px}
 #song-close{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px}
 @media(max-width:1120px){.song{aspect-ratio:2.4}}

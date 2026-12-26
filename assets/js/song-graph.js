@@ -9,20 +9,21 @@ const MOST = 7;  // the most instruments with a pitch
    fade: seconds until it dies away. level: how loud it is next to the others. */
 const PIANO = { dull: 1.5, fade: 1, level: 1 }, PLUCK = { dull: 1.2, fade: .8, level: 1 }, BELL = { dull: 2.6, fade: .8, level: 1 };
 const families = [
-  PIANO, BELL, { dull: 1, fade: 4, level: .6 }, PLUCK, { dull: 1.3, fade: 1.5, level: 1.2 }, { dull: 1.2, fade: 4, level: .7 },
+  PIANO, BELL, { dull: 1, fade: 4, level: .6 }, PLUCK, { dull: 1, fade: 1.5, level: 1.2 }, { dull: 1.2, fade: 4, level: .7 },
   { dull: 1.4, fade: 4, level: .6 }, { dull: 1, fade: 3, level: .65 }, { dull: 1.3, fade: 3, level: .75 }, { dull: 2.2, fade: 3, level: 1 },
   { dull: 1.1, fade: 3, level: .6 }, { dull: 1.5, fade: 4, level: .5 }, { dull: 1.5, fade: 3, level: .3 }, PLUCK, BELL, null,  // the last family is sound effects
 ];
 const special = { 29: { dull: .9, fade: 3, level: .5 }, 30: { dull: .9, fade: 3, level: .5 }, 45: PLUCK, 46: PLUCK, 47: BELL };
 const NAMES = ['Piano', 'Bells', 'Organ', 'Guitar', 'Bass', 'Strings', 'Choir', 'Brass', 'Reed', 'Flute', 'Lead', 'Pad', 'Synth', 'Plucked', 'Percussion'];
 
-/* Drums: which MIDI keys they are, and the sound t seconds after a hit (frequencies, then loudness). */
+/* Drums: which MIDI keys they are, and what a hit sounds like. a is how loud the hit is now, from 1 down to 0, so
+   that the pitch of a kick falls as it fades, and R is random numbers, which is how to make noise. */
 const drums = [
-  { name: 'Kick', keys: [35, 36], fade: .1, sound: ['50+90e^{-35t}', 1.3] },
-  { name: 'Snare', keys: [37, 38, 39, 40], fade: .07, sound: ['[185,332,1430,2310,3370,4710]', .3] },
-  { name: 'Hihat', keys: [42, 44, 54, 69, 70, 82], fade: .03, sound: ['[5230,6470,7910,8830]', .09] },
-  { name: 'Cymbal', keys: [46, 49, 51, 52, 53, 55, 57, 59], fade: .25, sound: ['[3170,4390,5870,7310]', .08] },
-  { name: 'Toms', keys: [41, 43, 45, 47, 48, 50], fade: .14, sound: ['90+60e^{-20t}', .8] },
+  { name: 'Kick', keys: [35, 36], fade: .12, level: 2.4, sound: '50+150a^3' },
+  { name: 'Snare', keys: [37, 38, 39, 40], fade: .09, level: .5, sound: '180+8000R^3' },
+  { name: 'Hihat', keys: [42, 44, 54, 69, 70, 82], fade: .04, level: .3, sound: '5000+8000R' },
+  { name: 'Cymbal', keys: [46, 49, 51, 52, 53, 55, 57, 59], fade: .3, level: .15, sound: '3000+9000R' },
+  { name: 'Toms', keys: [41, 43, 45, 47, 48, 50], fade: .15, level: 1.3, sound: '80+80a^2' },
 ];
 
 const by = f => (a, b) => f(a) - f(b);
@@ -35,21 +36,31 @@ function instruments(notes) {
   const all = new Map();
   for (const n of notes) {
     const drum = n.drum && drums.find(d => d.keys.includes(n.key)), voice = special[n.program] || families[n.program >> 3];
-    if (n.drum ? !drum : !voice || n.key < 21 || n.key > 108) continue;
+    if (!n.gain || (n.drum ? !drum : !voice || n.key < 21 || n.key > 108)) continue;
     const id = n.drum ? drum.name : `${n.channel}/${n.program}`;
     if (!all.has(id)) all.set(id, { drum, voice: drum || voice, name: n.drum ? drum.name : NAMES[n.program >> 3], notes: [] });
     all.get(id).notes.push(n);
   }
   return [...all.values()];
 }
+/* Some files say 4/4, or nothing, when the song has 5, 6 or 7 beats in a bar: see how far apart the notes repeat. */
+function meter(notes, bars) {
+  if (!bars.length || bars.some(b => b.beats !== 4)) return bars;
+  const id = (n, later) => `${n.channel}/${n.key}@${Math.round((n.start + later) * 4)}`, seen = new Set(notes.map(n => id(n, 0)));
+  const same = later => notes.filter(n => seen.has(id(n, later))).length / notes.length, four = Math.max(same(8), same(16));
+  const beats = [5, 6, 7].find(b => same(2 * b) > Math.max(.3, 1.5 * four)), from = bars[0].at;
+  return beats ? Array.from({ length: Math.ceil((bars.at(-1).at + 4 - from) / beats) }, (_, i) => ({ at: from + i * beats, beats })) : bars;
+}
 /* The stretch of 8 to 16 beats that has the most going on and comes back the most. */
 function hook(all, bars) {
   const seen = new Map();
-  const texts = all.map(g => {
+  const rich = [];  // how much of a tune each bar has: a held chord or one repeated note counts for less
+  const texts = all.map((g, k) => {
+    rich[k] = [];
     const inBar = bars.map(() => []);
     let b = 0;
     for (const n of g.notes) { while (b < bars.length - 1 && n.start >= bars[b + 1].at - .02) b++; inBar[b].push(`${n.key}@${Math.round((n.start - bars[b].at) * 4)}`); }
-    return inBar.map(list => { const text = list.sort().join(); if (text) seen.set(g.name + text, (seen.get(g.name + text) || 0) + 1); return text && g.name + text; });
+    return inBar.map((list, i) => { rich[k][i] = g.drum ? .4 : Math.min(1, new Set(list.map(t => parseInt(t))).size / 3); const text = list.sort().join(); if (text) seen.set(g.name + text, (seen.get(g.name + text) || 0) + 1); return text && g.name + text; });
   });
   let best = null;
   bars.forEach((first, i) => {
@@ -57,15 +68,15 @@ function hook(all, bars) {
     while (first.beats * count * 2 <= 16) count *= 2;
     const inside = bars.slice(i, i + count);
     if (inside.length < count && best || inside.some(b => b.beats !== first.beats)) return;
-    const score = sum(all.map((g, k) => (g.drum ? .4 : 1) * sum(inside.map((b, j) => texts[k][i + j] ? 1 + .5 * Math.log2(seen.get(texts[k][i + j])) : 0)))) / count;
-    if (!best || score > best.score * 1.001) best = { score, from: first.at, beats: first.beats * count };
+    const score = sum(all.map((g, k) => sum(inside.map((b, j) => texts[k][i + j] ? rich[k][i + j] * (1 + .5 * Math.log2(seen.get(texts[k][i + j]))) : 0)))) / count;
+    if (!best || score > best.score * 1.001) best = { score, from: first.at, beats: Math.ceil(sum(inside.map(b => b.beats))) };
   });
   return best || { from: 0, beats: 16 };
 }
 /* Some songs were played by hand, so their notes drift off the beat. Finds the stretch and shift that put them back on it. */
 function straighten(starts) {
   let best = { score: -Infinity, scale: 1, shift: 0 };
-  for (let k = -50; k <= 50; k++) for (let shift = -.5; shift < .5; shift += .02) {
+  for (let k = -50; k <= 50; k++) for (let shift = -.24; shift < .25; shift += .02) {
     const scale = 1 + k * .002, wave = f => sum(starts.map(x => Math.cos(2 * Math.PI * f * (x * scale - shift)))) / starts.length;
     const score = .5 * wave(4) + .3 * wave(2) + .2 * wave(1) - (k ? .03 : 0) - (Math.abs(shift) > .01 ? .03 : 0);
     if (score > best.score) best = { score, scale, shift };
@@ -75,7 +86,7 @@ function straighten(starts) {
 
 /* ---- one instrument as steps, then as numbers ---- */
 /* Splits chords: the top notes are the first line, the next ones down the second, and so on. */
-function voices(notes, most) {
+function voices(notes, most, low) {
   const chords = new Map(), lines = Array.from({ length: most }, () => []);
   for (const n of notes) { const at = Math.round(n.start * 8); (chords.get(at) || chords.set(at, []).get(at)).push(n); }
   for (const chord of chords.values()) {
@@ -86,6 +97,7 @@ function voices(notes, most) {
       if (!near || Math.abs(near.at(-1).key - chord[0].key) < 13) { (near || lines[0]).push(chord[0]); continue; }
       lines[near.at(-1).key > chord[0].key ? most - 1 : 0].push(chord[0]); continue;
     }
+    if (most === 1) { lines[0].push(low ? chord.at(-1) : chord[0]); continue; }
     chord.slice(0, most - 1).forEach((n, i) => lines[i].push(n));
     if (chord.length >= most) lines[most - 1].push(chord.at(-1));
   }
@@ -93,9 +105,8 @@ function voices(notes, most) {
 }
 /* Reads a line at even steps round the loop: its pitch, and how loud it is (0 in a rest). */
 function sample(line, beats, bpm, voice) {
-  const off = g => sum(line.map(n => Math.abs(n.start - Math.round(n.start * g) / g))) / line.length;
-  const fits = g => off(g) < .04 && new Set(line.map(n => Math.round(n.start * g))).size > .92 * line.length;
-  const grid = [1, 2, 3, 4].find(fits) || (off(3) < .6 * off(4) ? 3 : 4), count = beats * grid;
+  const fits = g => line.filter(n => Math.abs(n.start - Math.round(n.start * g) / g) > .05).length <= .05 * line.length && new Set(line.map(n => Math.round(n.start * g))).size > .92 * line.length;
+  const grid = [1, 2, 3, 4, 6].find(fits) || 8, count = beats * grid;
   const key = Array(count).fill(null), loud = Array(count).fill(0), at = new Map();
   for (const n of line) { const s = Math.round(n.start * grid) % count, old = at.get(s); if (!old || n.gain > old.gain) at.set(s, n); }
   const starts = [...at.keys()].sort((a, b) => a - b);
@@ -110,8 +121,10 @@ function sample(line, beats, bpm, voice) {
    is a new note, counted up from the line's lowest pitch, and 32 to 63 is the same but silent, for a rest. */
 const BACK = 32;  // how many steps back the formulas look for the start of a note
 function pack({ key, loud, fresh, grid }, beats, drum) {
-  const count = key.length, base = drum ? 0 : Math.min(...key.filter((k, s) => loud[s])) - 1;
-  const note = k => { let d = k - base; while (d > 31) d -= 12; return d; };
+  const count = key.length, used = key.filter((k, s) => fresh[s]), fit = b => used.filter(k => k > b && k < b + 32).length;
+  /* A line wider than 31 keys: start where the fewest notes have to move by an octave. */
+  const base = drum ? 0 : [...new Set(used)].map(k => k - 1).sort((a, b) => fit(b) - fit(a) || a - b)[0];
+  const note = k => { let d = k - base; while (d > 31) d -= 12; while (d < 1) d += 12; return d; };
   /* Start from a note, so that a rest or a held note at the start of the loop knows what came before it. */
   const first = fresh.indexOf(true), digits = Array(count).fill(0);
   let last = 0, silent = false, since = 0;
@@ -119,7 +132,7 @@ function pack({ key, loud, fresh, grid }, beats, drum) {
     const s = (first + i) % count, rest = !loud[s] && !drum;
     since++;
     if (fresh[s]) { last = note(key[s]); digits[s] = last; since = 0; }
-    else if (rest !== silent || since === BACK - 1) { digits[s] = last + (rest ? 32 : 0); since = 0; }
+    else if (rest !== silent || since === BACK - 1) { digits[s] = last + (rest || drum ? 32 : 0); since = 0; }
     silent = rest;
   }
   /* If the line nearly repeats sooner, write only the part that repeats. */
@@ -127,7 +140,7 @@ function pack({ key, loud, fresh, grid }, beats, drum) {
   for (let p = grid; p < count; p++) {
     if (count % p) continue;
     const votes = Array.from({ length: p }, (_, s) => { const seen = new Map(); for (let t = s; t < count; t += p) seen.set(digits[t], (seen.get(digits[t]) || 0) + 1); return [...seen].sort((a, b) => b[1] - a[1])[0]; });
-    if (sum(votes.map(v => v[1])) >= .93 * count && votes.some(v => v[0])) { part = votes.map(v => v[0]); break; }
+    if (count - sum(votes.map(v => v[1])) <= .05 * digits.filter(d => d && d < 32).length) { part = votes.map(v => v[0]); break; }
   }
   const numbers = [];
   for (let s = 0; s < part.length; s += 8) numbers.push(part.slice(s, s + 8).reduce((n, d, i) => n + d * 64 ** i, 0));
@@ -141,7 +154,7 @@ function follow({ digits }) {
   const pitch = n => digits[wrap(n - back(n))] % 32;
   return {
     pitch: u => { const n = Math.floor(u); return pitch(n) + (pitch(n + 1) - pitch(n)) * smooth(u - n); },
-    loud: (u, r) => { const n = Math.floor(u), k = back(n), t = u - n + k; return digits[wrap(n - k)] < 32 ? Math.exp(-r * t) - Math.exp(-(r + 30) * t) : 0; },
+    loud: (u, r) => { const n = Math.floor(u), k = back(n), t = u - n + k; return digits[wrap(n - k)] < 32 ? Math.exp(-r * t) - Math.exp(-99 * r * t) : 0; },
   };
 }
 
@@ -152,17 +165,18 @@ const COLORS = ['#c74440', '#2d70b3', '#388c46', '#fa7e19', '#6042a6', '#1a9c9c'
 function graph({ notes, tempos, bars }, title) {
   const all = instruments(notes);
   if (!all.length) throw new Error('silent');
-  const { from, beats } = hook(all, bars), inside = n => n.start >= from - .5 && n.start < from + beats + .5;
+  const { from, beats } = hook(all, meter(notes, bars)), inside = n => n.start >= from - .5 && n.start < from + beats + .5;
   const { scale, shift } = straighten(all.flatMap(g => g.notes.filter(inside).map(n => n.start - from)));
-  const bpm = Math.round((tempos.findLast(t => t.at <= from + .01) || tempos[0]).bpm * scale);
+  /* The average speed over the loop: beats divided by minutes. */
+  const minutes = sum(tempos.map((t, i) => Math.max(0, Math.min(from + beats, tempos[i + 1]?.at ?? Infinity) - Math.max(from, i ? t.at : -Infinity)) / t.bpm));
+  const bpm = Math.round(beats / minutes * scale);
   const loop = all.map(g => ({ ...g, notes: g.notes.filter(inside).map(n => ({ ...n, start: (n.start - from) * scale - shift, end: (n.end - from) * scale - shift })).filter(n => n.start > -.12 && n.start < beats - .12) })).filter(g => g.notes.length);
 
   /* Songs with few instruments get up to three lines each, so that their chords and bass notes are not lost. */
   const pitched = loop.filter(g => !g.drum), weigh = line => sum(line.map(n => n.gain * Math.sqrt(Math.min(4, n.end - n.start)))), most = pitched.length < 3 ? 3 : pitched.length < 5 ? 2 : 1;
   const lines = [];
-  for (const l of pitched.flatMap(g => voices(g.notes, most).map(notes => ({ ...g, notes, weight: weigh(notes) * g.voice.level }))).sort((a, b) => b.weight - a.weight)) {
-    const has = new Set(l.notes.map(n => n.key + '@' + Math.round(n.start * 4)));
-    if (lines.length < MOST && !lines.some(k => k.notes.filter(n => has.has(n.key + '@' + Math.round(n.start * 4))).length > .8 * l.notes.length)) lines.push(l);
+  for (const l of pitched.flatMap(g => voices(g.notes, most, g.name === 'Bass').map(notes => ({ ...g, notes, weight: weigh(notes) * g.voice.level }))).sort((a, b) => b.weight - a.weight)) {
+    if (lines.length < MOST && !lines.some(k => l.notes.filter(n => k.notes.some(o => o.key === n.key && Math.abs(o.start - n.start) < .2)).length > .8 * l.notes.length)) lines.push(l);
   }
   lines.push(...drums.flatMap(d => loop.filter(g => g.drum === d)));
   const used = {};
@@ -170,14 +184,14 @@ function graph({ notes, tempos, bars }, title) {
     used[l.name] = (used[l.name] || 0) + 1;
     if (used[l.name] > 1) l.name += used[l.name];
     const steps = sample(l.notes, beats, bpm, l.voice), { grid, loud } = steps, peak = Math.max(...loud);
-    l.grid = grid; l.color = COLORS[i % COLORS.length]; l.peak = peak * (l.drum ? 1 : l.voice.level);
+    l.grid = grid; l.color = COLORS[i % COLORS.length]; l.peak = peak * l.voice.level;
     l.steps = loud.map(v => v / peak);
     Object.assign(l, pack(l.drum ? { ...steps, key: steps.key.map(() => 1) } : steps, beats, l.drum));
   });
-  /* Loud enough to fill the speaker at the loudest moment, and no more. */
-  let most2 = 0;
-  for (let t = 0; t < beats; t += .25) most2 = Math.max(most2, sum(lines.map(l => (l.peak * l.steps[Math.floor(t * l.grid)]) ** 2)));
-  const full = .42 / Math.sqrt(most2);
+  /* Every song about as loud as the next, as measured in recordings of Desmos (-16 LUFS). Desmos evens out the peaks. */
+  let most2 = .1;
+  for (let t = 0; t < beats; t += .25) most2 = Math.max(most2, sum(lines.map(l => l.drum ? 0 : (l.peak * l.steps[Math.floor(t * l.grid)]) ** 2)));
+  const full = 1.1 / Math.sqrt(most2);
 
   const keys = lines.flatMap(l => l.drum ? [] : l.notes.map(n => n.key)), low = Math.min(...keys, 60), top = Math.max(...keys, 72) + 5;
   const kit = lines.filter(l => l.drum), gap = 5, bottom = low - 4 - gap * kit.length;
@@ -198,9 +212,9 @@ function graph({ notes, tempos, bars }, title) {
     clickableInfo: { enabled: true, latex: `p\\to ${to}` } });
   const m = l => l.digits.length;
   const sound = l => {
-    const time = `\\frac{60}{${l.grid}B}`, loud = `${short(l.peak * full * (l.drum ? l.drum.sound[1] : 1), 3)}V(N_{${l.name}},${l.grid}c,${m(l)},\\frac{60}{${short(l.voice.fade * l.grid)}B})`;
-    if (l.drum) return `\\operatorname{tone}(${l.drum.sound[0].replace(/(\d)t\}/, `$1\\cdot${time}\\operatorname{mod}(${l.grid}c,1)}`)},v${loud})`;
-    return `\\operatorname{tone}(440\\cdot2^{\\frac{P(N_{${l.name}},\\operatorname{floor}(${l.grid}c),${m(l)})+${l.base}-69}{12}}h,v${loud}h^{-${short(l.voice.dull)}})`;
+    const gain = `${short(l.peak * full, 3)}pv`, loud = `V(N_{${l.name}},${l.grid}c,${m(l)},\\frac{60}{${short(l.voice.fade * l.grid)}B})`;
+    if (l.drum) return `\\operatorname{tone}(${l.drum.sound},${gain}a)\\operatorname{with}a=${loud}`;
+    return `\\operatorname{tone}(440\\cdot2^{\\frac{P(N_{${l.name}},\\operatorname{floor}(${l.grid}c),${m(l)})+${l.base}-69}{12}}h,${gain}${loud}h^{-${short(l.voice.dull)}})`;
   };
   const list = [
     say(`${title}\n\n1. Click the speaker icon above to turn the sound on.\n2. Click the red button on the graph to play.`),
@@ -216,18 +230,18 @@ function graph({ notes, tempos, bars }, title) {
       say('D is digit n of N, counting in base 64. 0 holds the last note, 1 to 31 is a new note, and 32 to 63 is a rest.'),
       put('D(N,n)=\\operatorname{mod}(\\operatorname{floor}(\\frac{N[\\operatorname{floor}(\\frac{n}{8})+1]}{64^{\\operatorname{mod}(n,8)}}),64)'),
       say('L is how many steps ago the note at step n began. The song repeats every m steps.'),
-      put(`L(N,n,m)=\\min([k+999e^{-99D(N,\\operatorname{mod}(n-k,m))^2}\\operatorname{for}k=[0...${BACK - 1}]])`),
+      put(`L(N,n,m)=\\min([k+999\\cdot0^{D(N,\\operatorname{mod}(n-k,m))}\\operatorname{for}k=[0...${BACK - 1}]])`),
       put('G(N,n,m)=D(N,\\operatorname{mod}(n-L(N,n,m),m))'),
       say('F is the pitch: one smooth curve that slides into each new note.'),
       put('P(N,n,m)=\\operatorname{mod}(G(N,n,m),32)'),
       put('F(N,u,m)=P(N,\\operatorname{floor}(u),m)+(P(N,\\operatorname{floor}(u)+1,m)-P(N,\\operatorname{floor}(u),m))e^{-e^{-16(\\operatorname{mod}(u,1)-0.6)}}'),
       say('V is how loud the note is, t steps after it began: a quick rise, then a fade.'),
-      put('U(t,r)=e^{-rt}-e^{-(r+30)t}'),
-      put('V(N,u,m,r)=e^{-e^{99(G(N,\\operatorname{floor}(u),m)-31.5)}}U(\\operatorname{mod}(u,1)+L(N,\\operatorname{floor}(u),m),r)'),
+      put('U(t,r)=e^{-rt}-e^{-99rt}'),
+      put('V(N,u,m,r)=0^{\\operatorname{floor}(\\frac{G(N,\\operatorname{floor}(u),m)}{32})}U(\\operatorname{mod}(u,1)+L(N,\\operatorname{floor}(u),m),r)'),
     ]),
     ...folder('The player', true, () => [
-      say('c is the time now, in beats. h adds quieter notes at 2, 3, 4… times the frequency, which is what makes it sound like an instrument.'),
-      put('p=0'), put('c=0', slider(String(beats))), put('v=1', slider('2')), put(`B=${bpm}`, slider('300')), put('h=[1...8]'),
+      say('c is the time now, in beats. h adds quieter notes at 2, 3, 4… times the frequency, which is what makes it sound like an instrument. R is random numbers, which make the noise in the drums.'),
+      put('p=0'), put('c=0', slider(String(beats))), put('v=1', slider('1')), put(`B=${bpm}`, slider('300')), put('h=[1...8]'), put('R=\\operatorname{random}(8,c)'),
       ...lines.map(l => show(sound(l))),
       show(`x=c${cases([`y>${short(bottom - 2)}`])}`, { color: '#000000', lineOpacity: '0.4', lineWidth: '2' }),
       button('Play', 0, 1), button('Pause', 1, 0),
@@ -239,6 +253,6 @@ function graph({ notes, tempos, bars }, title) {
     expressions: { list, ticker: { handlerLatex: `c\\to\\operatorname{mod}(c+p\\frac{\\operatorname{dt}}{1000}\\frac{B}{60},${beats})`, minStepLatex: '', playing: true, open: true } },
   } };
 }
-return { graph, COLORS };
+return { graph };
 })();
 if (typeof module === 'object') module.exports = songGraph;
