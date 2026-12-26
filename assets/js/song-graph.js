@@ -231,7 +231,9 @@ function voices(notes, most, low) {
 }
 /* Reads a line at even steps round the loop: its pitch, and how loud it is (0 in a rest). */
 function sample(line, beats, bpm, voice) {
-  const fits = g => line.filter(n => Math.abs(n.start - Math.round(n.start * g) / g) > .05).length <= .05 * line.length && new Set(line.map(n => Math.round(n.start * g))).size > .92 * line.length;
+  /* How far a note may move, in beats. Singers are seldom exactly on the beat, so theirs may move by 0.05 seconds. */
+  const off = voice === VOCAL ? Math.max(.05, Math.min(.12, bpm / 1200)) : .05;
+  const fits = g => line.filter(n => Math.abs(n.start - Math.round(n.start * g) / g) > off).length <= .05 * line.length && new Set(line.map(n => Math.round(n.start * g))).size > .92 * line.length;
   const grid = [1, 2, 3, 4, 6].find(fits) || 8, count = beats * grid;
   const key = Array(count).fill(null), loud = Array(count).fill(0), at = new Map();
   for (const n of line) { const s = Math.round(n.start * grid) % count, old = at.get(s); if (!old || n.gain > old.gain) at.set(s, n); }
