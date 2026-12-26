@@ -7,7 +7,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v3.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v4.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -55,7 +55,6 @@ a.tile:hover img{transform:scale(1.03)}
 .tile h2{position:absolute;left:clamp(18px,1.9vw,34px);right:clamp(18px,1.9vw,34px);bottom:clamp(18px,1.8vw,32px);font-size:clamp(1.8rem,2.75vw,3.8rem)}
 .tile canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:pan-y;cursor:grab}
 .winter{background:linear-gradient(#1d3f66,#6f98b8);color:#fff}.winter h2{font-size:clamp(2.6rem,5vw,6rem);line-height:1}
-.note{padding:0 var(--g)}
 
 /* home page tree */
 .grove{padding:clamp(48px,6vw,96px) var(--g) 0}
@@ -119,12 +118,11 @@ dialog::backdrop{background:#0009}
 dl{display:flex;flex-wrap:wrap;gap:14px 36px;margin:1.4em 0}dt{color:var(--soft);font-size:.85em}dd{margin:0;font-weight:500}
 #close{position:absolute;z-index:1;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px;background:var(--bg)}
 
-/* fun page: the camera pendulum below the tiles */
-.demo{max-width:1100px;margin:0 auto;padding:clamp(56px,7vw,110px) var(--g) 0;scroll-margin-top:0}
-.demo h2{font-size:clamp(2rem,3.4vw,3.4rem);margin-bottom:.6em}
-
-.embed{border-radius:12px;overflow:hidden;background:var(--tile)}
-.embed iframe{display:block;width:100%;height:clamp(420px,68vh,680px);border:0;color-scheme:light}
+/* fun page: a 2 + 1 row over a 1 + 2 row. The game clip, the playlist, and two pendulums. */
+.game video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:100% 50%}
+.game.photo::after{inset:0 0 72%}
+.playlist iframe{position:absolute;inset:-3px;width:calc(100% + 6px);height:calc(100% + 6px);border:0;color-scheme:light}
+@media(max-width:1120px){.fun{grid-template-columns:repeat(2,minmax(0,1fr))}.fun .wide{aspect-ratio:2}}
 
 /* moving between pages: the nav stays put while the old page drifts up and fades out and the next
    one rises in. transitions.js does the same in browsers without cross-page view transitions. */
@@ -155,27 +153,11 @@ main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05
 
 /* ---------------- hand pendulum demo ---------------- */
 
-.pd-stage {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 9;
-  border: 2px solid var(--ink);
-  border-radius: 18px;
-  padding: 5px;
-  background: var(--bg);
-  box-shadow: 0 4px 22px #0000001f;
-}
-.pd-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border-radius: 12px;
-  background: #0b0f14;
-}
-
+.cam { background: #0b0f14; container-type: inline-size; }
+.pd-stage { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: .7rem; padding: 14px; }
+.cam canvas { object-fit: cover; cursor: auto; touch-action: auto; }
 .pd-overlay {
-  position: absolute;
-  inset: auto 0 14%;
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -183,6 +165,14 @@ main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05
   pointer-events: none;
 }
 .pd-overlay > * { pointer-events: auto; }
+.pd-bar {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .5rem;
+}
 
 .pd-start {
   font: inherit;
@@ -216,9 +206,6 @@ main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05
 
 /* Instrument readout: small analog FPS dial plus caps counters. */
 .pd-info {
-  position: absolute;
-  left: 14px;
-  bottom: 14px;
   display: flex;
   align-items: center;
   gap: .65rem;
@@ -244,57 +231,45 @@ main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05
 .pd-cam { color: #FF7A1A; }
 .pd-cam[hidden] { display: none; }
 
-/* Mode buttons: boxed keycap + caps label, a status light when on. */
-.pd-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: .4rem;
-  margin-top: 1rem;
-}
+/* Mode buttons: keycap + caps label, a status light when on. */
+.pd-controls { display: flex; flex-wrap: wrap; gap: .3rem; }
 .pd-btn {
   display: inline-flex;
   align-items: center;
-  gap: .45rem;
-  font: 600 .64rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-  letter-spacing: .12em;
+  gap: .4rem;
+  min-height: 2.1rem;
+  padding: 0 .65rem 0 .35rem;
+  border-radius: 8px;
+  background: #000;
+  color: #a9a59a;
+  font: 600 .62rem/1 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  letter-spacing: .1em;
   text-transform: uppercase;
-  padding: .45rem .7rem .45rem .4rem;
-  border: 1.5px solid var(--ink);
-  border-radius: 10px;
-  background: var(--bg);
-  color: var(--ink);
-  cursor: pointer;
-  box-shadow: 0 2px 0 var(--ink);
-  transition: transform .08s, box-shadow .08s, background .15s, color .15s;
+  transition: background .15s, color .15s;
 }
-.pd-btn:hover { background: var(--tile); }
-.pd-btn:active { transform: translateY(2px); box-shadow: 0 0 0 var(--ink); }
-.pd-btn kbd {
-  font: inherit;
-  min-width: 1.5rem;
-  padding: .3rem .35rem;
-  border-radius: 6px;
-  border: 1px solid var(--line);
-  background: var(--tile);
-  text-align: center;
-  letter-spacing: 0;
-}
-.pd-btn[aria-pressed]::after {
-  content: "";
-  width: .45rem;
-  height: .45rem;
-  border-radius: 50%;
-  background: var(--line);
-}
-.pd-btn[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
-.pd-btn[aria-pressed="true"] kbd { background: transparent; border-color: var(--soft); color: var(--bg); }
+.pd-btn:hover { background: #22262c; }
+.pd-btn:focus-visible { outline-color: #fff; }
+.pd-btn kbd { font: inherit; min-width: 1.4rem; padding: .3rem; border-radius: 5px; background: #22262c; text-align: center; letter-spacing: 0; }
+.pd-btn[aria-pressed]::after { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: #444; }
+.pd-btn[aria-pressed="true"], .pd-plain { color: #F4F1E8; }
 .pd-btn[aria-pressed="true"]::after { background: #4CE07A; box-shadow: 0 0 6px #4CE07A; }
 .pd-mode { opacity: .6; letter-spacing: .08em; margin-left: -.2rem; }
 
-@media (max-width: 560px) {
-  .pd-overlay { bottom: 34%; }
-  .pd-info { left: 10px; bottom: 10px; gap: .45rem; padding: .2rem .55rem .2rem .2rem; border-radius: 9px; }
+@container (max-width: 520px) {
+  .pd-info { gap: .45rem; padding: .2rem .55rem .2rem .2rem; border-radius: 9px; }
   .pd-dial { width: 1.7rem; height: 1.7rem; }
   .pd-read b { font-size: .8rem; }
   .pd-read + .pd-read { padding-left: .45rem; }
+  .pd-btn { padding: 0 .45rem; font-size: .56rem; letter-spacing: .05em; }
+  .pd-btn kbd { display: none; }
+}
+/* Phones: one column. The whole camera picture sits on top, with the controls under it. */
+@media (max-width: 760px) {
+  .fun { grid-template-columns: minmax(0, 1fr); }
+  .fun .tile { grid-column: auto; aspect-ratio: 4/3; }
+  .fun .playlist { aspect-ratio: auto; height: 440px; }
+  .fun .cam { aspect-ratio: auto; }
+  .fun .game video { object-position: 50% 50%; }
+  .pd-stage { position: relative; padding: 0 10px 12px; }
+  .cam canvas { position: static; width: calc(100% + 20px); height: auto; margin: 0 -10px; }
 }
