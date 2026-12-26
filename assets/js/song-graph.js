@@ -3,12 +3,12 @@
    listen() finds the loudest waves in the song, many times a second. graph() writes them out
    as a Desmos calculator state. fun-song.js is the popup that uses both. */
 const songGraph = (() => {
-const RATE = 22050;          // samples per second listen() expects, one channel
+const RATE = 22050;          // samples per second recording() expects, one channel
 const LOW = 27.5, STEPS = 96;  // pitch p means LOW * 2^(p / STEPS) Hz: an eighth of a semitone per step
 const FLOOR = 0.6;           // decibels per loudness step; 99 is the loudest, 0 is silence
 const LIST = 10000;          // the longest list Desmos allows
 
-/* In-place FFT of real input, giving the size of each bin. */
+/* How much of each pitch there is in n samples around the middle one (an FFT). */
 function makeFFT(n) {
   const cos = new Float32Array(n / 2), sin = new Float32Array(n / 2), rev = new Uint16Array(n), win = new Float32Array(n);
   const bits = Math.log2(n), re = new Float32Array(n), im = new Float32Array(n), mag = new Float32Array(n / 2);
@@ -37,48 +37,57 @@ const ear = f => { const s = f * f; return 1.26 * 148693636 * s * s / ((s + 424.
 
 /* Longer songs get fewer waves, so that the finished graph stays small enough for Desmos. */
 function plan(seconds) {
-  const fps = seconds <= 100 ? 30 : seconds <= 200 ? 24 : 20;
-  return { fps, tones: Math.max(12, Math.min(40, Math.floor(180000 / (fps * seconds)))) };
+  const fps = seconds <= 250 ? 30 : seconds <= 400 ? 24 : 20;
+  return { fps, tones: Math.max(12, Math.min(40, Math.floor(260000 / (fps * seconds)))) };
 }
 
 /* Low notes need a long look to tell them apart. High ones need a short look to keep drums crisp. */
 const looks = [[4096, 40, 700], [2048, 700, 2500], [1024, 2500, 9500]].map(([n, lo, hi]) => ({ n, lo, hi, fft: makeFFT(n) }));
 
-function peaks(x, mid, count) {
+function peaks(x, mid) {
   const found = [];
   for (const { n, lo, hi, fft } of looks) {
     const m = fft(x, mid), hz = RATE / n;
     for (let i = Math.max(2, Math.ceil(lo / hz)); i * hz < hi; i++) {
       if (m[i] < 2e-4 || m[i] <= m[i - 1] || m[i] < m[i + 1]) continue;
       const a = Math.log(m[i - 1] + 1e-9), b = Math.log(m[i]), c = Math.log(m[i + 1] + 1e-9), d = .5 * (a - c) / (a - 2 * b + c);
-      const f = (i + d) * hz, g = Math.exp(b - .25 * (a - c) * d);
-      found.push({ f, g, w: g * Math.sqrt(ear(f)) });
+      found.push({ f: (i + d) * hz, g: Math.exp(b - .25 * (a - c) * d) });
     }
   }
+  return found;
+}
+
+/* The waves people would notice most. */
+function loudest(found, count, blur) {
+  for (const p of found) p.w = p.g * Math.sqrt(ear(p.f));
   found.sort((a, b) => b.w - a.w);
-  /* Skip a wave that a much louder neighbour would drown out anyway. */
   const kept = [];
   for (const p of found) {
     if (kept.length === count) break;
-    if (!kept.some(q => { const r = Math.abs(Math.log2(p.f / q.f)); return r < .03 || (r < .12 && p.w < q.w * .06); })) kept.push(p);
+    /* Skip a wave that a louder neighbour would drown out anyway. `blur`: how close (in octaves) two peaks
+       in a recording can be and still be one wave. */
+    if (!kept.some(q => { const r = Math.abs(Math.log2(p.f / q.f)); return r < blur || (r < .12 && p.w < q.w * .06); })) kept.push(p);
   }
   return kept;
 }
 
-/* Calls heard(how far along, the waves just found) for every frame.
+/* A recording: { seconds, at }, where at(t) lists the waves t seconds in. x holds samples at RATE. */
+const recording = x => ({ seconds: x.length / RATE, blur: .03, at: t => peaks(x, t * RATE) });
+
+/* Takes a recording or a song from song-midi.js. Calls heard(how far along, the waves just found) for every frame.
    Returns { fps, tones, frames, notes, volume }: `tones` numbers per frame, each pitch * 100 + loudness. */
-async function listen(x, heard = () => {}) {
-  const seconds = x.length / RATE, { fps, tones } = plan(seconds), frames = Math.floor(seconds * fps);
+async function listen({ seconds, at: waves, blur = .01 }, heard = () => {}) {
+  const { fps, tones } = plan(seconds), frames = Math.floor(seconds * fps);
   const freq = new Float32Array(frames * tones), gain = new Float32Array(frames * tones);
   let top = 0;
   for (let t = 0; t < frames; t++) {
     if (t % 40 === 0) await new Promise(r => setTimeout(r));  // let the page breathe
-    const now = peaks(x, (t + .5) / fps * RATE, tones), at = t * tones, free = new Set(Array(tones).keys());
+    const now = loudest(waves((t + .5) / fps), tones, blur), at = t * tones, free = new Set(Array(tones).keys());
     /* A held note keeps its place in the list, so Desmos carries on the same wave instead of restarting it. */
     heard((t + 1) / frames, now);
     const later = [];
     for (const p of now) {
-      let best = -1, near = .05;
+      let best = -1, near = Math.max(blur, .02) * 1.6;
       if (t) for (const s of free) {
         const far = gain[at - tones + s] ? Math.abs(Math.log2(p.f / freq[at - tones + s])) : 1;
         if (far < near) { near = far; best = s; }
@@ -165,6 +174,6 @@ function graph({ fps, tones, frames, notes, volume }, title) {
     expressions: { list, ticker: { handlerLatex: `c\\to${B}p=1:${B}c<T:c+\\frac{\\operatorname{dt}}{1000},0${E},c${E}`, minStepLatex: '', playing: true, open: true } },
   };
 }
-return { RATE, listen, graph };
+return { RATE, recording, listen, graph };
 })();
 if (typeof module === 'object') module.exports = songGraph;

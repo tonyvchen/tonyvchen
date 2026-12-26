@@ -1,11 +1,12 @@
-/* Fun page: the Song to Desmos popup. A song comes in as a file or through the microphone,
-   song-graph.js turns it into a Desmos graph, HELPER saves the graph and the page moves to it. */
+/* Fun page: the Song to Desmos popup. A song comes in by name (from BitMidi), as a file or through the
+   microphone. song-midi.js and song-graph.js turn it into a Desmos graph, HELPER saves the graph and the
+   page moves to it. */
 {
-const HELPER = 'https://song.tonychen.cc';  // tools/song-to-desmos.js
+const HELPER = 'https://song.tonychen.cc';  // tools/song-helper
+const LIBRARY = 'https://bitmidi.com';
 const LONGEST = 600;  // seconds
 const $ = id => document.getElementById(id);
-const box = $('song'), status = $('song-status'), view = $('song-view'), pick = $('song-pick'), mic = $('song-mic');
-const START = 'Pick any song and get a Desmos graph that plays it.';
+const box = $('song'), status = $('song-status'), view = $('song-view'), pick = $('song-pick'), mic = $('song-mic'), list = $('song-list'), form = $('song-search');
 const say = text => { status.textContent = text; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -17,43 +18,109 @@ function dot(c, x, y, r, octave, alpha) {
 }
 
 let job = 0, stop = null, ready = null;  // job: which conversion is current. ready: a finished graph not yet saved.
+/* What the popup shows: 'start' (search, file, microphone), 'record', 'work' (nothing to press) or 'retry'. */
+function show(mode) {
+  form.hidden = mode !== 'start'; $('song-do').hidden = mode === 'work';
+  pick.hidden = mode === 'record'; mic.hidden = mode === 'retry';
+  pick.textContent = mode === 'retry' ? 'Try again' : 'Choose a file';
+  mic.textContent = mode === 'record' ? 'Stop and convert' : 'Record with the microphone';
+  if (mode !== 'start') list.hidden = true;
+}
 function reset() {
   job++; ready = null;
   if (stop) stop(true);
-  say(START); view.hidden = true; $('song-do').hidden = mic.hidden = false;
-  pick.textContent = 'Choose a song'; mic.textContent = 'Record with the microphone';
+  $('song-name').value = ''; list.hidden = view.hidden = true;
+  say(''); show('start');
 }
-function fail(text, retry) {
-  say(text); $('song-do').hidden = false; mic.hidden = !!retry;
-  pick.textContent = retry ? 'Try again' : 'Choose another song';
+function fail(text) { view.hidden = true; say(text); show('start'); }
+
+/* ---- finding a song by name ---- */
+const plain = text => ' ' + text.normalize('NFKD').replace(/[\u0300-\u036f'’`]/g, '').toLowerCase().replace(/[^\p{L}\p{N}]+/gu, ' ').trim() + ' ';
+const SMALL = new Set(['the', 'a', 'an', 'by', 'of', 'and', 'in', 'on', 'to', 'song']);
+/* File names in the library look like "A HA.Take on me  K.mid" or "Hotel-California-(Unplugged).mid". */
+const tidy = name => name.replace(/\.midi?$/i, '').replace(/\s+[KL]$/, '').replace(/_/g, ' ').replace(/(\S)-(?=\S)/g, '$1 ')
+  .replace(/^([^a-z]{2,}?)\.(?=[^\s.])/, '$1 - ').replace(/\s+/g, ' ').trim();
+async function find(words) {
+  const mine = ++job, wanted = plain(words).trim().split(' '), keys = wanted.filter(w => !SMALL.has(w)), need = keys.length ? keys : wanted;
+  list.hidden = true;
+  if (!wanted[0]) { say('Type the name of a song first.'); return; }
+  say('Searching…');
+  try {
+    const pages = await Promise.all([0, 1, 2].map(async page => {
+      const r = await fetch(`${LIBRARY}/api/midi/search?q=${encodeURIComponent(words)}&page=${page}`);
+      if (!r.ok) throw new Error(r.status);
+      return (await r.json()).result.results;
+    }));
+    if (mine !== job) return;
+    const best = new Map();
+    for (const m of pages.flat()) {
+      const title = tidy(m.name), text = plain(title), miss = need.filter(w => !text.includes(` ${w} `)).length;
+      if (miss > (need.length > 2 ? 1 : 0)) continue;
+      const exact = text.includes(plain(words)), same = text.replace(/ \d+ $/, ' '), old = best.get(same);
+      const found = { id: m.id, title: title.replace(/ \d$/, ''), rank: m.plays, fit: exact ? 2 : miss ? 0 : 1 };
+      if (!old || found.rank > old.rank) best.set(same, found);
+    }
+    /* Show the best kind of match there is: the exact name, else every word, else all words but one. */
+    const all = [...best.values()], fit = Math.max(...all.map(m => m.fit));
+    const songs = all.filter(m => m.fit === fit).sort((a, b) => b.rank - a.rank).slice(0, 6);
+    if (!songs.length) { say(`Couldn’t find “${words}”. The library is thin on newer songs, but you can choose a file or play the song into the microphone.`); return; }
+    say(fit === 0 ? 'No exact match. These are close:' : 'Pick a version:');
+    list.replaceChildren(...songs.map(song => {
+      const li = document.createElement('li'), b = document.createElement('button');
+      b.type = 'button'; b.textContent = song.title; b.onclick = () => fetchSong(song); li.append(b);
+      return li;
+    }));
+    list.hidden = false;
+  } catch (e) {
+    if (mine === job) say('The song library isn’t answering. Try again in a moment, or choose a file.');
+  }
+}
+async function fetchSong(song) {
+  const mine = ++job;
+  say(`Getting ${song.title}…`);
+  try {
+    const r = await fetch(`${LIBRARY}/uploads/${song.id}.mid`);
+    if (!r.ok) throw new Error(r.status);
+    const data = await r.arrayBuffer();
+    if (mine !== job) return;
+    const { seconds } = songMidi.song(data);
+    /* Some versions are only a riff. Ask before using one. */
+    if (seconds < 25 && !song.warned) { song.warned = true; say(`That version is only ${Math.round(seconds)} seconds long. Press it again to use it anyway, or pick another.`); return; }
+    convert(data, song.title);
+  } catch (e) {
+    if (mine === job) say('That version couldn’t be opened. Pick another.');
+  }
 }
 
-async function convert(blob, title) {
+/* ---- turning it into a graph ---- */
+async function decode(data) {
+  if (songMidi.is(data)) return songMidi.song(data);
+  const whole = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(data);
+  const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(Math.min(whole.duration, LONGEST) * songGraph.RATE)), songGraph.RATE), src = off.createBufferSource();
+  src.buffer = whole; src.connect(off.destination); src.start();
+  return songGraph.recording((await off.startRendering()).getChannelData(0));
+}
+async function convert(data, title) {
   const mine = ++job, gone = () => mine !== job;
-  ready = null; $('song-do').hidden = true; say('Opening the song…');
-  let sound;
-  try {
-    const whole = await new OfflineAudioContext(1, 1, 44100).decodeAudioData(await blob.arrayBuffer());
-    if (gone()) return;
-    const off = new OfflineAudioContext(1, Math.max(1, Math.ceil(Math.min(whole.duration, LONGEST) * songGraph.RATE)), songGraph.RATE), src = off.createBufferSource();
-    src.buffer = whole; src.connect(off.destination); src.start();
-    sound = (await off.startRendering()).getChannelData(0);
-  } catch (e) {
-    if (!gone()) fail('That file couldn’t be opened. Try an MP3, M4A or WAV. Songs saved from Apple Music or Spotify are locked and won’t work.');
+  ready = null; show('work'); say('Opening the song…');
+  let source;
+  try { source = await decode(data); } catch (e) {
+    if (!gone()) fail('That file couldn’t be opened. Try an MP3, M4A, WAV or MIDI file. Songs saved from Apple Music or Spotify are locked and won’t work.');
     return;
   }
   if (gone()) return;
+  source.seconds = Math.min(source.seconds, LONGEST);
   const c = view.getContext('2d'), { width: w, height: h } = view;
   c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); view.hidden = false;
   let shown = -1, column = -1;
   try {
-    const song = await songGraph.listen(sound, (done, waves) => {
+    const song = await songGraph.listen(source, (done, waves) => {
       if (gone()) throw new Error('closed');
       const percent = Math.floor(done * 100), x = Math.floor(done * w / 12);
-      if (percent !== shown) { shown = percent; say(`Listening to ${title}… ${percent}%`); }
+      if (percent !== shown) { shown = percent; say(`Turning ${title} into math… ${percent}%`); }
       if (x === column) return;
       column = x;
-      for (const { f, g } of waves) { const o = Math.log2(f / 27.5); dot(c, x * 12, h * (1 - (o + .3) / 9), 2 + 16 * Math.sqrt(g), o, Math.min(.9, .2 + g * 3)); }
+      for (const { f, g } of waves) { const o = Math.log2(f / 27.5); dot(c, x * 12, h * (1 - (o + .3) / 9), 2 + 16 * Math.sqrt(Math.min(1, g)), o, Math.min(.9, .2 + g * 3)); }
     });
     const hash = [...crypto.getRandomValues(new Uint8Array(10))].map(n => (n % 36).toString(36)).join('');
     ready = JSON.stringify({ hash, type: 'quick-link', product: 'graphing', lang: 'en',
@@ -67,7 +134,7 @@ async function convert(blob, title) {
 
 async function save() {
   const mine = job, graph = ready;
-  $('song-do').hidden = true; say('Saving the graph to Desmos…');
+  show('work'); say('Saving the graph to Desmos…');
   try {
     const r = await fetch(HELPER, { method: 'POST', headers: { 'content-type': 'application/json' }, body: graph });
     const { url } = await r.json();
@@ -76,7 +143,7 @@ async function save() {
     say('Opening Desmos. Click the speaker icon there to turn the sound on, then press Play.');
     setTimeout(() => { if (mine === job) location.href = url; }, calm ? 0 : 1800);
   } catch (e) {
-    if (mine === job) fail('Desmos didn’t save the graph. Check your connection and try again.', true);
+    if (mine === job) { show('retry'); say('Desmos didn’t save the graph. Check your connection and try again.'); }
   }
 }
 
@@ -86,23 +153,27 @@ async function record() {
   try {
     stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false } });
   } catch (e) { if (mine === job) say('The microphone is blocked. Allow it for this site, or choose a file.'); return; }
+  if (mine !== job) { stream.getTracks().forEach(t => t.stop()); return; }  // closed while the browser was asking
   const parts = [], rec = new MediaRecorder(stream), began = Date.now();
   const clock = () => { const s = Math.floor((Date.now() - began) / 1000); say(`Recording… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`); if (s >= LONGEST) stop(); };
   const timer = setInterval(clock, 250);
-  let dropped = mine !== job;
+  let dropped = false;
   stop = quit => { stop = null; dropped = !!quit; clearInterval(timer); rec.stop(); stream.getTracks().forEach(t => t.stop()); };
   rec.ondataavailable = e => parts.push(e.data);
-  rec.onstop = () => { if (!dropped) { mic.textContent = 'Record with the microphone'; pick.hidden = false; convert(new Blob(parts, { type: rec.mimeType }), 'your recording'); } };
-  rec.start();
-  if (dropped) { stop(true); return; }
-  clock(); pick.hidden = true; mic.textContent = 'Stop and convert';
+  rec.onstop = async () => { if (!dropped) convert(await new Blob(parts).arrayBuffer(), 'your recording'); };
+  rec.start(); show('record'); clock();
 }
 
-const take = file => { if (file) { if (stop) stop(true); pick.hidden = false; convert(file, file.name.replace(/\.[^.]+$/, '')); } };
-$('song-card').onclick = () => { reset(); pick.hidden = false; box.showModal(); };
+async function take(file) {
+  if (!file) return;
+  if (stop) stop(true);
+  convert(await file.arrayBuffer(), file.name.replace(/\.[^.]+$/, ''));
+}
+$('song-card').onclick = () => { reset(); box.showModal(); $('song-name').focus(); };
 $('song-close').onclick = () => box.close();
 box.onclick = e => { if (e.target === box && (e.offsetX < 0 || e.offsetY < 0 || e.offsetX > box.clientWidth || e.offsetY > box.clientHeight)) box.close(); };
 box.addEventListener('close', reset);
+form.onsubmit = e => { e.preventDefault(); find($('song-name').value.trim()); };
 pick.onclick = () => { if (ready) save(); else $('song-file').click(); };
 mic.onclick = () => { if (stop) stop(); else record(); };
 $('song-file').onchange = e => { take(e.target.files[0]); e.target.value = ''; };

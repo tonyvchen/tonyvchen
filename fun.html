@@ -75,14 +75,19 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript
 <dialog id="song" class="song-box" aria-labelledby="song-title">
   <button id="song-close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
   <h2 id="song-title">Song to Desmos</h2>
+  <form id="song-search" role="search">
+    <input type="search" id="song-name" aria-label="Song name" placeholder="Type a song, like Take On Me" autocomplete="off" enterkeyhint="search">
+    <button type="submit">Search</button>
+  </form>
   <p id="song-status" role="status"></p>
+  <ul id="song-list" hidden></ul>
   <canvas id="song-view" width="1200" height="600" hidden></canvas>
   <div class="song-do" id="song-do">
-    <button type="button" id="song-pick">Choose a song</button>
+    <button type="button" id="song-pick">Choose a file</button>
     <button type="button" id="song-mic">Record with the microphone</button>
-    <input type="file" id="song-file" accept="audio/*,video/*" hidden>
+    <input type="file" id="song-file" accept="audio/*,video/*,.mid,.midi" hidden>
   </div>
-  <p class="song-note">The song stays on your device. Only the finished graph goes to Desmos, where anyone with the link can open it.</p>
+  <p class="song-note">Search looks through <a href="https://bitmidi.com" target="_blank" rel="noopener">BitMidi</a>, a free library of fan-made versions. Your own files and recordings stay on your device. Only the finished graph goes to Desmos, where anyone with the link can open it.</p>
 </dialog>
 
 <footer><p>Tony Chen</p></footer>
@@ -97,6 +102,7 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript
 <script src="assets/js/pendulum.js"></script>
 <script src="assets/js/fun.js"></script>
 <script src="assets/js/song-graph.js"></script>
+<script src="assets/js/song-midi.js"></script>
 <script src="assets/js/song.js"></script>
 </body>
 </html>

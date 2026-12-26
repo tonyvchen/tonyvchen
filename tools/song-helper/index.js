@@ -2,7 +2,8 @@
    Desmos doesn't accept graphs straight from other websites, so the popup sends its finished
    graph here. This passes it on to Desmos, as Desmos's own "Share a Snapshot" button does,
    and answers with the link. Nothing is kept.
-   This file is a copy for reference: changes go live only when pasted into Cloudflare. */
+   Cloudflare runs its own copy of this folder, made with the Deploy to Cloudflare link, so a change
+   here goes live only once it is made there too. */
 const SITES = ['https://tonychen.cc', 'https://www.tonychen.cc'];
 const BIGGEST = 5_000_000;
 

@@ -1,0 +1,7 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "song-helper",
+  "main": "index.js",
+  "compatibility_date": "2026-12-01",
+  "routes": [{ "pattern": "song.tonychen.cc", "custom_domain": true }]
+}
