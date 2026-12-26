@@ -1,6 +1,6 @@
 /* Fun page: the Song to Desmos popup. A song is looked up by name in BitMidi's library, or comes in as a MIDI
-   file. song-midi.js reads its notes, and song-graph.js finds the chorus and writes each instrument in it, except
-   the singer, as one function. HELPER saves the graph and the page moves to it. */
+   file. song-midi.js reads its notes, and song-graph.js finds the chorus and writes each instrument in it, and
+   the tune that is sung, as one function. HELPER saves the graph and the page moves to it. */
 {
 const HELPER = 'https://song.tonychen.cc';  // tools/song-helper
 const LIBRARY = 'https://bitmidi.com';

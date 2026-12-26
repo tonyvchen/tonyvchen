@@ -1,14 +1,14 @@
 /* Turns a song's notes (from song-midi.js) into a Desmos graph that plays it.
-   The main part of the chorus becomes a loop, and each instrument in it, except the singer, becomes one function
-   (a chord takes one for each of its notes). The notes are packed into the digits of a few numbers, and a handful
-   of formulas, the same for every song, turn those digits into a pitch and a loudness. Desmos draws the function
-   and plays it with tone(frequency, gain). */
+   The main part of the chorus becomes a loop, and each instrument in it, and the tune that is sung, becomes one
+   function (a chord takes one for each of its notes). The notes are packed into the digits of a few numbers, and a
+   handful of formulas, the same for every song, turn those digits into a pitch and a loudness. Desmos draws the
+   function and plays it with tone(frequency, gain). */
 const songGraph = (() => {
 const MOST = 10;  // the most lines with a pitch: a chord of three notes takes three
 
 /* What each family of instruments sounds like. dull: how fast its overtones get quieter.
    fade: seconds until it dies away. level: how loud it is next to the others. */
-const PIANO = { dull: 2, fade: 1.2, level: 1 }, PLUCK = { dull: 1.8, fade: 1, level: 1 }, BELL = { dull: 3, fade: 1, level: 1 };
+const PIANO = { dull: 2, fade: 1.2, level: 1 }, PLUCK = { dull: 1.8, fade: 1, level: 1 }, BELL = { dull: 3, fade: 1, level: 1 }, VOCAL = { dull: 1.8, fade: 8, level: .75 };
 const families = [
   PIANO, BELL, { dull: 1.7, fade: 8, level: .55 }, PLUCK, { dull: 1.4, fade: 2, level: .8 }, { dull: 1.9, fade: 8, level: .6 },
   { dull: 2.2, fade: 8, level: .6 }, { dull: 1.6, fade: 5, level: .55 }, { dull: 1.9, fade: 5, level: .65 }, { dull: 2.6, fade: 6, level: .9 },
@@ -153,11 +153,12 @@ const near = (a, b) => Math.abs(a.start - b.start) < .24;
 const together = notes => { const at = new Map(); for (const n of notes) { const t = Math.round(n.start * 8); (at.get(t) || at.set(t, []).get(t)).push(n); } return [...at.values()]; };
 const SUNG = /\b(vocals?|vox|voice|melody|singer|sung)\b/i, VOICE = p => p >= 52 && p <= 54 || p === 85;
 /* How much an instrument looks like someone singing: one note at a time, in the range of a voice, in an uneven rhythm
-   that seldom repeats. Most files also put the singer on channel 4, or on a voice or a wind instrument. */
+   that seldom repeats. Most files also put the singer on channel 4, or on a voice or a wind instrument. If the file
+   says it is a voice, it may be several people singing together. */
 function sings(g, from) {
   const { channel, program, track } = g.notes[0], chords = together(g.notes), gaps = new Map(), bars = new Map(), seen = new Map(), count = (map, k) => map.set(k, (map.get(k) || 0) + 1);
   const key = middle(g.notes.map(n => n.key));
-  if (g.drum || g.solo < .9 || key < 52 || key > 84 || program >> 3 === 4) return 0;
+  if (g.drum || g.solo < .9 && !VOICE(program) && !SUNG.test(track) || key < 52 || key > 84 || program >> 3 === 4) return 0;
   chords.forEach((c, i) => i && count(gaps, Math.round((c[0].start - chords[i - 1][0].start) * 4)));
   for (const n of g.notes) { const b = Math.floor((n.start - from + .1) / 4); bars.set(b, `${bars.get(b) || ''} ${n.key}@${Math.round((n.start - from - 4 * b) * 4)}`); }
   for (const text of bars.values()) count(seen, text);
@@ -165,8 +166,8 @@ function sings(g, from) {
   return (channel === 3 ? 2 : 0) + (SUNG.test(track) ? 3 : 0) + (VOICE(program) ? 2 : program >= 64 && program < 80 ? 1.5 : program >> 3 === 10 ? .5 : 0)
     + (even < .5 ? 1 : even < .6 ? .5 : 0) + (again < .5 ? .5 : again > .9 ? -.5 : 0);
 }
-/* Gives each instrument a role: bass, chords, riff or melody. The melody, and whatever sings along with it, is left out,
-   unless it is an instrumental or too little would remain. */
+/* Gives each instrument a role: bass, chords, riff or melody. The melody is what the singer sings, so an instrumental
+   has none: its tune is a riff. */
 function roles(all, loop, from) {
   for (const g of all) { const chords = together(g.notes); g.solo = chords.filter(c => new Set(c.map(n => n.key % 12)).size < 2).length / chords.length; }
   const parts = loop.filter(g => !g.drum), whole = g => all.find(a => a.id === g.id);
@@ -178,22 +179,15 @@ function roles(all, loop, from) {
   const tune = parts.filter(g => g !== bass && g.sings >= 2.5).sort((a, b) => b.sings - a.sings)[0], singers = parts.filter(g => VOICE(g.notes[0].program)).length;
   /* No drums, or only two or three instruments, and nothing called a voice: that is a piece without a singer. Three voices are a choir. */
   if (tune && singers < 3 && (singers || SUNG.test(tune.notes[0].track) || all.some(g => g.drum) && all.filter(g => !g.drum).length > 3)) {
-    const along = g => {
-      if (g === tune) return true;
-      if (g === bass || whole(g).solo < .8 && !VOICE(g.notes[0].program)) return false;
-      const chords = together(g.notes);
-      return chords.filter(c => tune.notes.some(n => near(n, c[0]) && c.some(o => (o.key - n.key) % 12 === 0))).length > .7 * chords.length;
-    };
-    const out = parts.filter(along), rest = parts.filter(g => !out.includes(g));
-    if (rest.length > 1 && rest.some(g => g.role !== 'riff')) for (const g of out) g.role = 'melody';
+    tune.role = 'melody'; tune.name = 'Voice'; tune.voice = VOCAL;
   }
   return parts;
 }
 /* Splits the parts into lines of one note at a time, and picks the ones that add the most to what is already there,
    so that two instruments with the same notes count once. */
 function pick(parts) {
-  const weigh = list => sum(list.map(n => Math.sqrt(Math.max(.25, Math.min(4, n.end - n.start))))), first = { bass: 9, chords: 3, riff: 3 }, picked = [];
-  let left = parts.filter(g => g.role !== 'melody').flatMap(g => {
+  const weigh = list => sum(list.map(n => Math.sqrt(Math.max(.25, Math.min(4, n.end - n.start))))), first = { melody: 99, bass: 9, chords: 3, riff: 3 }, picked = [];
+  let left = parts.flatMap(g => {
     const size = together(g.notes).map(c => new Set(c.map(n => n.key)).size).sort((a, b) => a - b), most = g.role === 'bass' ? 1 : Math.min(4, size[Math.floor(.9 * size.length)]);
     return voices(g.notes, most, g.role === 'bass').map((notes, i) => ({ ...g, part: g, notes, first: !i }));
   });
@@ -211,10 +205,10 @@ function pick(parts) {
   /* Louder and quieter instruments stay so, but only a little. The notes of a chord share its loudness. */
   const usual = middle(picked.map(l => l.gain)), main = picked.find(l => l.role === 'chords')?.id, order = parts.map(g => g.id);
   for (const l of picked) l.level = LEVELS[l.role === 'chords' && l.id !== main ? 'more' : l.role] / Math.sqrt(picked.filter(o => o.id === l.id).length) * soften(l.gain / usual);
-  const rank = l => ['bass', 'chords', 'riff'].indexOf(l.role) * 100 + order.indexOf(l.id);
+  const rank = l => ['melody', 'bass', 'chords', 'riff'].indexOf(l.role) * 100 + order.indexOf(l.id);
   return picked.sort((a, b) => rank(a) - rank(b) || middle(b.notes.map(n => n.key)) - middle(a.notes.map(n => n.key)));
 }
-const LEVELS = { bass: 1, chords: .9, more: .75, riff: .9, drum: .5 }, soften = x => Math.max(.75, Math.min(1.3, x ** .3));
+const LEVELS = { melody: 1.15, bass: 1, chords: .9, more: .75, riff: .9, drum: .5 }, soften = x => Math.max(.75, Math.min(1.3, x ** .3));
 
 /* ---- one instrument as steps, then as numbers ---- */
 /* Splits chords: the top notes are the first line, the next ones down the second, and so on. */
@@ -346,7 +340,7 @@ function graph({ notes, tempos, bars, chorus }, title) {
     return `\\operatorname{tone}(440\\cdot2^{\\frac{P(N_{${l.name}},\\operatorname{floor}(${l.grid}c),${m(l)})+${l.base}-69}{12}}h,${loud}h^{-${short(l.voice.dull)}})`;
   };
   const list = [
-    say(`${title}: the main part of the chorus, without the singing\n\n1. Click the speaker icon above to turn the sound on.\n2. Click the red button on the graph to play.`),
+    say(`${title}: the main part of the chorus\n\n1. Click the speaker icon above to turn the sound on.\n2. Click the red button on the graph to play.`),
     ...folder('The song: one function for each instrument, or for each note of its chords', false, () => [
       say(`x is time in beats, and f(x) is the pitch, counted in piano keys (60 is middle C). N holds the instrument's notes as the digits of a number.`),
       ...lines.flatMap(l => [
