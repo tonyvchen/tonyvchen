@@ -1,6 +1,6 @@
 /* Fun page: the Song to Desmos popup. A song is looked up by name in BitMidi's library, or comes in as a MIDI
-   file. song-midi.js reads its notes and song-graph.js writes them as functions. HELPER saves the graph and
-   the page moves to it. */
+   file. song-midi.js reads its notes and song-graph.js writes each instrument as a sum of sine waves. HELPER
+   saves the graph and the page moves to it. */
 {
 const HELPER = 'https://song.tonychen.cc';  // tools/song-helper
 const LIBRARY = 'https://bitmidi.com';
@@ -9,15 +9,12 @@ const box = $('song'), status = $('song-status'), view = $('song-view'), pick = 
 const say = text => { status.textContent = text; };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* One instrument as one unbroken line. at() turns a beat and a pitch into a place on the canvas. */
-function trace(c, line, from, to, at, width) {
-  c.strokeStyle = line.color; c.lineWidth = line.drum ? width / 2 : width; c.lineJoin = 'round';
+/* Draws one curve from x = from to x = to. place() turns a point of it into a place on the canvas. */
+function trace(c, curve, from, to, place, width) {
+  c.strokeStyle = curve.color; c.lineWidth = curve.drum ? width * .6 : width; c.lineJoin = c.lineCap = 'round';
   c.beginPath();
-  if (line.drum) { c.moveTo(...at(from, line.y)); c.lineTo(...at(to, line.y)); c.stroke(); return; }
-  let key = (line.notes.findLast(n => n.start <= from) || line.notes[0]).key;
-  c.moveTo(...at(from, key));
-  for (const n of line.notes) if (n.start > from && n.start < to && n.key !== key) { c.lineTo(...at(n.start, key)); key = n.key; c.lineTo(...at(n.start, key)); }
-  c.lineTo(...at(to, key)); c.stroke();
+  for (let i = 0, many = Math.max(2, Math.ceil((to - from) * 24)); i <= many; i++) { const x = from + (to - from) * i / many; c.lineTo(...place(x, curve.at(x))); }
+  c.stroke();
 }
 
 let job = 0, ready = null;  // job: which conversion is current. ready: a finished graph not yet saved.
@@ -93,14 +90,11 @@ async function fetchSong(song) {
 }
 
 /* ---- turning it into a graph ---- */
-/* Draws the busiest part of the song, from its start up to `done` (0 to 1). */
-function picture({ lines, beats, page, top, bottom }, done) {
-  const c = view.getContext('2d'), { width: w, height: h } = view, starts = lines.flatMap(l => l.drum ? [] : l.notes.map(n => n.start));
-  let from = 0, most = -1;
-  for (let at = 0; at < beats; at += page) { const count = starts.filter(s => s >= at && s < at + page).length; if (count > most) { most = count; from = at; } }
-  const at = (beat, y) => [(beat - from) / page * w, h * (.95 - .9 * (y - bottom) / (top - bottom))];
+/* Draws the graph's curves, up to `done` (0 to 1) of the way across. */
+function picture({ curves, beats, top, bottom }, done) {
+  const c = view.getContext('2d'), { width: w, height: h } = view, place = (x, y) => [x / beats * w, h * (.95 - .9 * (y - bottom) / (top - bottom))];
   c.globalAlpha = 1; c.fillStyle = '#fff'; c.fillRect(0, 0, w, h); c.globalAlpha = .9;
-  for (const l of lines) trace(c, l, from, from + page * done, at, 7);
+  for (const curve of curves) trace(c, curve, 0, beats * done, place, 7);
 }
 function convert(data, title) {
   const mine = ++job;
@@ -161,22 +155,21 @@ box.ondrop = e => { e.preventDefault(); box.classList.remove('over'); take(e.dat
 addEventListener('pageshow', e => { if (e.persisted && box.open) box.close(); });
 
 /* ---- the card: a made-up tune drifting past the line, the way the finished graph looks ---- */
-const art = $('song-art'), PACE = 1.6, LOOP = 16;  // beats a second, beats before the tune repeats
-const tune = (color, step, keys) => ({ color, notes: [-1, 0, 1].flatMap(k => keys.map((key, i) => ({ key, start: k * LOOP + i * step }))) });
-const cardLines = [
-  tune('#c74440', .5, [76, 76, 79, 83, 81, 79, 76, 76, 72, 72, 76, 81, 79, 76, 74, 74, 77, 77, 81, 84, 83, 81, 77, 77, 74, 74, 79, 83, 81, 79, 77, 74]),
-  tune('#388c46', 2, [64, 67, 60, 64, 65, 69, 62, 67]), tune('#fa7e19', 4, [59, 57, 57, 55]),
-  tune('#2d70b3', 1, [48, 48, 55, 52, 45, 45, 52, 48, 41, 41, 48, 45, 43, 43, 50, 47]),
-  { color: '#6042a6', drum: true, y: 35 }, { color: '#1a9c9c', drum: true, y: 31 },
+const art = $('song-art'), PACE = 1.6, w = Math.PI / 8;  // PACE: beats a second. The tune repeats every 16 beats.
+const waves = (color, y, list, drum) => ({ color, drum, at: x => y + list.reduce((sum, [size, k, turn]) => sum + size * Math.sin(k * w * x + turn), 0) });
+const cardCurves = [
+  waves('#c74440', 78, [[3.2, 1, .4], [2.4, 3, 1.1], [1.6, 5, 2.6], [1.1, 8, .2], [.7, 11, 1.7]]), waves('#388c46', 66, [[2.6, 2, 2.2], [1.4, 3, .5], [1, 6, 1.3]]),
+  waves('#fa7e19', 60, [[2, 1, 3.6], [1.1, 4, .9]]), waves('#2d70b3', 47, [[3, 4, 0], [2.1, 8, 1.2], [1.2, 12, 2.9]]),
+  waves('#6042a6', 36, [[.8, 8, 1.6], [.4, 16, 1.6]], true), waves('#1a9c9c', 32, [[.9, 4, 1.6], [.6, 12, 1.6]], true),
 ];
 function paint(time) {
   const r = Math.min(devicePixelRatio, 2), w = art.clientWidth, h = art.clientHeight;
   if (!w) return;
   if (art.width !== Math.round(w * r) || art.height !== Math.round(h * r)) { art.width = Math.round(w * r); art.height = Math.round(h * r); }
-  const c = art.getContext('2d'), beat = Math.max(34, w / 15), line = w * .24, now = time * PACE % LOOP, wide = Math.max(2.5, h / 80);
+  const c = art.getContext('2d'), beat = Math.max(34, w / 15), line = w * .24, now = time * PACE, wide = Math.max(2.5, h / 80);
   const at = (b, y) => [line + (b - now) * beat, h * (.95 - .74 * (y - 30) / 55)];
   c.setTransform(r, 0, 0, r, 0, 0); c.clearRect(0, 0, w, h);
-  for (const l of cardLines) trace(c, l, now - line / beat - .1, now + (w - line) / beat + .1, at, wide);
+  for (const curve of cardCurves) trace(c, curve, now - line / beat - .1, now + (w - line) / beat + .1, at, wide);
   c.globalAlpha = .4; c.fillStyle = getComputedStyle(art).color; c.fillRect(line - 1, h * .16, 2, h * .8); c.globalAlpha = 1;
 }
 let seen = false, last = 0, time = 0;

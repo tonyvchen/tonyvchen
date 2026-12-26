@@ -2,8 +2,8 @@
 const songMidi = (() => {
 const is = buffer => buffer.byteLength > 14 && new DataView(buffer).getUint32(0) === 0x4d546864;  // "MThd"
 
-/* Returns { notes, tempos }. A note is { key, start, end, gain, channel, program, drum } and a tempo is
-   { at, bpm }. Times are in beats from the first note. */
+/* Returns { notes, tempos, bars, seconds }. A note is { key, start, end, gain, channel, program, drum }, a tempo
+   is { at, bpm } and a bar is { at, beats }. Times are in beats from the first note. */
 function read(buffer) {
   const d = new DataView(buffer), tracks = d.getUint16(10), division = d.getUint16(12), events = [];
   if (!is(buffer)) throw new Error('not a MIDI file');
@@ -21,6 +21,7 @@ function read(buffer) {
         if (status === 0xff) {
           const type = d.getUint8(at++), size = number();
           if (type === 0x51) events.push({ tick, order: order++, tempo: d.getUint8(at) << 16 | d.getUint16(at + 1) });
+          if (type === 0x58) events.push({ tick, order: order++, bar: d.getUint8(at) * 4 / 2 ** d.getUint8(at + 1) });
           at += size;
           if (type === 0x2f) break;
         } else if (status >= 0xf0) { const size = number(); at += size; }
@@ -37,7 +38,7 @@ function read(buffer) {
   const notes = [], channels = Array.from({ length: 16 }, () => ({ program: 0, volume: 100, expression: 127, pedal: false, on: new Map(), held: [] }));
   /* A few files count in film frames instead of beats: call half a second a beat. */
   const perBeat = division & 0x8000 ? (256 - (division >> 8)) * (division & 255) / 2 : division;
-  const tempos = [{ at: 0, bpm: 120 }];
+  const tempos = [{ at: 0, bpm: 120 }], meters = [{ at: 0, bar: 4 }];
   let time = 0;
   const release = (c, key) => {
     const note = c.on.get(key);
@@ -48,6 +49,7 @@ function read(buffer) {
   for (const e of events) {
     time = e.tick / perBeat;
     if (e.tempo) { if (!(division & 0x8000)) tempos.push({ at: time, bpm: 6e7 / e.tempo }); continue; }
+    if (e.bar) { if (e.bar >= 1 && e.bar <= 8) meters.push({ at: time, bar: e.bar }); continue; }
     const c = channels[e.channel];
     if (!c) continue;
     if (e.kind === 9 && e.b) {
@@ -71,7 +73,9 @@ function read(buffer) {
   const speeds = tempos.map(t => ({ at: Math.max(0, t.at - first), bpm: t.bpm })).filter((t, i, all) => !all[i + 1] || all[i + 1].at > t.at);
   const last = notes.reduce((s, n) => Math.max(s, n.end), 0);
   const seconds = speeds.reduce((s, t, i) => s + Math.max(0, Math.min(last, speeds[i + 1]?.at ?? last) - t.at) * 60 / t.bpm, 0);
-  return { notes, tempos: speeds, seconds };
+  const bars = [];
+  meters.forEach(({ at, bar }, i) => { for (let b = at; b < Math.min(meters[i + 1]?.at ?? Infinity, last + first) - .01; b += bar) bars.push({ at: b - first, beats: bar }); });
+  return { notes, tempos: speeds, seconds, bars };
 }
 return { is, read };
 })();
