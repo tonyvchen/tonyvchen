@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fun — Tony Chen</title>
-<meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, and the playlist he has on repeat.">
+<meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, a tool that turns the chorus of a song into a Desmos graph you can play, and the playlist he has on repeat.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site-v12.css">
+<link rel="stylesheet" href="assets/css/song.css">
 <script src="assets/js/transitions.js"></script>
 <script>/* Apply a saved theme before first paint. */
 try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -34,6 +35,8 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript
       <!-- fun.js sets src only when the player is close to the screen: it is several MB. -->
       <iframe data-src="https://open.spotify.com/embed/playlist/2M1GiEs6NqFZ9Oj4sjM3Sh?utm_source=generator" title="Spotify playlist" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>
     </div>
+    <button class="tile song" id="song-card" type="button" aria-haspopup="dialog" data-spot="song-to-desmos"><span class="cap">Fun · Song to Desmos</span><svg class="go" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.500 6H14v6.500"/></svg>
+      <canvas id="song-art" aria-hidden="true"></canvas></button>
     <div class="tile" data-spot="hand-pendulum"><p class="cap">Fun · Hand Pendulum</p><canvas data-pend aria-label="A double pendulum you can drag"></canvas></div>
     <div class="tile wide photo cam" id="pendulum" data-spot="pendulum">
       <p class="cap">Fun · Hand Pendulum, on camera</p>
@@ -69,6 +72,23 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript
   </div>
 </main>
 
+<dialog id="song" class="song-box" aria-labelledby="song-title">
+  <button id="song-close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  <h2 id="song-title">Song to Desmos</h2>
+  <form id="song-search" role="search">
+    <input type="search" id="song-name" aria-label="Song name" placeholder="Type a song name" autocomplete="off" enterkeyhint="search">
+    <button type="submit">Search</button>
+  </form>
+  <p id="song-status" role="status" tabindex="-1"></p>
+  <ul id="song-list" hidden></ul>
+  <canvas id="song-view" width="1200" height="600" role="img" aria-label="The graph, with one line for each instrument" hidden></canvas>
+  <div class="song-do" id="song-do">
+    <button type="button" id="song-pick">Use a MIDI file</button>
+    <input type="file" id="song-file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
+  </div>
+  <p class="song-note">This loops the main part of the chorus. The singing becomes a tune without words. It finds the chorus by itself, so it can sometimes pick another part. Songs come from <a href="https://bitmidi.com" target="_blank" rel="noopener">BitMidi</a>, a free library of fan-made versions. Your graph is saved on Desmos, where anyone with the link can open it.</p>
+</dialog>
+
 <footer><p>Tony Chen</p></footer>
 
 <div id="cookies" role="region" aria-label="Cookie preferences" hidden>
@@ -80,5 +100,8 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript
 <script src="assets/js/site-v4.js"></script>
 <script src="assets/js/pendulum.js"></script>
 <script src="assets/js/fun.js"></script>
+<script src="assets/js/song-graph.js"></script>
+<script src="assets/js/song-midi.js"></script>
+<script src="assets/js/song.js"></script>
 </body>
 </html>
