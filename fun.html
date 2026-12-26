@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fun — Tony Chen</title>
-<meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, a tool that turns any song into a Desmos graph, and the playlist he has on repeat.">
+<meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, a tool that turns songs into Desmos graphs, and the playlist he has on repeat.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site-v12.css">
 <link rel="stylesheet" href="assets/css/song.css">
@@ -83,11 +83,10 @@ if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.currentScript
   <ul id="song-list" hidden></ul>
   <canvas id="song-view" width="1200" height="600" hidden></canvas>
   <div class="song-do" id="song-do">
-    <button type="button" id="song-pick">Choose a file</button>
-    <button type="button" id="song-mic">Record with the microphone</button>
-    <input type="file" id="song-file" accept="audio/*,video/*,.mid,.midi" hidden>
+    <button type="button" id="song-pick">Use a MIDI file</button>
+    <input type="file" id="song-file" accept=".mid,.midi,audio/midi,audio/x-midi" hidden>
   </div>
-  <p class="song-note">Search looks through <a href="https://bitmidi.com" target="_blank" rel="noopener">BitMidi</a>, a free library of fan-made versions. Your own files and recordings stay on your device. Only the finished graph goes to Desmos, where anyone with the link can open it.</p>
+  <p class="song-note">Search looks through <a href="https://bitmidi.com" target="_blank" rel="noopener">BitMidi</a>, a free library of fan-made versions. The finished graph is saved on Desmos, where anyone with the link can open it.</p>
 </dialog>
 
 <footer><p>Tony Chen</p></footer>
