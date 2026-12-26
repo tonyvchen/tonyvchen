@@ -118,9 +118,25 @@ async function listen({ seconds, at: waves, blur = .01 }, heard = () => {}) {
   return { fps, tones, frames, notes, volume: Math.min(1.5, 1.1 / Math.sqrt(loud)) };
 }
 
+/* The picture shows less than the sound holds, or Desmos would spend its time drawing instead of playing:
+   ten columns a second, each the loudest moment of its tenth, and only its DOTS loudest waves. */
+const DOTS = 10, WIDE = 24, PAST = 6;  // columns on screen, and how many of them have already played
+function picture({ fps, tones, frames, notes }) {
+  const columns = Math.ceil(frames / fps * 10), out = new Uint32Array((columns + WIDE) * DOTS);  // blank at both ends
+  for (let c = 0; c < columns; c++) {
+    let best = [], most = -1;
+    for (let t = Math.floor(c * fps / 10); t < Math.min(frames, (c + 1) * fps / 10); t++) {
+      const now = [...notes.subarray(t * tones, (t + 1) * tones)], sum = now.reduce((s, x) => s + x % 100, 0);
+      if (sum > most) { most = sum; best = now; }
+    }
+    out.set(best.sort((a, b) => b % 100 - a % 100).slice(0, DOTS), (PAST + c) * DOTS);
+  }
+  return out;
+}
+
 /* The Desmos calculator state: what its own Save button would store. */
-function graph({ fps, tones, frames, notes, volume }, title) {
-  const per = Math.floor(LIST / tones) * tones, chunks = Math.ceil(notes.length / per), length = +(frames / fps).toFixed(2);
+function graph(song, title) {
+  const { fps, tones, frames, notes, volume } = song, dots = picture(song), length = +(frames / fps).toFixed(2);
   const L = '\\left', R = '\\right', B = L + '\\{', E = R + '\\}';
   const fn = (name, ...a) => `\\operatorname{${name}}${L}(${a.join(',')}${R})`;
   let id = 0;
@@ -132,8 +148,19 @@ function graph({ fps, tones, frames, notes, volume }, title) {
     return [f, ...items().map(e => ({ ...e, folderId: f.id }))];
   };
   const slide = (max, more) => ({ slider: { hardMin: true, hardMax: true, min: '0', max, ...more } });
-  /* The song is longer than one Desmos list can be, so s(q) looks in the list that holds number q. */
-  const look = Array.from({ length: chunks }, (_, k) => `${fn('floor', '\\frac{q}{m}')}=${k}:S_{${k}}${L}[${fn('mod', 'q', 'm')}+1${R}]`).join(',');
+  /* A song is longer than one Desmos list can be, so it is cut into several, S_0, S_1 and so on. row() reads
+     `count` numbers in a row, starting at number `from` (a multiple of `step`). The lists overlap by a row, so a
+     row is always inside one list and Desmos only has to look in that one, which keeps playback smooth. */
+  const size = (count, step) => Math.floor((LIST - count) / step) * step;
+  const lists = (name, all, count, step) => {
+    const cut = size(count, step);
+    return Array.from({ length: Math.ceil(all.length / cut) }, (_, k) => put(`${name}_{${k}}=${L}[${all.subarray(k * cut, (k + 1) * cut + count).join(',')}${R}]`));
+  };
+  const row = (to, name, all, from, count, step) => {
+    const cut = size(count, step), k = `k_{${name}}`, j = `j_{${name}}`;
+    return [put(`${k}=${fn('floor', `\\frac{${from}}{${cut}}`)}`), put(`${j}=${from}-${cut}${k}+${L}[1...${count}${R}]`),
+      put(`${to}=${B}${Array.from({ length: Math.ceil(all.length / cut) }, (_, i) => `${k}=${i}:${name}_{${i}}${L}[${j}${R}]`).join(',')}${E}`)];
+  };
   const button = (label, when, to) => show(`${L}(0.5T,-2.1${R})${B}p=${when}${E}`, {
     color: '#c74440', pointSize: '44', pointOpacity: '1', label, showLabel: true, labelSize: '1.4', labelOrientation: 'below',
     clickableInfo: { enabled: true, latex: `p\\to${to}` } });
@@ -143,30 +170,28 @@ function graph({ fps, tones, frames, notes, volume }, title) {
     ...folder('How it works', () => [
       say('Any sound is a stack of sine waves. The lists S hold the loudest waves in the song, many times a second. Each number is pitch × 100 + loudness, and tone() plays them all at once.'),
       put('p=0'), put('c=0', slide('T')), put(`v=${volume.toFixed(3)}`, slide('2')),
-      put(`T=${length}`), put(`r=${fps}`), put(`n=${tones}`), put(`m=${per}`),
-      put(`i=${fn('min', fn('floor', 'cr'), frames - 1)}`),
-      put(`s${L}(q${R})=${B}${look}${E}`),
-      put(`N=s${L}(in+${L}[0...n-1${R}]${R})`),
+      put(`T=${length}`),
+      put(`i=${fn('min', fn('floor', `${fps}c`), frames - 1)}`),
+      ...row('N', 'S', notes, `${tones}i`, tones, tones),
       put(`F=${LOW}\\cdot2^{\\frac{${fn('floor', '\\frac{N}{100}')}}{${STEPS}}}`),
       put(`g${L}(x${R})=${B}x>0:10^{${FLOOR / 20}${L}(x-99${R})},0${E}`),
       put(`A=vg${L}(${fn('mod', 'N', '100')}${R})`),
     ]),
     ...folder('Picture', () => [
-      put('w=30'),
-      put(`J=${L}[0...wn-1${R}]`),
-      put(`K=i-6+2${fn('floor', '\\frac{J}{n}')}`),
-      put(`D=${B}0\\le K<${frames}:s${L}(${fn('max', 0, fn('min', 'K', frames - 1))}n+${fn('mod', 'J', 'n')}${R}),0${E}`),
+      say('The same waves as dots, thinned out to ten columns a second: across is time, up is pitch, and bigger is louder.'),
+      put(`b=${fn('floor', '10c')}`),
+      ...row('D', 'V', dots, `${DOTS}b`, WIDE * DOTS, DOTS),
+      put(`K=b+${fn('floor', `\\frac{${L}[0...${WIDE * DOTS - 1}${R}]}{${DOTS}}`)}`),
       put(`H=\\frac{${fn('floor', '\\frac{D}{100}')}}{${STEPS}}`),
       put(`O=g${L}(${fn('mod', 'D', '100')}${R})`),
       put(`C=${fn('hsv', '300-34H', '0.75', '0.85')}`),
-      show(`${L}(T\\frac{K-cr+6}{2w},H${R})`, { colorLatex: 'C', pointSize: '5+22O^{0.5}', pointOpacity: '0.15+0.8O^{0.35}' }),
-      show(`x=\\frac{3T}{w}${B}0<y<9${E}`, { color: '#000000', lineOpacity: '0.35', lineWidth: '2' }),
+      show(`${L}(T\\frac{K-10c}{${WIDE}},H${R})`, { colorLatex: 'C', pointSize: '5+22O^{0.5}', pointOpacity: '0.15+0.8O^{0.35}' }),
+      show(`x=\\frac{${PAST}T}{${WIDE}}${B}0<y<9${E}`, { color: '#000000', lineOpacity: '0.35', lineWidth: '2' }),
       show(`y=-0.8${B}0\\le x\\le T${E}`, { color: '#2d70b3', lineOpacity: '0.35', lineWidth: '6' }),
       show(`${L}(c,-0.8${R})`, { color: '#2d70b3', pointSize: '20', dragMode: 'X' }),
       button('Play', 0, 1), button('Pause', 1, 0),
     ]),
-    ...folder('Song data', () => Array.from({ length: chunks }, (_, k) =>
-      put(`S_{${k}}=${L}[${notes.subarray(k * per, (k + 1) * per).join(',')}${R}]`))),
+    ...folder('Song data', () => [...lists('S', notes, tones, tones), ...lists('V', dots, WIDE * DOTS, DOTS)]),
   ];
   return {
     version: 11, randomSeed: '0123456789abcdef0123456789abcdef',
