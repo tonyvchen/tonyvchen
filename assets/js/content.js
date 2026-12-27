@@ -60,6 +60,8 @@ const quotes = [
   'The derivative of one’s action defines the trajectory of one’s life.',
   'Tomorrow will be a better tomorrow if we suffer today.',
   'How lucky we are to have something that makes saying goodbye so hard.',
+  'There must be an opposite to suicide, where someone suddenly and radically decides to start living, and rescues their life from meaninglessness. The way of victory: never forget you’re born to win.',
+  'There is nothing I hate more than the deformation and muzzling of the individual voice. … Let not yourself be stifled.',
 ];
 
 /* From the resume PDF: [heading, [[title, dates, points]]] */
