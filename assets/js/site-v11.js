@@ -131,11 +131,12 @@ function buildCollage() {
   if (!box) return;
   const want = box.clientWidth > 1000 ? 3 : 2;
   if (cols.length !== want) {
-    cols.splice(0).forEach(c => c.el.remove());
+    cols.splice(0).forEach(c => c.el.parentNode.remove());
     Array.from({ length: want }, (_, i) => collage.filter((_, k) => k % want === i)).forEach((set, i) => {
-      const el = document.createElement('div');
-      el.className = 'col';
-      box.append(el);
+      /* The lane stays put and rounds the corners; the column of photos moves inside it. */
+      const lane = document.createElement('div'), el = document.createElement('div');
+      lane.className = 'lane'; el.className = 'col';
+      lane.append(el); box.append(lane);
       cols.push({ el, set, y: i * 140, dir: i % 2 ? -1 : 1, n: 0 });
     });
   }

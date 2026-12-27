@@ -8,7 +8,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v10.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v11.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -47,11 +47,12 @@ nav button:focus-visible::after{opacity:1;visibility:visible}
 .intro a{--glow:light-dark(#0000006b,#ffffff94);text-shadow:0 0 .32em var(--glow),0 0 .8em var(--glow);transition:text-shadow .25s}
 .intro a:hover,.intro a:focus-visible{--glow:light-dark(#000000c7,#ffffffeb)}
 .collage{position:relative;overflow:hidden;display:flex;gap:var(--gap);height:calc(100vh - 60px);height:calc(100svh - 60px);border-radius:8px}
-.col{flex:1;will-change:transform;align-self:flex-start}
+.lane{flex:1;overflow:hidden;border-radius:8px}
+.col{will-change:transform}
 .col img{width:100%;object-fit:cover;border-radius:8px;margin-bottom:10px;background:var(--tile)}
 #pause{position:absolute;z-index:1;right:12px;bottom:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
-/* side by side with the text, the photos start level with the top of the nav; the text stays clear of it */
-@media(min-width:900.02px){.hero{padding-top:12px}.intro{margin-top:48px}.collage{height:calc(100vh - 12px);height:calc(100svh - 12px)}}
+/* side by side with the text, the photos fill the window with the same gap above and below; the text stays clear of the nav */
+@media(min-width:900.02px){.hero{padding-top:12px}.intro{margin-top:48px}.collage{height:calc(100vh - 24px);height:calc(100svh - 24px)}}
 .i-play,.off .i-pause{display:none}.off .i-play{display:inline}
 
 /* tiles */
