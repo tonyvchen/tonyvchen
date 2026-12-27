@@ -214,9 +214,9 @@ const inView = el => { const r = el.getBoundingClientRect(); return r.height && 
 function tick(t) {
   const dt = last ? Math.min((t - last) / 1000, .04) : 0;
   last = t;
-  /* Scrolling the page pushes the photos along too. */
+  /* Scrolling the page nudges the photos along too. Both speeds are low on purpose: faster ones made visitors motion sick. */
   const dy = Math.abs(scrollY - lastY); lastY = scrollY;
-  if (cols.length && inView(box)) place((running ? dt * 34 : 0) + (motion.calm ? 0 : dy * .35));
+  if (cols.length && inView(box)) place((running ? dt * 12 : 0) + (motion.calm ? 0 : dy * .05));
   if (tree && !motion.calm && inView($('tree'))) tree.step(dt);
   for (const s of pends) if ((s.grab || !motion.calm) && inView(s.cv)) swing(s, dt);
   awake = busy();
