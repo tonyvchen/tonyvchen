@@ -85,7 +85,7 @@ const store = (k, v) => {  // read, write (v) or remove (v = null); undefined if
   try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return undefined; }
 };
 const consent = store('cookie-consent');
-/* Each setting's label is also the caption that shows after hovering it (site-v18.css). */
+/* Each setting's label is also the caption that shows after hovering it (site-v19.css). */
 const showTheme = () => $('theme').setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
 showTheme();
@@ -131,11 +131,12 @@ function buildCollage() {
   if (!box) return;
   const want = box.clientWidth > 1000 ? 3 : 2;
   if (cols.length !== want) {
-    cols.splice(0).forEach(c => c.el.remove());
+    cols.splice(0).forEach(c => c.el.parentNode.remove());
     Array.from({ length: want }, (_, i) => collage.filter((_, k) => k % want === i)).forEach((set, i) => {
-      const el = document.createElement('div');
-      el.className = 'col';
-      box.append(el);
+      /* The lane stays put and rounds the corners; the column of photos moves inside it. */
+      const lane = document.createElement('div'), el = document.createElement('div');
+      lane.className = 'lane'; el.className = 'col';
+      lane.append(el); box.append(lane);
       cols.push({ el, set, y: i * 140, dir: i % 2 ? -1 : 1, n: 0 });
     });
   }
