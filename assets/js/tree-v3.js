@@ -1,7 +1,7 @@
 /* A tree of cards you can drag around. Every node has a home spot; springs pull it there,
    neighbours tug on each other through the branches, and overlapping cards push apart.
    nodes: [{ id, up (parent id), html, w, h }]. Where they go is random: see scatter(). */
-function makeTree(stage, nodes, calm) {
+function makeTree(stage, nodes) {
   const SVG = 'http://www.w3.org/2000/svg';
   const wires = document.createElementNS(SVG, 'svg');
   wires.setAttribute('aria-hidden', 'true');
@@ -55,7 +55,7 @@ function makeTree(stage, nodes, calm) {
     for (const n of nodes) {
       n.ax = fit(n.ax, n.bw / 2, W); n.ay = fit(n.ay, n.bh / 2, H);
       /* The first time, cards start partway up their branch and grow out from it. */
-      const from = first && !calm && n.parent ? .45 : 0;
+      const from = first && !motion.calm && n.parent ? .45 : 0;
       n.px = n.ax + (from ? (n.parent.ax - n.ax) * from : 0);
       n.py = n.ay + (from ? (n.parent.ay - n.ay) * from : 0);
       n.vx = n.vy = 0;
@@ -213,7 +213,8 @@ function makeTree(stage, nodes, calm) {
       n.wire.setAttribute('d', `M${at(0, 0)}C${at(.35, bend)} ${at(.7, -bend * .8)} ${at(1, 0)}`);
     }
   }
-  const settle = () => { if (calm) for (let i = 0; i < 90; i++) step(1 / 60); };
+  /* While motion is off, cards go straight to where the springs would have taken them. */
+  const settle = () => { if (motion.calm) for (let i = 0; i < 90; i++) step(1 / 60); };
 
   /* Light up everything between a card and the root, plus whatever hangs off it. */
   function trace(n) {
@@ -266,7 +267,7 @@ function makeTree(stage, nodes, calm) {
       if (n !== root) for (const m of family(n)) { m.ax = m === n ? x : fit(m.ax + mx, m.bw / 2, W); m.ay = m === n ? y : fit(m.ay + my, m.bh / 2, H); }
       else { n.ax = x; n.ay = y; }
       if (n.parent) { n.parent.vx += mx * 1.2; n.parent.vy += my * 1.2; }
-      if (calm) settle();
+      if (motion.calm) settle();
     });
     n.el.addEventListener('pointerup', drop);
     n.el.addEventListener('pointercancel', drop);
@@ -277,14 +278,14 @@ function makeTree(stage, nodes, calm) {
     n.el.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
   }
 
-  return { layout, step, shuffle };
+  return { layout, step, settle, shuffle };
 
   /* Deal a new scatter and glide to it. */
   function shuffle() {
     seed = Math.random() * 2 ** 32 >>> 0;
     const was = nodes.map(n => [n.px, n.py]);
     layout(true);
-    if (!calm) nodes.forEach((n, i) => { [n.px, n.py] = was[i]; });
+    if (!motion.calm) nodes.forEach((n, i) => { [n.px, n.py] = was[i]; });
     born = 0;
     draw();
   }

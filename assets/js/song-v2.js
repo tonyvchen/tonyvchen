@@ -7,7 +7,6 @@ const LIBRARY = 'https://bitmidi.com';
 const $ = id => document.getElementById(id);
 const box = $('song'), status = $('song-status'), view = $('song-view'), pick = $('song-pick'), list = $('song-list'), form = $('song-search');
 const say = text => { status.textContent = text; };
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* The path of one curve from beat `from` to beat `to`. place() turns a point of it into a place on the canvas. */
 function trace(curve, from, to, place) {
@@ -119,7 +118,7 @@ function convert(data, title) {
       return;
     }
     view.hidden = false;
-    if (!calm) {
+    if (!motion.calm) {
       const began = performance.now();
       const draw = now => { if (mine !== job) return; const done = Math.min(1, Math.max(0, now - began) / 1600); picture(graph, done); if (done < 1) requestAnimationFrame(draw); };
       draw(began);
@@ -196,13 +195,17 @@ function paint(time) {
   cardCurves.forEach((curve, i) => ink(c, curve, paths[i], Math.max(2.5, h / 110)));
   c.setTransform(r, 0, 0, r, 0, 0); c.fillStyle = '#888'; c.fillRect(line - 1, h * .16, 2, h * .81);
 }
-let seen = false, last = 0, time = 0;
+let seen = false, going = false, last = 0, time = 0;
 function run(t) {
-  if (!seen) return;
+  going = seen && !motion.calm;
+  if (!going) return;
   time += last ? Math.min(.05, (t - last) / 1000) : 0; last = t;
   if (!box.open) paint(time);
   requestAnimationFrame(run);
 }
-if (calm) { paint(0); addEventListener('resize', () => paint(0)); }
-else new IntersectionObserver(([e]) => { const was = seen; seen = e.isIntersecting; if (seen && !was) { last = 0; requestAnimationFrame(run); } }).observe(art);
+const start = () => { if (!going) { going = true; last = 0; requestAnimationFrame(run); } };
+paint(0);
+new IntersectionObserver(([e]) => { seen = e.isIntersecting; start(); }).observe(art);
+motion.watch(start);
+addEventListener('resize', () => { if (!going) paint(time); });
 }

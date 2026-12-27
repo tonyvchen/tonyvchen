@@ -1,4 +1,4 @@
-/* Fun page: the Song to Desmos card and its popup (song.js) */
+/* Fun page: the Song to Desmos card and its popup (song-v2.js) */
 .song{grid-column:1/-1;aspect-ratio:3.2;padding:0;text-align:left}
 .song canvas{cursor:inherit;touch-action:auto}
 .song-box{width:min(620px,calc(100vw - 32px));padding:clamp(22px,3.5vw,40px);font-size:17px}
