@@ -1,6 +1,6 @@
 /* A tree of cards you can drag around. Every node has a home spot; springs pull it there,
    neighbours tug on each other through the branches, and overlapping cards push apart.
-   nodes: [{ id, up (parent id), html, w, h }]. Where they go is random: see scatter(). */
+   nodes: [{ id, up (parent id), html, w, h, max (widest share of a narrow screen, .62 if left out) }]. Where they go is random: see scatter(). */
 function makeTree(stage, nodes) {
   const SVG = 'http://www.w3.org/2000/svg';
   const wires = document.createElementNS(SVG, 'svg');
@@ -42,11 +42,14 @@ function makeTree(stage, nodes) {
       n.bend = (rnd() < .5 ? -1 : 1) * (.08 + rnd() * .22);
       if (!n.w) { n.bw = n.el.offsetWidth; n.bh = n.el.offsetHeight; continue; }
       /* Every card gets its own size too: a 325px project is about 240 to 360 on a laptop, 160 to 220 on a phone. */
-      const size = Math.min((.5 + .42 * k) * (.8 + rnd() * .4), W * .62 / n.w);
+      const size = Math.min((.5 + .42 * k) * (.8 + rnd() * .4), W * (n.max || .62) / n.w);
       n.el.style.width = (n.bw = Math.round(Math.max(n.w * size, 104))) + 'px';
       n.bh = Math.round(n.h * size);
       const words = n.el.querySelector('h2');  // grow a card rather than let its text run into the label
-      if (words) n.bh = Math.max(n.bh, words.offsetHeight + n.el.querySelector('.cap').offsetHeight + 30);
+      if (words) {
+        const cap = n.el.querySelector('.cap');
+        n.bh = Math.max(n.bh, words.offsetHeight + cap.offsetHeight + cap.offsetTop * 2 + 14);
+      }
       n.el.style.height = n.bh + 'px';
     }
     scatter(rnd);
