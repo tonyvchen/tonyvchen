@@ -7,7 +7,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v8.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v9.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -76,7 +76,7 @@ a.tile:hover img,.fun .tile:hover :is(video,iframe,canvas){transform:scale(1.03)
 .node .go{top:9px;right:9px;width:16px;height:16px}
 .node h2{left:12px;right:12px;bottom:11px;font-size:19px;line-height:1.15}
 .node.winter h2{font-size:28px}
-.node.quote h2{left:20px;right:20px;bottom:18px;font-size:28px;line-height:1.2}.node.quote .cap{top:14px;left:20px}
+.node.quote h2{left:20px;right:20px;bottom:18px;font-size:28px;line-height:1.2;text-wrap:pretty}.node.quote .cap{top:14px;left:20px}
 .node img{pointer-events:none}
 .node:hover img,.node.held img{transform:scale(1.06)}
 .hint{margin:0;text-align:center;color:var(--soft)}

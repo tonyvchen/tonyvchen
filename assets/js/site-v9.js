@@ -37,7 +37,7 @@ const tree = $('tree') && makeTree($('tree'), [
   card({ id: 'ucla', up: 'resume', name: 'Class of 2030', href: '/resume#ucla', w: 225, h: 132, body: '<h2>Electrical Engineering at UCLA</h2>' }),
   card({ id: 'pendulum', up: 'fun', name: 'Hand Pendulum', href: '/fun#hand-pendulum', w: 235, h: 240, body: '<canvas data-pend aria-label="A double pendulum you can drag"></canvas>' }),
   card({ id: 'playlist', up: 'fun', name: 'Playlist', href: '/fun#playlist', look: 'winter', w: 230, h: 160, body: '<h2>I Miss Winter</h2>' }),
-  card({ id: 'quote', up: 'fun', name: 'Quote', look: 'quote', w: 480, h: 310, max: .92, body: `<h2>${quotes[Math.floor(Math.random() * quotes.length)]}</h2>` }),
+  card({ id: 'quote', up: 'fun', name: 'Quote', look: 'quote', w: 480, h: 310, max: .92, hug: true, body: `<h2>${quotes[Math.floor(Math.random() * quotes.length)]}</h2>` }),
   card({ id: 'hi', up: 'contact', name: 'Say hi', href: '/contact', w: 165, h: 108, body: '<h2>Email me</h2>' }),
 ]);
 if (tree) $('shuffle').onclick = () => { tree.shuffle(); pends.forEach(s => swing(s, 0)); };

@@ -1,6 +1,7 @@
 /* A tree of cards you can drag around. Every node has a home spot; springs pull it there,
    neighbours tug on each other through the branches, and overlapping cards push apart.
-   nodes: [{ id, up (parent id), html, w, h, max (widest share of a narrow screen, .62 if left out) }]. Where they go is random: see scatter(). */
+   nodes: [{ id, up (parent id), html, w, h, max (widest share of a narrow screen, .62 if left out),
+   hug (size the words to fill the card, then the card to fit the words) }]. Where they go is random: see scatter(). */
 function makeTree(stage, nodes) {
   const SVG = 'http://www.w3.org/2000/svg';
   const wires = document.createElementNS(SVG, 'svg');
@@ -48,7 +49,17 @@ function makeTree(stage, nodes) {
       const words = n.el.querySelector('h2');  // grow a card rather than let its text run into the label
       if (words) {
         const cap = n.el.querySelector('.cap');
-        n.bh = Math.max(n.bh, words.offsetHeight + cap.offsetHeight + cap.offsetTop * 2 + 14);
+        const need = () => words.offsetHeight + cap.offsetHeight + cap.offsetTop * 2 + 14;
+        if (n.hug) {
+          words.style.fontSize = '';
+          const least = parseFloat(getComputedStyle(words).fontSize);
+          for (let px = least * 1.7; px > least; px -= 1) {
+            words.style.fontSize = px + 'px';
+            if (need() <= n.bh) break;
+            words.style.fontSize = '';
+          }
+          n.bh = need();
+        } else n.bh = Math.max(n.bh, need());
       }
       n.el.style.height = n.bh + 'px';
     }
