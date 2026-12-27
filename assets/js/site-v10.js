@@ -27,7 +27,7 @@ const shot = (id, box) => {
 };
 const branch = (id, name) => ({ id, up: 'tony', html: `<a class="knot" href="/${id}">${name}</a>` });
 const tree = $('tree') && makeTree($('tree'), [
-  { id: 'tony', html: '<div class="knot trunk">Tony</div>' },
+  { id: 'tony', html: '<div class="knot trunk name"><i>Tony</i></div>' },
   branch('projects', 'Projects'), branch('resume', 'Resume'), branch('fun', 'Fun'), branch('contact', 'Contact'),
   shot('electric-vehicle', { w: 325, h: 225 }),
   shot('ftc', { w: 255, h: 305 }),
@@ -50,7 +50,7 @@ const links = [...document.querySelectorAll('#nav a')], pill = document.querySel
 const here = links.find(a => a.hasAttribute('aria-current'));
 const slide = a => { pill.style.width = a.offsetWidth + 'px'; pill.style.transform = `translateX(${a.offsetLeft}px)`; };
 const settle = () => { pill.style.transition = 'none'; slide(here); void pill.offsetWidth; pill.style.transition = ''; };
-links.forEach(a => { a.onpointerenter = () => slide(a); });
+[...links, $('motion'), $('theme')].forEach(a => { a.onpointerenter = () => slide(a); });
 $('nav').onpointerleave = () => slide(here);
 document.fonts.ready.then(() => { settle(); if (tree) tree.layout(true); });
 
@@ -85,14 +85,19 @@ const store = (k, v) => {  // read, write (v) or remove (v = null); undefined if
   try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return undefined; }
 };
 const consent = store('cookie-consent');
+/* Each setting's label is also the caption that shows after hovering it (site-v18.css). */
+const showTheme = () => $('theme').setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
+showTheme();
 $('theme').onclick = () => {
   root.dataset.theme = isDark() ? 'light' : 'dark';
+  showTheme();
   if (store('cookie-consent') === 'accepted') store('theme', root.dataset.theme);
   pends.forEach(s => swing(s, 0));
 };
 
 /* ---- motion on and off (motion.js keeps the choice) ---- */
-const showMotion = () => $('motion').setAttribute('aria-label', $('motion').title = motion.calm ? 'Turn motion on' : 'Turn motion off');
+const showMotion = () => $('motion').setAttribute('aria-label', motion.calm ? 'Turn motion on' : 'Turn motion off');
 $('motion').onclick = motion.toggle;
 motion.watch(() => {
   root.classList.add('pt-vt');  // or the page would rise in again when motion comes back
