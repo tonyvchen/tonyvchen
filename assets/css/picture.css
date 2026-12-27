@@ -1,0 +1,24 @@
+/* Fun page: the Picture to Text card and its popup (picture.js). Always dark letters on cream paper. */
+.picture{padding:0;text-align:left;background:#fefbe2}
+.picture .cap,.picture .go{color:#6b6858}
+.picture canvas{cursor:inherit;touch-action:auto}
+.fun .song{grid-column:span 2;aspect-ratio:auto}  /* it used to fill the row; now it shares it with this card */
+@media(max-width:1120px){.fun .song,.fun .picture{grid-column:1/-1;aspect-ratio:2.4}}
+@media(max-width:760px){.fun .song{aspect-ratio:4/3}.fun .picture{aspect-ratio:1}}
+
+.picture-box{width:min(760px,calc(100vw - 32px));padding:clamp(22px,3.5vw,40px);font-size:17px}
+.picture-box h2{font-size:clamp(1.8rem,3vw,2.6rem);margin-right:44px}
+.picture-box p{margin:.7em 0 0;text-wrap:pretty}
+#picture-view{display:block;max-width:100%;max-height:56dvh;margin:18px auto 0;border-radius:8px;background:#fefbe2}
+#picture-status:empty{display:none}
+.picture-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:14px}
+.picture-row button{min-height:44px;padding:0 18px;border-radius:8px;background:light-dark(#0000000d,#ffffff1a)}
+.picture-row .main{background:var(--ink);color:var(--bg)}
+#picture-knobs{gap:8px 28px}
+#picture-knobs label{display:flex;align-items:center;gap:10px;min-height:44px}
+#picture-knobs input{accent-color:var(--ink);margin:0}
+#picture-detail{width:clamp(120px,24vw,200px)}
+#picture-alone{width:20px;height:20px}
+.picture-box .picture-note{color:var(--soft);line-height:1.4}
+.picture-box.over{outline:2px dashed var(--soft);outline-offset:-10px}
+#picture-close{position:absolute;top:14px;right:14px;width:44px;height:44px;display:grid;place-items:center;border-radius:12px}

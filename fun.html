@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Fun — Tony Chen</title>
-<meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, a tool that turns the chorus of a song into a Desmos graph you can play, and the playlist he has on repeat.">
+<meta name="description" content="Fun things on Tony Chen's site: a hand-tracking pendulum you play with through your webcam, a tool that turns the chorus of a song into a Desmos graph you can play, a tool that types out your picture or camera in letters and punctuation, and the playlist he has on repeat.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="assets/css/site-v14.css">
 <link rel="stylesheet" href="assets/css/song.css">
+<link rel="stylesheet" href="assets/css/picture.css">
 <script src="assets/js/motion.js"></script>
 <script src="assets/js/transitions-v2.js"></script>
 <script>/* Apply a saved theme before first paint. */
@@ -41,6 +42,8 @@ if(motion.calm)document.currentScript.previousElementSibling.removeAttribute('au
     </div>
     <button class="tile song" id="song-card" type="button" aria-haspopup="dialog" data-spot="song-to-desmos"><span class="cap">Fun · Song to Desmos</span><svg class="go" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.500 6H14v6.500"/></svg>
       <canvas id="song-art" aria-hidden="true"></canvas></button>
+    <button class="tile picture" id="picture-card" type="button" aria-haspopup="dialog" data-spot="picture-to-text"><span class="cap">Fun · Picture to Text</span><svg class="go" viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14 14 6M7.500 6H14v6.500"/></svg>
+      <canvas id="picture-art" aria-hidden="true"></canvas></button>
     <div class="tile" data-spot="hand-pendulum"><p class="cap">Fun · Hand Pendulum</p><canvas data-pend aria-label="A double pendulum you can drag"></canvas></div>
     <div class="tile wide photo cam" id="pendulum" data-spot="pendulum">
       <p class="cap">Fun · Hand Pendulum, on camera</p>
@@ -93,6 +96,28 @@ if(motion.calm)document.currentScript.previousElementSibling.removeAttribute('au
   <p class="song-note">This loops the main part of the chorus. The singing becomes a tune without words. It finds the chorus by itself, so it can sometimes pick another part. Songs come from <a href="https://bitmidi.com" target="_blank" rel="noopener">BitMidi</a>, a free library of fan-made versions. Your graph is saved on Desmos, where anyone with the link can open it.</p>
 </dialog>
 
+<dialog id="picture" class="picture-box" aria-labelledby="picture-title">
+  <button id="picture-close" type="button" aria-label="Close"><svg viewBox="0 0 20 20" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M5 5l10 10M15 5 5 15"/></svg></button>
+  <h2 id="picture-title">Picture to Text</h2>
+  <canvas id="picture-view" role="img" aria-label="Your picture, typed out in characters" hidden></canvas>
+  <p id="picture-status" role="status"></p>
+  <div class="picture-row" id="picture-knobs" hidden>
+    <label>Detail <input type="range" id="picture-detail" min="40" max="140" step="2" value="80"></label>
+    <label><input type="checkbox" id="picture-alone" checked> Hide background</label>
+  </div>
+  <div class="picture-row" id="picture-out" hidden>
+    <button type="button" class="main" id="picture-copy">Copy text</button>
+    <button type="button" class="main" id="picture-save">Save picture</button>
+    <button type="button" id="picture-hold">Freeze</button>
+  </div>
+  <div class="picture-row">
+    <button type="button" id="picture-camera">Use camera</button>
+    <button type="button" id="picture-pick">Upload a picture</button>
+    <input type="file" id="picture-file" accept="image/*" hidden>
+  </div>
+  <p class="picture-note">No braille, just letters and punctuation. Your pictures and camera never leave your device.</p>
+</dialog>
+
 <footer><p>Tony Chen</p></footer>
 
 <div id="cookies" role="region" aria-label="Cookie preferences" hidden>
@@ -107,5 +132,8 @@ if(motion.calm)document.currentScript.previousElementSibling.removeAttribute('au
 <script src="assets/js/song-graph.js"></script>
 <script src="assets/js/song-midi.js"></script>
 <script src="assets/js/song-v2.js"></script>
+<script src="assets/js/picture-text.js"></script>
+<script src="assets/js/picture-cards.js"></script>
+<script src="assets/js/picture.js"></script>
 </body>
 </html>
