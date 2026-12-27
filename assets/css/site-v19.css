@@ -50,6 +50,8 @@ nav button:focus-visible::after{opacity:1;visibility:visible}
 .col{flex:1;will-change:transform;align-self:flex-start}
 .col img{width:100%;object-fit:cover;border-radius:8px;margin-bottom:10px;background:var(--tile)}
 #pause{position:absolute;z-index:1;right:12px;bottom:12px;width:44px;height:44px;display:grid;place-items:center;border-radius:8px;background:var(--bar);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+/* side by side with the text, the photos start level with the top of the nav; the text stays clear of it */
+@media(min-width:900.02px){.hero{padding-top:12px}.intro{margin-top:48px}.collage{height:calc(100vh - 12px);height:calc(100svh - 12px)}}
 .i-play,.off .i-pause{display:none}.off .i-play{display:inline}
 
 /* tiles */

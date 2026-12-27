@@ -85,7 +85,7 @@ const store = (k, v) => {  // read, write (v) or remove (v = null); undefined if
   try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return undefined; }
 };
 const consent = store('cookie-consent');
-/* Each setting's label is also the caption that shows after hovering it (site-v18.css). */
+/* Each setting's label is also the caption that shows after hovering it (site-v19.css). */
 const showTheme = () => $('theme').setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
 showTheme();
