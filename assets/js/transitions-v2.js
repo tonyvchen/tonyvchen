@@ -1,4 +1,4 @@
-/* Page transitions (see site-v16.css). Loaded in <head>, before the
+/* Page transitions (see site-v17.css). Loaded in <head>, before the
    page first paints, so it can tell a view-transition arrival apart from
    a plain load. */
 (function () {
