@@ -64,11 +64,28 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
     var entry = { '#nasa': 'NASA, Embedded Systems Engineering Intern', '#ucla': 'University of California, Los Angeles' }[location.hash];
     var safari = /^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent);
     if (navigator.pdfViewerEnabled && matchMedia('(hover:hover) and (pointer:fine)').matches && !(entry && safari)) {
-      var f = document.createElement('iframe'), words = entry && encodeURIComponent(entry);
-      f.title = 'Resume PDF';
-      f.src = v.dataset.pdf + '#navpanes=0' + (entry ? '&search=' + words + '&phrase=true&:~:text=' + words : '');
+      var frame = function (extra) {
+        var f = document.createElement('iframe');
+        f.title = 'Resume PDF';
+        f.src = v.dataset.pdf + '#navpanes=0' + extra;
+        return f;
+      };
       v.className = 'own';
-      v.replaceChildren(f);
+      if (!entry) { v.replaceChildren(frame('')); return; }
+      /* A browser's own highlight can't fade, so show a highlighted copy, load a plain one under it, and fade the copy away.
+         The glass on top catches the first scroll or click, which ends it early, so nobody scrolls a copy that is about to go. */
+      var words = encodeURIComponent(entry), lit = frame('&search=' + words + '&phrase=true&:~:text=' + words), glass = document.createElement('div');
+      var end = function () { glass.remove(); lit.classList.add('gone'); setTimeout(function () { lit.remove(); }, 900); };
+      lit.className = 'lit'; lit.tabIndex = -1; lit.setAttribute('aria-hidden', 'true');
+      glass.className = 'glass';
+      ['wheel', 'pointerdown'].forEach(function (e) { glass.addEventListener(e, end, { once: true, passive: true }); });
+      lit.onload = function () {
+        lit.onload = null;
+        var plain = frame('');
+        plain.onload = function () { plain.onload = null; setTimeout(function () { if (glass.isConnected) end(); }, 2200); };
+        v.prepend(plain);
+      };
+      v.replaceChildren(lit, glass);
     } else import('./assets/js/pdf-viewer.js');
   })(document.getElementById('viewer'));
   </script>
