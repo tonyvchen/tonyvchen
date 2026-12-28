@@ -8,7 +8,7 @@
   --bg:light-dark(#fff,#111);--ink:light-dark(#171717,#fafafa);--soft:light-dark(#737373,#a3a3a3);--faint:light-dark(#8f8f8f,#858585);
   --tile:light-dark(#fafafa,#1b1b1b);--line:light-dark(#e2e2e2,#2e2e2e);--bar:light-dark(#ffffffc7,#1a1a1ac7);
   --g:clamp(12px,1.6vw,28px);--gap:clamp(6px,.65vw,10px);--serif:"EB Garamond",Georgia,serif;--title:Qanoar,"EB Garamond",Georgia,serif}
-/* The visitor's own choice (site-v11.js); without one, the system setting decides. */
+/* The visitor's own choice (site-v12.js); without one, the system setting decides. */
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -106,13 +106,6 @@ a.tile:hover img,.fun .tile:hover :is(video,iframe,canvas){transform:scale(1.03)
 .reach a{font:400 clamp(1.5rem,3.6vw,3.8rem)/1.15 var(--serif);text-decoration:none;overflow-wrap:anywhere}
 .reach a:hover{color:var(--soft)}
 .reach button{min-height:44px;padding:0 18px;border-radius:10px;background:var(--tile)}
-.resume{padding:0 var(--g)}
-.resume section{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,3fr);gap:var(--g);border-top:1px solid var(--line);padding:clamp(24px,2.6vw,44px) 0}
-.resume h2{font-size:clamp(1.6rem,2.2vw,2.6rem)}
-.job{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 24px;margin-bottom:2em}.job:last-child{margin-bottom:0}
-.job h3{word-spacing:0;font:600 1.15em/1.4 var(--serif);letter-spacing:0}
-.job time{color:var(--soft)}
-.job p,.job ul{grid-column:1/-1;margin:.3em 0 0;max-width:46em}
 ul{padding-left:1.1em}li{margin-bottom:.4em}.reach li{margin:0}
 footer{padding:clamp(80px,10vw,160px) var(--g) clamp(60px,7vw,110px);text-align:center;color:var(--faint);}footer p{margin:0}
 
@@ -161,14 +154,13 @@ main{view-transition-name:page;animation:pt-in .55s cubic-bezier(.2,.7,.2,1) .05
 .calm main{animation:none}
 
 @media(max-width:900px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.wide{aspect-ratio:2}
-  .hero{grid-template-columns:minmax(0,1fr)}.intro{padding:24px 6px 32px;font-size:clamp(1.35rem,3.5vw,1.95rem)}.collage{height:115vw;max-height:900px}
-  .resume section{grid-template-columns:minmax(0,1fr)}}
+  .hero{grid-template-columns:minmax(0,1fr)}.intro{padding:24px 6px 32px;font-size:clamp(1.35rem,3.5vw,1.95rem)}.collage{height:115vw;max-height:900px}}
 @media(max-width:640px){
   nav button::after{left:auto;right:0;transform:none}
   header{right:var(--g)}nav{justify-content:space-between}nav a,nav button,.pill{height:40px}nav a,nav button{font-size:min(17px,4.15vw);padding:0 min(9px,1.9vw)}
   .cards,#d-body{grid-template-columns:minmax(0,1fr)}.tile,.wide{grid-column:auto;aspect-ratio:4/3}#d-body img{aspect-ratio:4/3}
   .reach li{grid-template-columns:minmax(0,1fr) auto;gap:4px 12px}.reach span{grid-column:1/-1}
-  .job{grid-template-columns:minmax(0,1fr)}.node .cap{font-size:14px}.node h2{font-size:17px}.node.winter h2{font-size:23px}.node.quote h2{font-size:22px}}
+  .node .cap{font-size:14px}.node h2{font-size:17px}.node.winter h2{font-size:23px}.node.quote h2{font-size:22px}}
 /* motion switched off in the nav (motion.js) */
 .calm *,.calm .name::after{transition:none!important}
 .calm .tile:hover :is(img,video,iframe,canvas,.go),.calm .node.held img{transform:none}
