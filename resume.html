@@ -57,12 +57,16 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
       <noscript><p class="pv-wait"><a href="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28">Open the PDF</a></p></noscript></div></div>
   </div>
   <script>
-  /* Computers get the browser's own PDF viewer. Phones and tablets have none that works inside a page, so they get pdf-viewer.js. */
+  /* Computers get the browser's own PDF viewer. Phones and tablets have none that works inside a page, so they get pdf-viewer.js.
+     Home page cards link to an entry (/resume#nasa): ":~:text=" highlights it in Chrome and Edge, "search=" in Firefox.
+     Safari can't, so there an entry opens in pdf-viewer.js too. */
   (function (v) {
-    if (navigator.pdfViewerEnabled && matchMedia('(hover:hover) and (pointer:fine)').matches) {
-      var f = document.createElement('iframe');
+    var entry = { '#nasa': 'NASA, Embedded Systems Engineering Intern', '#ucla': 'University of California, Los Angeles' }[location.hash];
+    var safari = /^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent);
+    if (navigator.pdfViewerEnabled && matchMedia('(hover:hover) and (pointer:fine)').matches && !(entry && safari)) {
+      var f = document.createElement('iframe'), words = entry && encodeURIComponent(entry);
       f.title = 'Resume PDF';
-      f.src = v.dataset.pdf + '#navpanes=0';
+      f.src = v.dataset.pdf + '#navpanes=0' + (entry ? '&search=' + words + '&phrase=true&:~:text=' + words : '');
       v.className = 'own';
       v.replaceChildren(f);
     } else import('./assets/js/pdf-viewer.js');
