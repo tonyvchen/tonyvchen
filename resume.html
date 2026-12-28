@@ -6,7 +6,8 @@
 <title>Resume — Tony Chen</title>
 <meta name="description" content="Resume — Tony Chen, electrical and computer engineering student at UCLA.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="assets/css/site-v19.css">
+<link rel="stylesheet" href="assets/css/site-v20.css">
+<link rel="stylesheet" href="assets/css/pdf-viewer.css">
 <script src="assets/js/motion.js"></script>
 <script src="assets/js/transitions-v2.js"></script>
 <script>/* Apply a saved theme before first paint. */
@@ -27,13 +28,68 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
   </nav>
 </header>
 
-<main>
-  <!-- When the PDF changes, bump ?v= so nobody gets a cached copy, and update assets/js/content.js. -->
-  <div class="head"><h1>resume.</h1><p><a href="Tony_Chen_Resume.pdf?v=2026-10-14">Open the PDF</a></p></div>
-  <div class="resume" id="resume"></div>
+<main class="pdf">
+  <!-- The PDF shown here is Tony_Chen_Resume.pdf without the phone number. When it changes, bump ?v= (three places) so nobody gets a cached copy. -->
+  <h1 class="pv-sr">Resume</h1>
+  <div id="viewer" data-pdf="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28">
+    <div class="pv-bar" role="toolbar" aria-label="PDF viewer">
+      <div>
+        <button id="pv-menu" type="button" title="Menu" aria-label="Show page thumbnails" aria-expanded="false" aria-controls="pv-side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button>
+        <span class="pv-name">Tony_Chen_Resume</span>
+      </div>
+      <div>
+        <input id="pv-page" type="text" inputmode="numeric" value="1" aria-label="Page number"><span class="pv-of">/ <span id="pv-count">1</span></span>
+        <span class="pv-rule pv-zooming"></span>
+        <button id="pv-out" class="pv-zooming" type="button" title="Zoom out" aria-label="Zoom out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12"/></svg></button>
+        <span id="pv-zoom" class="pv-zooming" role="status" aria-label="Zoom level">100%</span>
+        <button id="pv-in" class="pv-zooming" type="button" title="Zoom in" aria-label="Zoom in"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 12h12M12 6v12"/></svg></button>
+        <span class="pv-rule pv-turning"></span>
+        <button id="pv-fit" class="pv-turning" type="button" title="Fit to page" aria-label="Fit to page"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.500" width="16" height="17" rx="1.500"/><path class="p" d="M12 7v3.500M10.300 8.700 12 7l1.700 1.700M12 17v-3.500M10.300 15.300 12 17l1.700-1.700"/><path class="w" d="M7 12h3.500M8.700 10.300 7 12l1.700 1.700M17 12h-3.500M15.300 10.300 17 12l-1.700 1.700"/></svg></button>
+        <button id="pv-turn" class="pv-turning" type="button" title="Rotate counterclockwise" aria-label="Rotate counterclockwise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v4.500h4.500M5.600 9.500a7.500 7.500 0 1 1-.9 5"/></svg></button>
+      </div>
+      <div>
+        <a href="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28" download="Tony_Chen_Resume.pdf" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800 12 15.300l4.500-4.500M5 19.500h14"/></svg></a>
+        <button id="pv-print" type="button" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 8V4h9v4M7.500 16.500H4V10a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6.500h-3.500"/><path d="M7.500 13.500h9V20h-9z"/></svg></button>
+      </div>
+    </div>
+    <div id="pv-side" role="group" aria-label="Page thumbnails" hidden></div>
+    <div id="pv-view" tabindex="0" role="region" aria-label="Resume PDF"><div id="pv-pages"><p class="pv-wait">Loading&hellip;</p>
+      <noscript><p class="pv-wait"><a href="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28">Open the PDF</a></p></noscript></div></div>
+  </div>
+  <script>
+  /* Computers get the browser's own PDF viewer. Phones and tablets have none that works inside a page, so they get pdf-viewer.js.
+     Home page cards link to an entry (/resume#nasa): ":~:text=" highlights it in Chrome and Edge, "search=" in Firefox.
+     Safari can't, so there an entry opens in pdf-viewer.js too. */
+  (function (v) {
+    var entry = { '#nasa': 'NASA, Embedded Systems Engineering Intern', '#ucla': 'University of California, Los Angeles' }[location.hash];
+    var safari = /^((?!chrom|android|firefox).)*safari/i.test(navigator.userAgent);
+    if (navigator.pdfViewerEnabled && matchMedia('(hover:hover) and (pointer:fine)').matches && !(entry && safari)) {
+      var frame = function (extra) {
+        var f = document.createElement('iframe');
+        f.title = 'Resume PDF';
+        f.src = v.dataset.pdf + '#navpanes=0' + extra;
+        return f;
+      };
+      v.className = 'own';
+      if (!entry) { v.replaceChildren(frame('')); return; }
+      /* A browser's own highlight can't fade, so show a highlighted copy, load a plain one under it, and fade the copy away.
+         The glass on top catches the first scroll or click, which ends it early, so nobody scrolls a copy that is about to go. */
+      var words = encodeURIComponent(entry), lit = frame('&search=' + words + '&phrase=true&:~:text=' + words), glass = document.createElement('div');
+      var end = function () { glass.remove(); lit.classList.add('gone'); setTimeout(function () { lit.remove(); }, 900); };
+      lit.className = 'lit'; lit.tabIndex = -1; lit.setAttribute('aria-hidden', 'true');
+      glass.className = 'glass';
+      ['wheel', 'pointerdown'].forEach(function (e) { glass.addEventListener(e, end, { once: true, passive: true }); });
+      lit.onload = function () {
+        lit.onload = null;
+        var plain = frame('');
+        plain.onload = function () { plain.onload = null; setTimeout(function () { if (glass.isConnected) end(); }, 2200); };
+        v.prepend(plain);
+      };
+      v.replaceChildren(lit, glass);
+    } else import('./assets/js/pdf-viewer.js');
+  })(document.getElementById('viewer'));
+  </script>
 </main>
-
-<footer><p>Tony Chen</p></footer>
 
 <div id="cookies" role="region" aria-label="Cookie preferences" hidden>
   <p>This site uses cookies and local storage to remember preferences like light or dark mode.</p>
@@ -41,6 +97,6 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
 </div>
 
 <script src="assets/js/content.js"></script>
-<script src="assets/js/site-v11.js"></script>
+<script src="assets/js/site-v12.js"></script>
 </body>
 </html>

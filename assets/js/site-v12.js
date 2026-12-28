@@ -42,9 +42,6 @@ const tree = $('tree') && makeTree($('tree'), [
 ]);
 if (tree) $('shuffle').onclick = () => { tree.shuffle(); pends.forEach(s => swing(s, 0)); };
 
-if ($('resume')) $('resume').innerHTML = resume.map(([h, jobs]) => `<section><h2>${h}</h2><div>${jobs.map(([t, d, pts]) =>
-  `<div class="job" data-spot="${/^NASA/.test(t) ? 'nasa' : /^University of California/.test(t) ? 'ucla' : ''}">${t ? `<h3>${t}</h3><time>${d}</time>` : ''}${list(pts)}</div>`).join('')}</div></section>`).join('');
-
 /* ---- nav: the highlight sits on this page's link and follows the pointer ---- */
 const links = [...document.querySelectorAll('#nav a')], pill = document.querySelector('.pill');
 const here = links.find(a => a.hasAttribute('aria-current'));
@@ -54,7 +51,7 @@ const settle = () => { pill.style.transition = 'none'; slide(here); void pill.of
 $('nav').onpointerleave = () => slide(here);
 document.fonts.ready.then(() => { settle(); if (tree) tree.layout(true); });
 
-/* ---- things with an address of their own (/projects#ftc, /resume#nasa, /fun#playlist) ---- */
+/* ---- things with an address of their own (/projects#ftc, /fun#playlist); pdf-viewer.js does /resume#nasa ---- */
 const dlg = $('detail');
 function point(moved) {
   const h = location.hash.slice(1), p = dlg && projects.find(x => x.id === h);
@@ -85,7 +82,7 @@ const store = (k, v) => {  // read, write (v) or remove (v = null); undefined if
   try { return v === undefined ? localStorage.getItem(k) : v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { return undefined; }
 };
 const consent = store('cookie-consent');
-/* Each setting's label is also the caption that shows after hovering it (site-v19.css). */
+/* Each setting's label is also the caption that shows after hovering it (site-v20.css). */
 const showTheme = () => $('theme').setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode');
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change', showTheme);
 showTheme();
