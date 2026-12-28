@@ -1,7 +1,8 @@
-/* The resume page's PDF viewer (pdf-viewer.js): Chrome's dark toolbar and gray background, in light and dark mode. */
+/* The resume page: the browser's own PDF viewer in a frame (.own), or a copy of Chrome's (pdf-viewer.js) on phones and tablets. */
 .pdf{padding:60px var(--g) var(--g)}
 .pv-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #viewer{display:grid;grid-template:56px minmax(0,1fr)/auto minmax(0,1fr);height:calc(100vh - 61px - var(--g));height:calc(100dvh - 61px - var(--g));min-height:360px;max-width:864px;margin:0 auto;overflow:hidden;border-radius:8px;background:#282828;color:#fff;color-scheme:dark;font:14px/1.4 Roboto,system-ui,-apple-system,"Segoe UI",sans-serif}
+#viewer.own{display:block}.own iframe{display:block;width:100%;height:100%;border:0}
 /* Just wide enough for a letter page at 100%, its margins and a scroll bar; the thumbnails get room of their own. */
 #viewer:has(#pv-side:not([hidden])){max-width:1064px}
 .pv-bar{position:relative;z-index:2;grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:12px;padding:0 12px;background:#3c3c3c;box-shadow:0 1px 4px #0006}
@@ -38,4 +39,4 @@
 @media(max-width:640px){.pdf{padding-top:68px}#viewer{height:calc(100vh - 69px - var(--g));height:calc(100dvh - 69px - var(--g))}
   #pv-pages{padding:8px}.pv-zooming{display:none!important}.pv-bar{grid-template-columns:minmax(0,1fr) auto auto;gap:8px;padding:0 6px}.pv-bar :is(button,a){width:44px;height:44px}
   #pv-page{font-size:16px}#pv-side{width:132px}#pv-side canvas{max-width:92px}}
-@media print{header,#cookies,.pv-bar,#pv-side{display:none!important}.pdf{padding:0}#viewer,#pv-view{display:block;height:auto;overflow:visible;background:none}#pv-pages{padding:0}.pv-page{box-shadow:none;width:100%!important;height:auto!important;aspect-ratio:612/792}}
+@media print{.own iframe{height:100vh}header,#cookies,.pv-bar,#pv-side{display:none!important}.pdf{padding:0}#viewer,#pv-view{display:block;height:auto;overflow:visible;background:none}#pv-pages{padding:0}.pv-page{box-shadow:none;width:100%!important;height:auto!important;aspect-ratio:612/792}}

@@ -31,7 +31,7 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
 <main class="pdf">
   <!-- The PDF shown here is Tony_Chen_Resume.pdf without the phone number. When it changes, bump ?v= (three places) so nobody gets a cached copy. -->
   <h1 class="pv-sr">Resume</h1>
-  <div id="viewer" data-pdf="assets/docs/Tony_Chen_Resume-web.pdf?v=2026-12-28">
+  <div id="viewer" data-pdf="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28">
     <div class="pv-bar" role="toolbar" aria-label="PDF viewer">
       <div>
         <button id="pv-menu" type="button" title="Menu" aria-label="Show page thumbnails" aria-expanded="false" aria-controls="pv-side"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6.500h16M4 12h16M4 17.500h16"/></svg></button>
@@ -48,14 +48,26 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
         <button id="pv-turn" class="pv-turning" type="button" title="Rotate counterclockwise" aria-label="Rotate counterclockwise"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5v4.500h4.500M5.600 9.500a7.500 7.500 0 1 1-.9 5"/></svg></button>
       </div>
       <div>
-        <a href="assets/docs/Tony_Chen_Resume-web.pdf?v=2026-12-28" download="Tony_Chen_Resume.pdf" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800 12 15.300l4.500-4.500M5 19.500h14"/></svg></a>
+        <a href="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28" download="Tony_Chen_Resume.pdf" title="Download" aria-label="Download"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11M7.500 10.800 12 15.300l4.500-4.500M5 19.500h14"/></svg></a>
         <button id="pv-print" type="button" title="Print" aria-label="Print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.500 8V4h9v4M7.500 16.500H4V10a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v6.500h-3.500"/><path d="M7.500 13.500h9V20h-9z"/></svg></button>
       </div>
     </div>
     <div id="pv-side" role="group" aria-label="Page thumbnails" hidden></div>
     <div id="pv-view" tabindex="0" role="region" aria-label="Resume PDF"><div id="pv-pages"><p class="pv-wait">Loading&hellip;</p>
-      <noscript><p class="pv-wait"><a href="assets/docs/Tony_Chen_Resume-web.pdf?v=2026-12-28">Open the PDF</a></p></noscript></div></div>
+      <noscript><p class="pv-wait"><a href="assets/docs/web/Tony_Chen_Resume.pdf?v=2026-12-28">Open the PDF</a></p></noscript></div></div>
   </div>
+  <script>
+  /* Computers get the browser's own PDF viewer. Phones and tablets have none that works inside a page, so they get pdf-viewer.js. */
+  (function (v) {
+    if (navigator.pdfViewerEnabled && matchMedia('(hover:hover) and (pointer:fine)').matches) {
+      var f = document.createElement('iframe');
+      f.title = 'Resume PDF';
+      f.src = v.dataset.pdf + '#navpanes=0';
+      v.className = 'own';
+      v.replaceChildren(f);
+    } else import('./assets/js/pdf-viewer.js');
+  })(document.getElementById('viewer'));
+  </script>
 </main>
 
 <div id="cookies" role="region" aria-label="Cookie preferences" hidden>
@@ -65,6 +77,5 @@ try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.docu
 
 <script src="assets/js/content.js"></script>
 <script src="assets/js/site-v12.js"></script>
-<script type="module" src="assets/js/pdf-viewer.js"></script>
 </body>
 </html>
