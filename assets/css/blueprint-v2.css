@@ -3,7 +3,7 @@
 .sheet{
   --bp:#1f5394;--bp-deep:#163f75;--ink-bp:#e4efff;--grid:#ffffff14;--grid-major:#ffffff29;
   position:relative;margin-top:clamp(8px,1.5vw,24px);
-  padding:clamp(64px,6vw,100px) clamp(40px,6vw,120px) clamp(48px,5vw,80px);
+  padding:clamp(64px,6vw,100px) clamp(40px,5vw,100px) clamp(56px,5vw,84px);
   color:var(--ink-bp);
   background:
     radial-gradient(ellipse at 30% 20%,#ffffff12,#0000 60%),
@@ -36,7 +36,7 @@
 .part:focus-visible{outline:1.5px dashed var(--ink-bp);outline-offset:6px}
 
 /* line work: outlines traced from each project's photo (white lines on a transparent image) */
-.part{--fh:clamp(260px,30vw,520px)}
+.part{--fh:clamp(300px,36vw,600px)}
 .frame{display:flex;align-items:center;justify-content:center;height:var(--fh)}
 .pic{position:relative;display:block;width:min(100%,calc(var(--fh) * var(--ar)));aspect-ratio:var(--ar)}
 .draw{display:block;width:100%;height:100%;opacity:.9;
@@ -80,7 +80,7 @@
 .det svg .dash{stroke:#ffffff8c;stroke-width:1;stroke-dasharray:4 3}
 .det svg .hatch{stroke:#ffffff59;stroke-width:1}
 .det svg text{fill:#e4efffd9;stroke:none;font:14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em}
-.det figcaption,.notes h3{font:600 10px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.det figcaption{font:600 10px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
 .det figcaption b{opacity:.65;margin-right:.6em}
 .det figcaption span{display:block;margin-top:3px;font-weight:400;letter-spacing:.06em;text-transform:none;font-size:11px;opacity:.7}
 .data dl{margin:0;display:grid;gap:0;font:11px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.05em}
@@ -92,45 +92,21 @@
 .dets{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 .dets .det{flex:1 1 150px;max-width:240px}
 .dets .data{max-width:none}
-/* wide enough: each drawing slides to one side and its details fill the other */
+/* wide enough: each drawing stays centred and its details sit in the free corners around it */
 @container (min-width:500px){
   .dets{display:block;margin:0}
-  .det{position:absolute;z-index:1;width:31cqw}
-  .part[data-side=r] .frame{justify-content:flex-start;padding-left:var(--pad)}
-  .part[data-side=l] .frame{justify-content:flex-end;padding-right:var(--pad)}
-  .part[data-side=r] .det{right:6px;top:calc(var(--fh) / 2 + 6px);transform:translateY(-50%)}
-  .part[data-side=l] .det{left:6px;top:calc(var(--fh) / 2 + 6px);transform:translateY(-50%);width:34cqw}
-  .det-a{left:6px;top:-34px;width:min(28cqw,190px)}
+  .det{position:absolute;z-index:1;left:6px;width:min(31cqw,200px)}
+  .part[data-side=tl] .det{top:-34px}
+  .part[data-side=bl] .det{top:calc(var(--fh) + 6px);transform:translateY(-100%);width:min(33cqw,210px)}
+  .det-a{top:-34px;width:min(28cqw,190px)}
   .det-a figcaption span{display:none}
-  .det-b{right:6px;top:calc(var(--fh) + 6px);transform:translateY(-100%)}
+  .det-b{left:auto;right:6px;top:calc(var(--fh) + 6px);transform:translateY(-100%)}
+  .det-c{width:min(33cqw,210px)}
 }
-/* room kept for the balloons that hang off each drawing's near side */
-.part[data-spot=ftc]{--pad:calc(var(--fh) * .124 + 14px)}
-.part[data-spot=telescope]{--pad:calc(var(--fh) * .09 + 14px)}
-.part[data-spot=electric-vehicle]{--pad:calc(var(--fh) * .096 + 14px)}
-
-/* bottom row: notes, revisions, title block */
-.foot{position:relative;z-index:1;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:24px clamp(24px,3vw,48px);max-width:1500px;margin:clamp(40px,4vw,64px) auto 0;font:11px/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em}
-.notes{flex:1 1 300px;max-width:440px}
-.notes h3{margin:0 0 6px}
-.notes ol{margin:0;padding-left:1.6em;opacity:.8}
-.revs{border-collapse:collapse;font:inherit;align-self:flex-end}
-.revs th{font-size:9px;letter-spacing:.14em;text-transform:uppercase;font-weight:400;opacity:.6;text-align:left}
-.revs th,.revs td{padding:5px 12px 6px;border:1px solid #ffffff59}
-.revs td:first-child,.revs td:last-child{text-align:center}
-.tblock .tb-proj svg{display:block;width:52px;height:auto;margin-top:2px}
-.tblock .tb-proj svg *{fill:none;stroke:#ffffffcc;stroke-width:1.2;vector-effect:non-scaling-stroke}
-.tblock .tb-proj .dash{stroke-dasharray:3 2;stroke:#ffffff80}
-.tblock{display:grid;grid-template-columns:repeat(2,auto);border-top:1px solid #ffffff8c;border-left:1px solid #ffffff8c;
-  font:12px/1.2 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.1em}
-.tblock div{padding:6px 14px 7px;border-right:1px solid #ffffff59;border-bottom:1px solid #ffffff59}
-.tblock .tb-main{grid-column:1/-1;font:400 22px/1.1 var(--title);letter-spacing:.08em}
-.tblock span{display:block;margin-bottom:3px;font:9px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;opacity:.6}
-
 
 @media(max-width:900px){
   .parts{grid-template-columns:minmax(0,1fr);gap:56px}
-  .part{--fh:clamp(260px,50vw,440px)}
+  .part{--fh:clamp(300px,60vw,520px)}
   .sheet{padding:60px 40px 48px}
 }
 @media(max-width:640px){
@@ -138,15 +114,13 @@
   .part{padding:0}
   .sheet{--band:14px;padding:52px 32px 40px}
   .zones>div{font-size:8px}
-  .part{--fh:66vw}
+  .part{--fh:78vw}
+  .part[data-spot=rc-car]{--fh:calc((100vw - 64px) * .76)}
   .bal{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;font-size:9px;line-height:15px}
   .items{font-size:10px;gap:5px 14px}
   .det{padding:8px 8px 9px}
   .det figcaption span{font-size:10px}
   .data dl{font-size:10px}.data dl div{padding:5px 0}
-  .foot{gap:18px;font-size:10px}
-  .revs th,.revs td{padding:4px 7px 5px}
   .fig{font-size:1.25rem;margin-top:.3em}
-  .tblock{font-size:10px}.tblock .tb-main{font-size:17px}.tblock div{padding:4px 9px 5px}
 }
 .calm .draw,.calm .fig,.calm .bal,.calm .items i,.calm .leads path{transition:none}
