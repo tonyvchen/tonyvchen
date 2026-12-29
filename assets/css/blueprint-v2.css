@@ -1,0 +1,126 @@
+/* Projects as a blueprint: a ruled blue sheet across the page under the title,
+   each project drawn in white outline. */
+.sheet{
+  --bp:#1f5394;--bp-deep:#163f75;--ink-bp:#e4efff;--grid:#ffffff14;--grid-major:#ffffff29;
+  position:relative;margin-top:clamp(8px,1.5vw,24px);
+  padding:clamp(64px,6vw,100px) clamp(40px,5vw,100px) clamp(56px,5vw,84px);
+  color:var(--ink-bp);
+  background:
+    radial-gradient(ellipse at 30% 20%,#ffffff12,#0000 60%),
+    linear-gradient(var(--grid-major) 1px,#0000 1px) -1px -1px/120px 120px,
+    linear-gradient(90deg,var(--grid-major) 1px,#0000 1px) -1px -1px/120px 120px,
+    linear-gradient(var(--grid) 1px,#0000 1px) -1px -1px/24px 24px,
+    linear-gradient(90deg,var(--grid) 1px,#0000 1px) -1px -1px/24px 24px,
+    linear-gradient(170deg,var(--bp),var(--bp-deep));
+  box-shadow:0 -1px 0 #0000001a,0 -10px 30px -18px #00000059;
+}
+:root[data-theme=dark] .sheet{--bp:#1a4680;--bp-deep:#112f5a}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .sheet{--bp:#1a4680;--bp-deep:#112f5a}}
+/* the drawing border: a heavy line with a thin one inside it */
+.sheet{--edge:clamp(12px,1.6vw,26px);--band:18px}
+.sheet::before,.sheet::after{content:"";position:absolute;pointer-events:none}
+.sheet::before{inset:var(--edge);border:1.5px solid #ffffff8c}
+.sheet::after{inset:calc(var(--edge) + var(--band));border:1px solid #ffffff59}
+/* zone letters and numbers in the band between the two border lines */
+.zones>div{position:absolute;display:flex;font:9px/1 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.1em;color:#ffffffa6}
+.zones span{flex:1;display:flex;align-items:center;justify-content:center}
+.zones span+span{border-left:1px solid #ffffff59}
+.zt,.zb{left:calc(var(--edge) + var(--band));right:calc(var(--edge) + var(--band));height:var(--band)}
+.zt{top:var(--edge)}.zb{bottom:var(--edge)}
+.zl,.zr{top:calc(var(--edge) + var(--band));bottom:calc(var(--edge) + var(--band));width:var(--band);flex-direction:column}
+.zl{left:var(--edge)}.zr{right:var(--edge)}
+.zl span+span,.zr span+span{border-left:0;border-top:1px solid #ffffff59}
+
+.parts{position:relative;z-index:1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(36px,4.5vw,80px) clamp(28px,4vw,72px);max-width:1500px;margin:0 auto}
+.part{display:block;color:inherit;text-decoration:none;border-radius:8px;padding:6px}
+.part:focus-visible{outline:1.5px dashed var(--ink-bp);outline-offset:6px}
+
+/* line work: outlines traced from each project's photo (white lines on a transparent image) */
+.part{--fh:clamp(300px,36vw,600px)}
+.frame{display:flex;align-items:center;justify-content:center;height:var(--fh)}
+.pic{position:relative;display:block;width:min(100%,calc(var(--fh) * var(--ar)));aspect-ratio:var(--ar)}
+.draw{display:block;width:100%;height:100%;opacity:.9;
+  filter:drop-shadow(0 0 0 #0000);transition:filter .35s ease,opacity .35s ease}
+
+.fig{display:block;margin-top:.6em;font:400 clamp(1.3rem,1.9vw,2.2rem)/1.2 var(--title);letter-spacing:.03em;word-spacing:.12em}
+.fig b{font:600 .5em ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-right:.7em;vertical-align:.25em}
+.sub{display:block;margin-top:.25em;font:12px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase;opacity:.65}
+
+/* numbered callouts: a leader line from a balloon to the part, listed under the figure */
+.leads{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.leads path{fill:none;stroke:#ffffff9e;stroke-width:1;vector-effect:non-scaling-stroke;transition:stroke .25s ease}
+.leads .dot{stroke:#fff;stroke-width:5;stroke-linecap:round}
+.bal{position:absolute;left:var(--x);top:var(--y);width:20px;height:20px;margin:-10px 0 0 -10px;box-sizing:border-box;border:1px solid #ffffffd0;border-radius:50%;background:var(--bp);
+  font:600 10px/18px ui-monospace,"SF Mono",Menlo,Consolas,monospace;text-align:center;transition:background .25s ease,color .25s ease,box-shadow .25s ease}
+.items{list-style:none;margin:.8em 0 0;padding:0;display:flex;flex-wrap:wrap;gap:6px 18px;font:11px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.07em;text-transform:uppercase;color:#e4efffd9}
+.items li{display:flex;align-items:center;gap:7px}
+.items i{flex:none;width:16px;height:16px;box-sizing:border-box;border:1px solid #ffffffa6;border-radius:50%;font:600 9px/14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;font-style:normal;text-align:center;transition:background .25s ease,color .25s ease}
+/* point at a callout (balloon or list item) to light up its pair */
+.part:has(.items li:nth-child(1):hover) .bal:nth-of-type(1),.part:has(.bal:nth-of-type(1):hover) .bal:nth-of-type(1),.part:has(.items li:nth-child(1):hover) .items li:nth-child(1) i,.part:has(.bal:nth-of-type(1):hover) .items li:nth-child(1) i{background:#fff;color:var(--bp);box-shadow:0 0 10px #9fd0ff}
+.part:has(.items li:nth-child(1):hover) .leads g:nth-of-type(1) path,.part:has(.bal:nth-of-type(1):hover) .leads g:nth-of-type(1) path{stroke:#fff}
+.part:has(.items li:nth-child(2):hover) .bal:nth-of-type(2),.part:has(.bal:nth-of-type(2):hover) .bal:nth-of-type(2),.part:has(.items li:nth-child(2):hover) .items li:nth-child(2) i,.part:has(.bal:nth-of-type(2):hover) .items li:nth-child(2) i{background:#fff;color:var(--bp);box-shadow:0 0 10px #9fd0ff}
+.part:has(.items li:nth-child(2):hover) .leads g:nth-of-type(2) path,.part:has(.bal:nth-of-type(2):hover) .leads g:nth-of-type(2) path{stroke:#fff}
+.part:has(.items li:nth-child(3):hover) .bal:nth-of-type(3),.part:has(.bal:nth-of-type(3):hover) .bal:nth-of-type(3),.part:has(.items li:nth-child(3):hover) .items li:nth-child(3) i,.part:has(.bal:nth-of-type(3):hover) .items li:nth-child(3) i{background:#fff;color:var(--bp);box-shadow:0 0 10px #9fd0ff}
+.part:has(.items li:nth-child(3):hover) .leads g:nth-of-type(3) path,.part:has(.bal:nth-of-type(3):hover) .leads g:nth-of-type(3) path{stroke:#fff}
+.part:has(.items li:nth-child(4):hover) .bal:nth-of-type(4),.part:has(.bal:nth-of-type(4):hover) .bal:nth-of-type(4),.part:has(.items li:nth-child(4):hover) .items li:nth-child(4) i,.part:has(.bal:nth-of-type(4):hover) .items li:nth-child(4) i{background:#fff;color:var(--bp);box-shadow:0 0 10px #9fd0ff}
+.part:has(.items li:nth-child(4):hover) .leads g:nth-of-type(4) path,.part:has(.bal:nth-of-type(4):hover) .leads g:nth-of-type(4) path{stroke:#fff}
+.part:has(.items li:nth-child(5):hover) .bal:nth-of-type(5),.part:has(.bal:nth-of-type(5):hover) .bal:nth-of-type(5),.part:has(.items li:nth-child(5):hover) .items li:nth-child(5) i,.part:has(.bal:nth-of-type(5):hover) .items li:nth-child(5) i{background:#fff;color:var(--bp);box-shadow:0 0 10px #9fd0ff}
+.part:has(.items li:nth-child(5):hover) .leads g:nth-of-type(5) path,.part:has(.bal:nth-of-type(5):hover) .leads g:nth-of-type(5) path{stroke:#fff}
+/* hovering a drawing lights it up */
+.part:hover .draw,.part:focus-visible .draw{opacity:1;filter:drop-shadow(0 0 1.5px #fff) drop-shadow(0 0 7px #9fd0ff) drop-shadow(0 0 20px #5fa8ff)}
+.part .fig{transition:text-shadow .35s ease}
+.part:hover .fig,.part:focus-visible .fig{text-shadow:0 0 .35em #9fd0ffcc,0 0 1em #5fa8ff99}
+
+/* detail sketches and team data, set in the empty space beside each drawing */
+.det{margin:0;padding:9px 10px 10px;border:1px solid #ffffff40;background:#163f7526;display:flex;flex-direction:column;gap:8px;box-sizing:border-box}
+.det svg{display:block;width:100%;height:auto;overflow:visible}
+.det svg *{fill:none;stroke:#ffffffd9;stroke-width:1.3;vector-effect:non-scaling-stroke}
+.det svg .thin{stroke-width:1;stroke:#ffffffa6}
+.det svg .soft{stroke:#ffffff80}
+.det svg .dash{stroke:#ffffff8c;stroke-width:1;stroke-dasharray:4 3}
+.det svg .hatch{stroke:#ffffff59;stroke-width:1}
+.det svg text{fill:#e4efffd9;stroke:none;font:14px ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.06em}
+.det figcaption{font:600 10px/1.35 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.12em;text-transform:uppercase}
+.det figcaption b{opacity:.65;margin-right:.6em}
+.det figcaption span{display:block;margin-top:3px;font-weight:400;letter-spacing:.06em;text-transform:none;font-size:11px;opacity:.7}
+.data dl{margin:0;display:grid;gap:0;font:11px/1.3 ui-monospace,"SF Mono",Menlo,Consolas,monospace;letter-spacing:.05em}
+.data dl div{display:flex;justify-content:space-between;gap:10px;padding:6px 1px;border-bottom:1px solid #ffffff33}
+.data dt{flex:none;color:inherit;text-transform:uppercase;opacity:.65;font-size:10px;letter-spacing:.1em}
+.data dd{flex:1;min-width:0;margin:0;color:inherit;text-align:right}
+/* narrow figures: details sit under the parts list */
+.part{position:relative;container-type:inline-size}
+.dets{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+.dets .det{flex:1 1 150px;max-width:240px}
+.dets .data{max-width:none}
+/* wide enough: each drawing stays centred and its details sit in the free corners around it */
+@container (min-width:500px){
+  .dets{display:block;margin:0}
+  .det{position:absolute;z-index:1;left:6px;width:min(31cqw,200px)}
+  .part[data-side=tl] .det{top:-34px}
+  .part[data-side=bl] .det{top:calc(var(--fh) + 6px);transform:translateY(-100%);width:min(33cqw,210px)}
+  .det-a{top:-34px;width:min(28cqw,190px)}
+  .det-a figcaption span{display:none}
+  .det-b{left:auto;right:6px;top:calc(var(--fh) + 6px);transform:translateY(-100%)}
+  .det-c{width:min(33cqw,210px)}
+}
+
+@media(max-width:900px){
+  .parts{grid-template-columns:minmax(0,1fr);gap:56px}
+  .part{--fh:clamp(300px,60vw,520px)}
+  .sheet{padding:60px 40px 48px}
+}
+@media(max-width:640px){
+  /* phones: shorter drawings so more than one fits on screen */
+  .part{padding:0}
+  .sheet{--band:14px;padding:52px 32px 40px}
+  .zones>div{font-size:8px}
+  .part{--fh:78vw}
+  .part[data-spot=rc-car]{--fh:calc((100vw - 64px) * .76)}
+  .bal{width:17px;height:17px;margin:-8.5px 0 0 -8.5px;font-size:9px;line-height:15px}
+  .items{font-size:10px;gap:5px 14px}
+  .det{padding:8px 8px 9px}
+  .det figcaption span{font-size:10px}
+  .data dl{font-size:10px}.data dl div{padding:5px 0}
+  .fig{font-size:1.25rem;margin-top:.3em}
+}
+.calm .draw,.calm .fig,.calm .bal,.calm .items i,.calm .leads path{transition:none}
